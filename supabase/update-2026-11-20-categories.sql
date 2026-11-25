@@ -1,4 +1,4 @@
--- World Watch Calendar · update after the call with Marine (20 November 2026)
+-- The Watch Calendar · update after the call with Marine (20 November 2026)
 -- Run once in Supabase → SQL Editor → New query → paste → Run.
 -- Safe to run twice.
 

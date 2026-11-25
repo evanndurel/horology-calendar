@@ -141,7 +141,7 @@ const FAQ = [
 ];
 export function pageGuideBody(header, footer) {
   return '<section class="dark">' + header('guide') + '<div class="wrap" style="padding-top:72px;padding-bottom:72px"><div class="eyebrow in">How it works</div>'
-    + '<h1 class="big in d1">Your guide to <em class="g">World Watch Calendar.</em></h1>'
+    + '<h1 class="big in d1">Your guide to <em class="g">The Watch Calendar.</em></h1>'
     + '<p class="lead in d2" style="max-width:620px">Three ways to explore, a few handy extras, nothing to install and no account to create. Here is everything in two minutes.</p>'
     + '<nav class="gnav in d3" aria-label="Guide sections">' + SECTIONS.map(([id, t]) => '<a href="#' + id + '" data-act="gjump" data-v="' + id + '">' + t + '</a>').join('') + '<a href="#faq" data-act="gjump" data-v="faq">Questions</a></nav>'
     + '</div></section>'

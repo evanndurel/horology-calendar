@@ -104,7 +104,7 @@ const STAR = (on) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="' + 
 
 function header(active) {
   const l = (h, t, k) => '<a href="' + h + '" class="nl ul' + (active === k ? ' on' : '') + '"' + (active === k ? ' aria-current="page"' : '') + '>' + t + '</a>';
-  return '<header class="hd"><div class="wrap-l hdi"><a href="/" class="logo">World Watch Calendar</a><div class="hdr">'
+  return '<header class="hd"><div class="wrap-l hdi"><a href="/" class="logo">The Watch Calendar</a><div class="hdr">'
     + '<button class="sbtn meb" id="meb" data-act="me" aria-label="' + (USER ? 'Your account' : 'Sign in') + '" title="' + (USER ? 'Your account' : 'Sign in') + '">' + meInner() + '</button>'
     + '<button class="sbtn tourb" data-act="tour" aria-label="Take the tour of the site" title="Take the tour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button>'
     + '<button class="sbtn" data-act="search" aria-label="Search events (shortcut /)" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>'
@@ -113,10 +113,10 @@ function header(active) {
     + '<a href="/add" class="pill' + (active === 'add' ? ' on' : '') + '">Add your event</a></nav></div></div></header>';
 }
 function footer(with289) {
-  return '<footer class="ft"><div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">World Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The open-source, collaborative calendar of watch fairs and events worldwide.</p></div>'
+  return '<footer class="ft"><div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">The Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The open-source, collaborative calendar of watch fairs and events worldwide.</p></div>'
     + '<nav aria-label="Explore"><span class="k" style="font-size:11px">Explore</span><a class="ul" href="/">Events</a><a class="ul" href="/agenda">Agenda</a><a class="ul" href="/map">World map</a><a class="ul" href="/past">Past events</a><a class="ul" href="/guide">How it works</a><a class="ul" href="/add">Add your event</a></nav>'
     + '<nav aria-label="Information"><span class="k" style="font-size:11px">Information</span><a class="ul" href="/about">About</a><a class="ul" href="/legal">Legal &amp; privacy</a><a class="ul" href="' + (import.meta.env.VITE_REPO_URL || '/about') + '"' + (import.meta.env.VITE_REPO_URL ? ' target="_blank" rel="noopener"' : '') + '>Open source</a></nav></div>'
-    + '<div class="wrap ftb"><span>© ' + new Date().getFullYear() + ' World Watch Calendar · Open source · <a href="/admin" style="color:inherit;text-decoration:none;opacity:.6">Admin</a></span>' + (with289 ? '<span style="font-size:12px">An initiative of 289 Consulting</span>' : '') + '</div></footer>';
+    + '<div class="wrap ftb"><span>© ' + new Date().getFullYear() + ' The Watch Calendar · Open source · <a href="/admin" style="color:inherit;text-decoration:none;opacity:.6">Admin</a></span>' + (with289 ? '<span style="font-size:12px">An initiative of 289 Consulting</span>' : '') + '</div></footer>';
 }
 
 /* ---------------- HOME ---------------- */
@@ -523,7 +523,7 @@ document.addEventListener('input', (ev) => { if (ev.target && ev.target.id === '
 
 /* ---------------- ABOUT ---------------- */
 function pageAbout() {
-  return '<section class="dark" style="overflow:hidden">' + header('about') + '<div class="wrap" style="padding-top:96px;padding-bottom:104px;display:flex;flex-wrap:wrap;align-items:center;gap:56px"><div style="flex:999 1 520px;min-width:0"><div class="eyebrow in">About</div><h1 class="big in d1">An open-source calendar for the <em class="g">watch world.</em></h1><p class="lead in d2">Watch fairs, collector shows and watch weeks are spread across dozens of websites. World Watch Calendar brings them together in one simple place, for brands, press, retailers and collectors.</p></div>'
+  return '<section class="dark" style="overflow:hidden">' + header('about') + '<div class="wrap" style="padding-top:96px;padding-bottom:104px;display:flex;flex-wrap:wrap;align-items:center;gap:56px"><div style="flex:999 1 520px;min-width:0"><div class="eyebrow in">About</div><h1 class="big in d1">An open-source calendar for the <em class="g">watch world.</em></h1><p class="lead in d2">Watch fairs, collector shows and watch weeks are spread across dozens of websites. The Watch Calendar brings them together in one simple place, for brands, press, retailers and collectors.</p></div>'
     + '<div class="in d2" style="flex:1 1 260px;display:flex;justify-content:center"><svg viewBox="0 0 400 400" style="width:100%;max-width:330px" aria-hidden="true"><defs><path id="ar" d="M200,200 m-170,0 a170,170 0 1,1 340,0 a170,170 0 1,1 -340,0"/></defs><circle cx="200" cy="200" r="190" fill="none" stroke="#1F2E45"/><circle cx="200" cy="200" r="150" fill="none" stroke="#1F2E45"/><g class="ring" style="animation-duration:200s"><text font-family="Inter,sans-serif" font-size="11" letter-spacing="4.4" fill="#B8975A"><textPath href="#ar">BRANDS · PRESS · RETAILERS · COLLECTORS · ORGANISERS · BRANDS · PRESS · RETAILERS · COLLECTORS · </textPath></text></g><text x="200" y="196" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="64" fill="#E4CF9F">One</text><text x="200" y="228" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" letter-spacing="3.5" fill="#B8C0CC">CALENDAR FOR ALL</text></svg></div></div></section>'
     + '<main class="wrap" style="padding-top:112px;padding-bottom:40px"><div class="eyebrow reveal">How it works</div><h2 class="sec reveal">Simple by design</h2><div style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px">'
     + [['01', 'Listed', 'Events from around the world, filterable by country, date, type and size.'], ['02', 'Linked to the source', 'Every listing points to the event’s official website for tickets and registration.'], ['03', 'Open to organisers', 'Organisers add their own events for free, in a few minutes.']].map(([n, t, d], i) => '<div class="step reveal" style="--d:' + i * 150 + 'ms"><div class="serif" style="font-size:48px;line-height:1;color:var(--gold2)">' + n + '</div><h3 style="margin:28px 0 0;font-size:19px;font-weight:600">' + t + '</h3><p style="margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--muted)">' + d + '</p></div>').join('')
@@ -540,8 +540,8 @@ function pageLegal() {
   const MAIL = C ? '<a class="ul" href="mailto:' + C + '">' + C + '</a>' : 'the 289 Consulting team';
   return '<section class="dark">' + header('') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Legal</div><h1 class="big in d1">Legal notice &amp; <em class="g">privacy</em></h1><p class="lead in d2">Last updated ' + range('2026-11-11', '2026-11-11') + '.</p></div></section>'
     + '<main style="max-width:820px;margin:0 auto;padding:40px 24px 120px">'
-    + sec('Publisher', '<p>World Watch Calendar is published by 289 Consulting, Switzerland. Contact: ' + MAIL + '.</p><p>The website is hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States. Event data is stored with Supabase Inc. in a European data centre.</p>')
-    + sec('Listings and responsibility', '<p>World Watch Calendar is a free, independent calendar. Event information is published by each organiser, or compiled by our team from official sources. The organiser remains responsible for the content of their listing.</p><p>We review new listings and may edit or remove any listing that is inaccurate, misleading, unrelated to watchmaking or that infringes third-party rights. Dates, venues and access conditions can change: always check the official website before travelling.</p><p>Names, logos and images belong to their respective owners and are shown for information only, with credit, or with the organiser’s permission.</p>')
+    + sec('Publisher', '<p>The Watch Calendar is published by 289 Consulting, Switzerland. Contact: ' + MAIL + '.</p><p>The website is hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States. Event data is stored with Supabase Inc. in a European data centre.</p>')
+    + sec('Listings and responsibility', '<p>The Watch Calendar is a free, independent calendar. Event information is published by each organiser, or compiled by our team from official sources. The organiser remains responsible for the content of their listing.</p><p>We review new listings and may edit or remove any listing that is inaccurate, misleading, unrelated to watchmaking or that infringes third-party rights. Dates, venues and access conditions can change: always check the official website before travelling.</p><p>Names, logos and images belong to their respective owners and are shown for information only, with credit, or with the organiser’s permission.</p>')
     + sec('Personal data', '<p><strong>Organisers.</strong> When you add an event, we store the contact email you give us. It is never published and is only used to contact you about your listing. We keep it as long as the listing is online, then delete it.</p><p><strong>Visitors.</strong> We do not use advertising or tracking cookies.</p><p>You can ask us to access, correct or delete your data at any time by writing to ' + MAIL + '. Our processing follows the Swiss Federal Act on Data Protection (FADP) and, for visitors in the European Union, the GDPR.</p>')
     + sec('Maps', '<p>Country outlines come from Natural Earth (public domain). City coordinates are looked up with OpenStreetMap Nominatim (© OpenStreetMap contributors).</p>')
     + '</main>' + footer(true);
@@ -855,8 +855,8 @@ async function edSave(extra) {
   if (!saveOrg(L)) return; await loadEvents(); toast(extra && 'hidden' in extra ? (extra.hidden ? 'Hidden from the calendar' : 'Published again') : 'Changes saved'); app.innerHTML = pageEditor(ED.id); observe();
 }
 function downloadIcs(list, name) {
-  const ev = list.map((e) => ['BEGIN:VEVENT', 'UID:' + e.id + '@worldwatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT'].join('\r\n'));
-  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//World Watch Calendar//EN', 'X-WR-CALNAME:My watch agenda'].concat(ev, ['END:VCALENDAR']).join('\r\n');
+  const ev = list.map((e) => ['BEGIN:VEVENT', 'UID:' + e.id + '@thewatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT'].join('\r\n'));
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Watch Calendar//EN', 'X-WR-CALNAME:My watch agenda'].concat(ev, ['END:VCALENDAR']).join('\r\n');
   const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); const l = document.createElement('a'); l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
@@ -897,7 +897,7 @@ async function admSet(id, patch) {
 }
 function pageAdmin() {
   const head = '<section class="dark">' + header('') + '<div class="wrap-l" style="padding-top:72px;padding-bottom:64px"><div class="eyebrow in">Admin</div><h1 class="big in d1">Listings <em class="g">desk</em></h1>';
-  if (!admUnlocked()) return head + '<form id="admlog" class="in d2" style="margin-top:36px;display:flex;flex-direction:column;gap:10px;max-width:420px"><label><span class="sr">Email</span><input class="field" type="email" name="email" placeholder="Email" autocomplete="username" required style="height:54px;border-radius:999px;padding:0 20px"></label><label><span class="sr">Password</span><input class="field" type="password" name="pw" placeholder="Password" autocomplete="current-password" required style="height:54px;border-radius:999px;padding:0 20px"></label><button class="btn btn-gold" type="submit" style="align-self:flex-start">Sign in</button></form>' + (DEMO ? '<p class="in d3" style="margin:14px 0 0;font-size:13px;color:var(--gold)">Demo mode (no database connected): sign in with demo@worldwatchcalendar.test / demo</p>' : '') + '<p class="in d3" style="margin:14px 0 0;font-size:13px;color:var(--muted-d2)">Restricted to the World Watch Calendar team.</p><p class="err" id="admerr" role="alert" style="margin:10px 0 0"></p></div></section>' + footer(false);
+  if (!admUnlocked()) return head + '<form id="admlog" class="in d2" style="margin-top:36px;display:flex;flex-direction:column;gap:10px;max-width:420px"><label><span class="sr">Email</span><input class="field" type="email" name="email" placeholder="Email" autocomplete="username" required style="height:54px;border-radius:999px;padding:0 20px"></label><label><span class="sr">Password</span><input class="field" type="password" name="pw" placeholder="Password" autocomplete="current-password" required style="height:54px;border-radius:999px;padding:0 20px"></label><button class="btn btn-gold" type="submit" style="align-self:flex-start">Sign in</button></form>' + (DEMO ? '<p class="in d3" style="margin:14px 0 0;font-size:13px;color:var(--gold)">Demo mode (no database connected): sign in with demo@thewatchcalendar.test / demo</p>' : '') + '<p class="in d3" style="margin:14px 0 0;font-size:13px;color:var(--muted-d2)">Restricted to The Watch Calendar team.</p><p class="err" id="admerr" role="alert" style="margin:10px 0 0"></p></div></section>' + footer(false);
   const all = EV.slice().sort((a, b) => a.s < b.s ? -1 : 1);
   const todo = all.filter((e) => e.user && !e.reviewed && !e.hidden).sort((a, b) => a.sub < b.sub ? 1 : -1);
   const live = all.filter((e) => !e.hidden && e.e >= today());
@@ -1023,7 +1023,7 @@ function sketchSVG() {
   o += '<g class="sky"><g class="skt" style="--d:' + D(120) + 'ms">' + st.map(([x, y], i) => '<circle cx="' + (C + x) + '" cy="' + (322 + y) + '" r="' + (i % 4 ? .9 : 1.5) + '" fill="' + P + '"/>').join('') + '</g>'
     + '<path class="sk" pathLength="1" d="M' + (C - 14) + ' 304 L' + (C - 6) + ' 300 L' + (C + 3) + ' 303 L' + (C + 10) + ' 310 L' + (C + 16) + ' 318 L' + (C + 22) + ' 326 L' + (C + 12) + ' 330 Z" stroke="' + G + '" stroke-width=".8" stroke-opacity=".8" fill="none" style="--d:' + D(200) + 'ms"/></g>';
   o += tx(C, 362, 'COELUM', 5.4, D(60), ' letter-spacing="2" fill-opacity=".7"');
-  o += tx(C, 228, 'World Watch', 11, D(80), ' font-family="Instrument Serif,Georgia,serif" font-style="italic"');
+  o += tx(C, 228, 'The Watch', 11, D(80), ' font-family="Instrument Serif,Georgia,serif" font-style="italic"');
   // relief: hatched inner shadows (light from top-left) + domed crystal highlight
   const arcBand = (cx, cy, r1, r2, a1, a2) => { const [x1, y1] = pol(cx, cy, r2, a1), [x2, y2] = pol(cx, cy, r2, a2), [x3, y3] = pol(cx, cy, r1, a2), [x4, y4] = pol(cx, cy, r1, a1); return 'M' + x1 + ' ' + y1 + ' A' + r2 + ' ' + r2 + ' 0 0 1 ' + x2 + ' ' + y2 + ' L' + x3 + ' ' + y3 + ' A' + r1 + ' ' + r1 + ' 0 0 0 ' + x4 + ' ' + y4 + ' Z'; };
   const sh = D(120);
@@ -1099,7 +1099,7 @@ function go(path) { if (path !== location.pathname + location.hash) history.push
 function route() {
   const p = location.pathname.replace(/\/+$/, '') || '/';
   const app = document.getElementById('app');
-  const H = 'World Watch Calendar';
+  const H = 'The Watch Calendar';
   app.classList.toggle('home', p === '/');
   const changed = lastPath !== null && lastPath !== p; lastPath = p;
   if (changed && introDone && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
@@ -1112,11 +1112,11 @@ function route() {
   else if (p === '/map') { if (GLM.api) { GLM.api.destroy(); GLM.api = null; } app.innerHTML = pageMap(); updateMap(); setMeta('World map · ' + H, 'Explore watch fairs and events around the world on an interactive map.'); }
   else if (p === '/add') { app.innerHTML = pageAdd(); window.__addT = Date.now(); setMeta('Add your event · ' + H, 'Organisers: list your watch fair or event for free in a few minutes.'); const f = document.getElementById('addf'); if (USER && f && f.email) f.email.value = USER.email; }
   else if (p.startsWith('/account/event/')) { app.innerHTML = pageEditor(decodeURIComponent(p.slice(15))); setMeta('Manage your event · ' + H, ''); }
-  else if (p === '/account') { app.innerHTML = pageAccount(); setMeta('Your account · ' + H, 'Your World Watch Calendar account: saved events and profile.'); }
+  else if (p === '/account') { app.innerHTML = pageAccount(); setMeta('Your account · ' + H, 'Your account on The Watch Calendar: saved events and profile.'); }
   else if (p === '/past') { app.innerHTML = pagePast(); renderPast(); setMeta('Past events · ' + H, 'The watch fairs, auctions and events of the last eighteen months, with their dates and official links.'); }
-  else if (p === '/guide') { app.innerHTML = pageGuideBody(header, footer); setMeta('How it works · ' + H, 'A two-minute guide to World Watch Calendar: the world map, the calendar, the agenda, event pages and adding your own event.'); }
+  else if (p === '/guide') { app.innerHTML = pageGuideBody(header, footer); setMeta('How it works · ' + H, 'A two-minute guide to The Watch Calendar: the world map, the calendar, the agenda, event pages and adding your own event.'); }
   else if (p === '/about') { app.innerHTML = pageAbout(); setMeta('About · ' + H, 'An open-source, collaborative calendar for the watch world. An initiative of 289 Consulting.'); }
-  else if (p === '/legal') { app.innerHTML = pageLegal(); setMeta('Legal & privacy · ' + H, 'Legal notice, terms of publication and privacy policy of World Watch Calendar.'); }
+  else if (p === '/legal') { app.innerHTML = pageLegal(); setMeta('Legal & privacy · ' + H, 'Legal notice, terms of publication and privacy policy of The Watch Calendar.'); }
   else if (p === '/admin') { if (!AUTH.checked) { AUTH.checked = true; admLoad().then(() => { if (AUTH.ok) route(); }); } app.innerHTML = pageAdmin(); renderAdmRows(); setMeta('Admin · ' + H); }
   else if (p === '/') { app.innerHTML = pageHome(); heroStart(); renderList(); setMeta(H + ' · The international watch fair calendar', 'The open-source, collaborative calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.'); countUp(); }
   else { app.innerHTML = pageNotFound(); setMeta('Page not found · ' + H); }
@@ -1188,7 +1188,7 @@ document.addEventListener('click', (ev) => {
   if (a === 'star') { const id = t.dataset.id; if (saved[id]) delete saved[id]; else saved[id] = 1; store.set(saved); toast(saved[id] ? 'Saved' : 'Removed'); if (document.getElementById('list')) renderList(); else route(); return; }
   if (a === 'copy') { try { navigator.clipboard.writeText(location.href).then(() => toast('Link copied'), () => toast('Copy the address from your browser bar')); } catch (x) { toast('Copy the address from your browser bar'); } return; }
   if (a === 'icsall') { const l = mySaved(); if (!l.length) return; downloadIcs(l, 'my-watch-agenda.ics'); return; }
-  if (a === 'ics') { const e = byId[t.dataset.id]; const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//World Watch Calendar//EN', 'BEGIN:VEVENT', 'UID:' + e.id + '@worldwatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); const l = document.createElement('a'); l.href = url; l.download = e.id + '.ics'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); return; }
+  if (a === 'ics') { const e = byId[t.dataset.id]; const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Watch Calendar//EN', 'BEGIN:VEVENT', 'UID:' + e.id + '@thewatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); const l = document.createElement('a'); l.href = url; l.download = e.id + '.ics'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); return; }
   if (a === 'agprev') { A.mi--; A.sel = ''; renderAgenda(); return; }
   if (a === 'agnext') { A.mi++; A.sel = ''; renderAgenda(); return; }
   if (a === 'agm') { A.mi = +v; A.sel = ''; renderAgenda(); return; }
@@ -1230,12 +1230,12 @@ async function boot() {
   const intro = !seen && location.pathname === '/';
   const t0 = Date.now(); let l = null;
   if (intro) {
-    const word = 'World Watch Calendar'.split('').map((c, i) => c === ' ' ? '<span>&#160;</span>' : '<span class="ch" style="animation-delay:' + (150 + i * 60) + 'ms">' + c + '</span>').join('');
-    l = document.createElement('div'); l.className = 'ld'; l.setAttribute('role', 'status'); l.setAttribute('aria-label', 'Loading World Watch Calendar');
+    const word = 'The Watch Calendar'.split('').map((c, i) => c === ' ' ? '<span>&#160;</span>' : '<span class="ch" style="animation-delay:' + (150 + i * 60) + 'ms">' + c + '</span>').join('');
+    l = document.createElement('div'); l.className = 'ld'; l.setAttribute('role', 'status'); l.setAttribute('aria-label', 'Loading The Watch Calendar');
     l.innerHTML = '<div class="bar"></div><div class="ldin" style="padding:0 16px"><div class="word" aria-hidden="true">' + word + '</div><div class="sub">The international watch fair calendar</div></div>';
     introDone = false; document.documentElement.classList.add('intro'); document.body.appendChild(l);
   }
-  try { await loadEvents(); } catch (x) { if (l) l.remove(); document.documentElement.classList.remove('intro'); document.getElementById('app').innerHTML = '<div style="padding:120px 24px;text-align:center;font-family:Inter,sans-serif"><h1 style="font-weight:500">World Watch Calendar</h1><p>The calendar could not be loaded. Please refresh the page in a moment.</p></div>'; return; }
+  try { await loadEvents(); } catch (x) { if (l) l.remove(); document.documentElement.classList.remove('intro'); document.getElementById('app').innerHTML = '<div style="padding:120px 24px;text-align:center;font-family:Inter,sans-serif"><h1 style="font-weight:500">The Watch Calendar</h1><p>The calendar could not be loaded. Please refresh the page in a moment.</p></div>'; return; }
   if (location.pathname === '/admin') { try { await admLoad(); } catch (x) {} }
   if (!intro) { firstLoad = false; route(); return; }
   route();

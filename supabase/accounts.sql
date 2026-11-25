@@ -1,4 +1,4 @@
--- World Watch Calendar · member accounts (production version of the prototype)
+-- The Watch Calendar · member accounts (production version of the prototype)
 -- Run once in Supabase → SQL Editor when the accounts go live.
 -- Sign-in itself is handled by Supabase Auth (email magic link, optional Google).
 
