@@ -494,7 +494,7 @@ async function saveSub(f) {
 }
 function addDone(ev0) {
   const name = ev0.n;
-  document.getElementById('addroot').innerHTML = '<div class="in" style="padding:72px 40px;border:1px solid var(--line);border-radius:4px;text-align:center"><svg width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="margin:0 auto"><circle class="ck-c" cx="32" cy="32" r="28" stroke="#B8975A" stroke-width="1.5"/><path class="ck-p" d="M21 33l7.5 7.5L44 25" stroke="#0F1B2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="serif in d3" style="margin:28px 0 0;font-size:48px">Thank you</h2><p class="in d4" style="margin:14px auto 0;font-size:16px;line-height:1.65;color:var(--muted);max-width:460px">“' + esc(name) + '” is now live in the calendar. Our team reviews every new listing and may contact you if something needs checking.</p><div style="margin-top:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px">' + (ev0.id ? '<a href="/event/' + ev0.id + '" class="btn btn-navy">See your listing ' + ARR + '</a>' : '') + '<a href="/add" data-act="reload" class="btn btn-line">Add another event</a></div></div>';
+  document.getElementById('addroot').innerHTML = '<div class="in" style="padding:72px 40px;border:1px solid var(--line);border-radius:4px;text-align:center"><svg width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="margin:0 auto"><circle class="ck-c" cx="32" cy="32" r="28" stroke="#B8975A" stroke-width="1.5"/><path class="ck-p" d="M21 33l7.5 7.5L44 25" stroke="#0F1B2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="serif in d3" style="margin:28px 0 0;font-size:48px">Thank you</h2><p class="in d4" style="margin:14px auto 0;font-size:16px;line-height:1.65;color:var(--muted);max-width:460px">' + (PUB.moderation !== false && !USER ? '“' + esc(name) + '” has been sent to our team. We check every listing before it goes live, usually within two working days, and will write to you if anything needs a detail.' : '“' + esc(name) + '” is now live in the calendar. Our team reviews every new listing and may contact you if something needs checking.') + '</p><div style="margin-top:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px">' + (ev0.id && !(PUB.moderation !== false && !USER) ? '<a href="/event/' + ev0.id + '" class="btn btn-navy">See your listing ' + ARR + '</a>' : '<a href="/" class="btn btn-navy">Back to the calendar ' + ARR + '</a>') + '<a href="/add" data-act="reload" class="btn btn-line">Add another event</a></div></div>';
   if (USER && isOwner(ev0.id)) { const r = document.getElementById('addroot').firstElementChild; if (r) r.insertAdjacentHTML('beforeend', '<div style="margin-top:28px"><a href="/account/event/' + ev0.id + '" class="btn btn-navy">Add photos and details ' + ARR + '</a></div>'); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -542,7 +542,7 @@ function pageLegal() {
     + '<main style="max-width:820px;margin:0 auto;padding:40px 24px 120px">'
     + sec('Publisher', '<p>The Watch Calendar is published by 289 Consulting, Switzerland. Contact: ' + MAIL + '.</p><p>The website is hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States. Event data is stored with Supabase Inc. in a European data centre.</p>')
     + sec('Listings and responsibility', '<p>The Watch Calendar is a free, independent calendar. Event information is published by each organiser, or compiled by our team from official sources. The organiser remains responsible for the content of their listing.</p><p>We review new listings and may edit or remove any listing that is inaccurate, misleading, unrelated to watchmaking or that infringes third-party rights. Dates, venues and access conditions can change: always check the official website before travelling.</p><p>Names, logos and images belong to their respective owners and are shown for information only, with credit, or with the organiser’s permission.</p>')
-    + sec('Personal data', '<p><strong>Organisers.</strong> When you add an event, we store the contact email you give us. It is never published and is only used to contact you about your listing. We keep it as long as the listing is online, then delete it.</p><p><strong>Visitors.</strong> We do not use advertising or tracking cookies.</p><p>You can ask us to access, correct or delete your data at any time by writing to ' + MAIL + '. Our processing follows the Swiss Federal Act on Data Protection (FADP) and, for visitors in the European Union, the GDPR.</p>')
+    + sec('Personal data', '<p><strong>Organisers.</strong> When you add an event, we store the contact email you give us. It is never published and is only used to contact you about your listing. We keep it as long as the listing is online, then delete it.</p><p><strong>Visitors.</strong> We do not use advertising or tracking cookies. To understand how the calendar is used, we count visits anonymously: the page viewed, the type of device, the browser language and time zone, the site you came from and, only if you choose to answer, your profile (brand, retailer, journalist…). We do not store IP addresses or any information that identifies you. Browsers set to “Do Not Track” are not counted.</p><p>You can ask us to access, correct or delete your data at any time by writing to ' + MAIL + '. Our processing follows the Swiss Federal Act on Data Protection (FADP) and, for visitors in the European Union, the GDPR.</p>')
     + sec('Maps', '<p>Country outlines come from Natural Earth (public domain). City coordinates are looked up with OpenStreetMap Nominatim (© OpenStreetMap contributors).</p>')
     + '</main>' + footer(true);
 }
@@ -886,8 +886,14 @@ document.addEventListener('keydown', (ev) => {
 function tipSeen() {}
 
 /* ---------------- ADMIN ---------------- */
+// The desk: requests to review, every listing, audience figures, people who submitted events, settings.
+const ADMIN_LOGIN = 'desk@thewatchcalendar.com';
 const ADMF = { q: '', f: 'all' };
 const AUTH = { ok: false, email: '', contacts: {}, checked: false };
+const ADM = { tab: 'req', days: 30, stats: null, statsDays: 0, statsErr: '', pq: '', prole: '', emailLogin: false, subs: null };
+const SROLES = ['Brand', 'Retailer', 'Journalist', 'Content creator', 'Organiser'];
+const VROLES = ['Brand', 'Retailer', 'Journalist', 'Content creator', 'Organiser', 'Collector', 'Just curious'];
+const VROLE_L = { Collector: 'Watch collector', 'Just curious': 'Just curious' };
 function admUnlocked() { return AUTH.ok; }
 async function admSet(id, patch) {
   const row = {}; const map = { ver: 'verified', hid: 'hidden', rev: 'reviewed' };
@@ -895,47 +901,155 @@ async function admSet(id, patch) {
   if (patch.edit) { const E = patch.edit; Object.assign(row, { name: E.n, start_date: E.s, end_date: E.e, venue: E.venue || null, city: E.city, city_label: null, organiser: E.org || null, exhibitors: E.exh || null, website: E.site || null, description: E.desc || null, dates_tbc: E.tbc, free_entry: E.free, trade_only: E.closed, lat: E.lat, lon: E.lon }); }
   try { await api.updateEvent(id, row); await loadEvents(); } catch (x) { toast('Could not save: ' + (x && x.message ? x.message : 'error')); throw x; }
 }
+const admPending = () => EV.filter((e) => e.user && !e.reviewed).sort((a, b) => (a.sub < b.sub ? 1 : -1));
+const contactOf = (id) => { const c = AUTH.contacts[id]; if (!c) return null; return typeof c === 'string' ? { email: c } : c; };
+const nf = (n) => (n == null ? '–' : Number(n).toLocaleString('en-GB'));
+function admLogin(head) {
+  return head + '<form id="admlog" class="in d2 admlog">'
+    + (ADM.emailLogin ? '<label><span class="sr">Email</span><input class="field" type="email" name="email" placeholder="Email" autocomplete="username" required></label>' : '')
+    + '<label><span class="sr">Access code</span><input class="field" type="password" name="pw" placeholder="' + (ADM.emailLogin ? 'Password' : 'Access code') + '" autocomplete="current-password" required autofocus></label>'
+    + '<button class="btn btn-gold" type="submit">Enter ' + ARR + '</button></form>'
+    + '<p class="err" id="admerr" role="alert" style="margin:12px 0 0"></p>'
+    + '<p class="in d3" style="margin:18px 0 0;font-size:13px;color:var(--muted-d2)">Restricted to The Watch Calendar team. <button class="lnk" data-act="admmode">' + (ADM.emailLogin ? 'Use the access code' : 'Sign in with an email instead') + '</button></p>'
+    + (DEMO ? '<p class="in d3" style="margin:8px 0 0;font-size:13px;color:var(--gold)">Demo mode (no database connected): the code is “demo”.</p>' : '')
+    + '</div></section>' + footer(false);
+}
 function pageAdmin() {
-  const head = '<section class="dark">' + header('') + '<div class="wrap-l" style="padding-top:72px;padding-bottom:64px"><div class="eyebrow in">Admin</div><h1 class="big in d1">Listings <em class="g">desk</em></h1>';
-  if (!admUnlocked()) return head + '<form id="admlog" class="in d2" style="margin-top:36px;display:flex;flex-direction:column;gap:10px;max-width:420px"><label><span class="sr">Email</span><input class="field" type="email" name="email" placeholder="Email" autocomplete="username" required style="height:54px;border-radius:999px;padding:0 20px"></label><label><span class="sr">Password</span><input class="field" type="password" name="pw" placeholder="Password" autocomplete="current-password" required style="height:54px;border-radius:999px;padding:0 20px"></label><button class="btn btn-gold" type="submit" style="align-self:flex-start">Sign in</button></form>' + (DEMO ? '<p class="in d3" style="margin:14px 0 0;font-size:13px;color:var(--gold)">Demo mode (no database connected): sign in with demo@thewatchcalendar.test / demo</p>' : '') + '<p class="in d3" style="margin:14px 0 0;font-size:13px;color:var(--muted-d2)">Restricted to The Watch Calendar team.</p><p class="err" id="admerr" role="alert" style="margin:10px 0 0"></p></div></section>' + footer(false);
-  const all = EV.slice().sort((a, b) => a.s < b.s ? -1 : 1);
-  const todo = all.filter((e) => e.user && !e.reviewed && !e.hidden).sort((a, b) => a.sub < b.sub ? 1 : -1);
-  const live = all.filter((e) => !e.hidden && e.e >= today());
-  const k = [[todo.length, 'New to review'], [live.length, 'Live listings'], [all.filter((e) => e.ver).length, 'Verified'], [all.filter((e) => e.hidden).length, 'Hidden']];
-  return head + '<p class="lead in d2">New events go live as soon as an organiser publishes them. Review them here, verify the ones you have checked, and edit or hide anything inaccurate.</p>'
-    + '<div class="adm-k in d3">' + k.map(([n, l]) => '<div><b>' + n + '</b><span>' + l + '</span></div>').join('') + '</div></div></section>'
-    + '<main class="wrap-l" style="padding-top:72px;padding-bottom:120px">'
-    + '<div class="eyebrow">New submissions</div><h2 class="sec" style="font-size:40px">To review</h2>'
-    + '<div style="margin-top:28px;display:flex;flex-direction:column;gap:16px">' + (todo.length ? todo.map(admCard).join('') : '<p style="margin:0;padding:28px;border:1px dashed var(--line);border-radius:4px;color:var(--muted)">Nothing to review. New events added through “Add your event” will appear here.</p>') + '</div>'
-    + '<div style="margin-top:88px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px"><div><div class="eyebrow">Every listing</div><h2 class="sec" style="font-size:40px">All events</h2></div>'
-    + '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label><span class="sr">Filter listings</span><input class="field" id="admq" type="search" placeholder="Filter by name, city, organiser" value="' + esc(ADMF.q) + '" style="height:44px;border-radius:999px;padding:0 18px;min-width:240px"></label></div></div>'
-    + '<div class="tabs" role="group" aria-label="Status" style="margin-top:20px">' + [['all', 'All'], ['unv', 'Not verified'], ['ver', 'Verified'], ['sub', 'From organisers'], ['hid', 'Hidden'], ['past', 'Past']].map(([v, l]) => '<button class="tab' + (ADMF.f === v ? ' on' : '') + '" data-act="admf" data-v="' + v + '" aria-pressed="' + (ADMF.f === v) + '">' + l + '</button>').join('') + '</div>'
-    + '<div class="ascroll" style="margin-top:20px"><table class="atable"><thead><tr><th>Dates</th><th>Event</th><th class="hm">City</th><th class="hm">Updated</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="admrows"></tbody></table></div>'
-    + '<div style="margin-top:56px;display:flex;flex-wrap:wrap;gap:10px"><a class="abtn pri" href="/add">Add an event</a><button class="abtn" data-act="admsubs">Download newsletter list (CSV)</button><button class="abtn" data-act="admout">Sign out</button></div>'
-    + '<p style="margin:16px 0 0;font-size:13px;color:var(--muted)">Signed in as ' + esc(AUTH.email) + '. Changes are live for everyone as soon as you save them.' + (DEMO ? ' Demo mode: changes stay in this browser.' : '') + '</p></main>' + footer(false);
+  const head = '<section class="dark">' + header('') + '<div class="wrap-l" style="padding-top:64px;padding-bottom:' + (admUnlocked() ? 0 : 72) + 'px"><div class="eyebrow in">Admin</div><h1 class="big in d1">The <em class="g">desk</em></h1>';
+  if (!admUnlocked()) return admLogin(head);
+  const pend = admPending();
+  const live = EV.filter((e) => !e.hidden && e.e >= today());
+  const S = ADM.stats;
+  const k = [[pend.length, 'Requests waiting', 'req'], [live.length, 'Live listings', 'events'], [S ? S.visitors : null, 'Visitors · ' + ADM.days + ' days', 'aud'], [S ? S.outs : null, 'Clicks to organisers', 'aud']];
+  const tabs = [['req', 'Requests', pend.length], ['events', 'Events'], ['aud', 'Audience'], ['people', 'People'], ['set', 'Settings']];
+  const body = { req: admReq, events: admEvents, aud: admAud, people: admPeople, set: admSettings }[ADM.tab] || admReq;
+  return head + '<div class="adm-k in d2">' + k.map(([n, l, tb]) => '<button data-act="admtab" data-v="' + tb + '"><b>' + nf(n) + '</b><span>' + l + '</span></button>').join('') + '</div>'
+    + '<nav class="admtabs" role="tablist" aria-label="Admin sections">' + tabs.map(([v, l, n]) => '<button role="tab" data-act="admtab" data-v="' + v + '" aria-selected="' + (ADM.tab === v) + '" class="' + (ADM.tab === v ? 'on' : '') + '">' + l + (n ? ' <i>' + n + '</i>' : '') + '</button>').join('') + '</nav></div></section>'
+    + '<main class="wrap-l admmain">' + body() + '</main>' + footer(false);
+}
+/* Requests: organisers' submissions waiting for a decision */
+function admReq() {
+  const pend = admPending(); const mod = PUB.moderation !== false;
+  const done = EV.filter((e) => e.user && e.reviewed).sort((a, b) => ((a.upd || '') < (b.upd || '') ? 1 : -1)).slice(0, 8);
+  return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Requests</h2><p class="admsub">' + (mod ? 'Events submitted through “Add your event”. <strong>Nothing is public until you approve it.</strong>' : 'Moderation is off: new events go live immediately. Check them here.') + '</p></div></div>'
+    + '<div class="admlist">' + (pend.length ? pend.map(admCard).join('') : '<div class="admempty"><b>All clear.</b><span>New requests will appear here as soon as someone submits an event.</span></div>') + '</div>'
+    + (done.length ? '<h3 class="admh3">Recently handled</h3><div class="ascroll"><table class="atable"><tbody>' + done.map((e) => '<tr class="' + (e.hidden ? 'hid' : '') + '"><td><a class="ul" href="/event/' + e.id + '" style="font-weight:600">' + esc(e.n) + '</a><div class="admmut">' + esc(place(e)) + ' · ' + range(e.s, e.e) + '</div></td><td>' + (e.hidden ? '<span class="as h">Rejected</span>' : e.ver ? '<span class="as v">Published · verified</span>' : '<span class="as n">Published</span>') + '</td><td style="text-align:right"><button class="abtn" data-act="admundo" data-id="' + e.id + '">Undo</button></td></tr>').join('') + '</tbody></table></div>' : '');
 }
 function admCard(e) {
-  return '<article class="adm-card"><div style="flex:1 1 380px;min-width:0"><span class="as n">New · ' + esc(e.sub ? range(e.sub.slice(0, 10), e.sub.slice(0, 10)) : '') + '</span><h3 style="margin-top:12px">' + esc(e.n) + '</h3>'
-    + '<dl><dt>Dates</dt><dd>' + range(e.s, e.e) + '</dd><dt>Place</dt><dd>' + esc([e.venue, e.city, e.country].filter(Boolean).join(', ')) + (mapOK(e) ? '' : ' <span class="as u">not on map yet</span>') + '</dd><dt>Type</dt><dd>' + esc(e.tl) + (e.exh ? ' · ' + esc(e.exh) : '') + (e.free ? ' · Free entry' : '') + (e.closed ? ' · Professionals only' : '') + (e.press ? ' · Pro days: ' + esc(e.press) : '') + (e.pub ? ' · Public days: ' + esc(e.pub) : '') + '</dd>'
-    + '<dt>Organiser</dt><dd>' + esc(e.org) + (() => { const c = AUTH.contacts[e.id]; if (!c) return ''; const o = typeof c === 'string' ? { email: c } : c; return ' · <a class="ul" href="mailto:' + esc(o.email) + '">' + esc(o.email) + '</a>' + (o.exhibitor_email ? '<br>Exhibitors: <a class="ul" href="mailto:' + esc(o.exhibitor_email) + '">' + esc(o.exhibitor_email) + '</a>' : '') + (o.role ? '<br>Submitted by: ' + esc(o.role) : ''); })() + '</dd><dt>Website</dt><dd><a class="ul" href="' + esc(e.site) + '" target="_blank" rel="noopener">' + esc(e.site) + '</a></dd>' + (e.desc ? '<dt>Description</dt><dd>' + esc(e.desc) + '</dd>' : '') + '</dl></div>'
-    + '<div class="adm-act" style="flex:0 1 auto"><button class="abtn pri" data-act="admrev" data-id="' + e.id + '">Looks good</button><button class="abtn gold" data-act="admver" data-id="' + e.id + '">Verify</button><button class="abtn" data-act="admedit" data-id="' + e.id + '">Edit</button><a class="abtn" href="/event/' + e.id + '">View</a><button class="abtn warn" data-act="admhide" data-id="' + e.id + '">Hide</button></div></article>';
+  const c = contactOf(e.id); const site = e.site || '';
+  const mail = c ? 'mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent('Your event on The Watch Calendar: ' + e.n) + '&body=' + encodeURIComponent('Hello,\n\nThank you for adding “' + e.n + '” to The Watch Calendar.\n\n' + 'It is now online: ' + SITE + '/event/' + e.id + '\n\nBest regards,\nThe Watch Calendar team') : '';
+  const miss = [!e.desc && 'description', !e.venue && 'venue', !mapOK(e) && 'map position', !e.exh && 'exhibitors'].filter(Boolean);
+  return '<article class="adm-card"><div class="admcm"><div class="admtop"><span class="as n">New request</span><span class="admmut">Received ' + (e.sub ? range(e.sub.slice(0, 10), e.sub.slice(0, 10)) : '') + '</span>' + (c && c.role ? '<span class="as u">' + esc(c.role) + '</span>' : '') + '</div>'
+    + '<h3>' + esc(e.n) + '</h3><p class="admmut" style="margin:6px 0 0">' + range(e.s, e.e) + ' · ' + esc([e.venue, e.city, e.country].filter(Boolean).join(', ')) + '</p>'
+    + '<dl><dt>Category</dt><dd>' + esc(e.tl) + (e.exh ? ' · ' + esc(e.exh) : '') + (e.free ? ' · Free entry' : '') + (e.closed ? ' · Professionals only' : '') + '</dd>'
+    + (e.press || e.pub ? '<dt>Days</dt><dd>' + [e.press && 'Pro ' + esc(e.press), e.pub && 'Public ' + esc(e.pub)].filter(Boolean).join(' · ') + '</dd>' : '')
+    + '<dt>Organiser</dt><dd>' + esc(e.org || '–') + '</dd>'
+    + '<dt>Contact</dt><dd>' + (c ? '<a class="ul" href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + (c.exhibitor_email ? '<br><span class="admmut">Exhibitors:</span> <a class="ul" href="mailto:' + esc(c.exhibitor_email) + '">' + esc(c.exhibitor_email) + '</a>' : '') : '<span class="admmut">No email given</span>') + '</dd>'
+    + '<dt>Website</dt><dd>' + (site ? '<a class="ul" href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(site.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '–') + '</dd>'
+    + (e.desc ? '<dt>Description</dt><dd>' + esc(e.desc) + '</dd>' : '') + '</dl>'
+    + (miss.length ? '<p class="admwarn">Missing: ' + miss.join(', ') + '. You can complete it with “Edit”.</p>' : '') + '</div>'
+    + '<div class="admca"><button class="abtn pri" data-act="admok" data-id="' + e.id + '">Approve</button><button class="abtn gold" data-act="admokv" data-id="' + e.id + '">Approve &amp; verify</button><button class="abtn" data-act="admedit" data-id="' + e.id + '">Edit</button><a class="abtn" href="/event/' + e.id + '">Preview</a>' + (mail ? '<a class="abtn" href="' + mail + '">Email organiser</a>' : '') + '<button class="abtn warn" data-act="admno" data-id="' + e.id + '">Reject</button></div></article>';
 }
+/* Events: every listing */
+function admEvents() {
+  return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">All events</h2><p class="admsub">Every listing, with its status. Changes are live for everyone as soon as you save them.</p></div><a class="abtn pri" href="/add">Add an event</a></div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px"><div class="tabs" role="group" aria-label="Status">' + [['all', 'Upcoming'], ['unv', 'Not verified'], ['ver', 'Verified'], ['sub', 'From organisers'], ['todo', 'Incomplete'], ['hid', 'Hidden'], ['past', 'Past']].map(([v, l]) => '<button class="tab' + (ADMF.f === v ? ' on' : '') + '" data-act="admf" data-v="' + v + '" aria-pressed="' + (ADMF.f === v) + '">' + l + '</button>').join('') + '</div>'
+    + '<label><span class="sr">Filter listings</span><input class="field" id="admq" type="search" placeholder="Name, city, organiser" value="' + esc(ADMF.q) + '" style="height:44px;border-radius:999px;padding:0 18px;min-width:240px"></label></div>'
+    + '<div class="ascroll" style="margin-top:20px"><table class="atable"><thead><tr><th>Dates</th><th>Event</th><th class="hm">City</th><th class="hm">Details</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="admrows"></tbody></table></div>';
+}
+const admGaps = (e) => [!e.img && 'photo', !e.desc && 'description', !e.venue && 'venue', !mapOK(e) && 'map'].filter(Boolean);
 function renderAdmRows() {
   const b = document.getElementById('admrows'); if (!b) return;
   const q = norm(ADMF.q).trim();
-  const rows = EV.slice().sort((a, c) => a.s < c.s ? -1 : 1).filter((e) => {
+  const rows = EV.slice().sort((a, c) => (a.s < c.s ? -1 : 1)).filter((e) => {
     const past = e.e < today();
     if (ADMF.f === 'past') { if (!past) return false; } else if (past) return false;
     if (ADMF.f === 'unv' && (e.ver || e.hidden)) return false;
     if (ADMF.f === 'ver' && !e.ver) return false;
     if (ADMF.f === 'sub' && !e.user) return false;
     if (ADMF.f === 'hid' && !e.hidden) return false;
+    if (ADMF.f === 'todo' && !admGaps(e).length) return false;
     return !q || norm(e.n + ' ' + e.city + ' ' + e.country + ' ' + e.org).includes(q);
   });
-  b.innerHTML = rows.length ? rows.map((e) => '<tr class="' + (e.hidden ? 'hid' : '') + '"><td style="white-space:nowrap">' + range(e.s, e.e) + '</td><td><a class="ul" href="/event/' + e.id + '" style="font-weight:600">' + esc(e.n) + '</a>' + (e.user ? ' <span class="as n">organiser</span>' : '') + '</td><td class="hm">' + esc(e.city) + '</td><td class="hm" style="white-space:nowrap;color:var(--muted)">' + (e.upd ? range(e.upd, e.upd) : '–') + '</td>'
-    + '<td>' + (e.hidden ? '<span class="as h">Hidden</span>' : e.ver ? '<span class="as v">Verified</span>' : '<span class="as u">Not verified</span>') + (e.tbc ? ' <span class="as u">TBC</span>' : '') + '</td>'
-    + '<td><div class="adm-act" style="justify-content:flex-end;flex-wrap:nowrap"><button class="abtn" data-act="admver" data-id="' + e.id + '">' + (e.ver ? 'Unverify' : 'Verify') + '</button><button class="abtn" data-act="admedit" data-id="' + e.id + '">Edit</button><button class="abtn warn" data-act="admhide" data-id="' + e.id + '">' + (e.hidden ? 'Restore' : 'Hide') + '</button></div></td></tr>').join('')
+  b.innerHTML = rows.length ? rows.map((e) => { const g = admGaps(e); return '<tr class="' + (e.hidden ? 'hid' : '') + '"><td style="white-space:nowrap">' + range(e.s, e.e) + '</td><td><a class="ul" href="/event/' + e.id + '" style="font-weight:600">' + esc(e.n) + '</a>' + (e.user ? ' <span class="as n">organiser</span>' : '') + '</td><td class="hm">' + esc(e.city) + '</td>'
+    + '<td class="hm">' + (g.length ? '<span class="admmut">No ' + g.join(', ') + '</span>' : '<span class="admok">Complete</span>') + '</td>'
+    + '<td>' + (e.user && !e.reviewed ? '<span class="as n">Waiting</span>' : e.hidden ? '<span class="as h">Hidden</span>' : e.ver ? '<span class="as v">Verified</span>' : '<span class="as u">Not verified</span>') + (e.tbc ? ' <span class="as u">TBC</span>' : '') + '</td>'
+    + '<td><div class="adm-act" style="justify-content:flex-end;flex-wrap:nowrap"><button class="abtn" data-act="admver" data-id="' + e.id + '">' + (e.ver ? 'Unverify' : 'Verify') + '</button><button class="abtn" data-act="admedit" data-id="' + e.id + '">Edit</button><button class="abtn warn" data-act="admhide" data-id="' + e.id + '">' + (e.hidden ? 'Show' : 'Hide') + '</button></div></td></tr>'; }).join('')
     : '<tr><td colspan="6" style="color:var(--muted)">No listing matches.</td></tr>';
+}
+/* Audience: anonymous figures */
+function bars(list, label, total) {
+  if (!list || !list.length) return '<p class="admmut" style="margin:14px 0 0">No data yet.</p>';
+  const max = Math.max.apply(null, list.map((x) => x.n)); const sum = total || list.reduce((s, x) => s + x.n, 0);
+  return '<ul class="abars">' + list.map((x) => '<li><span class="abl">' + esc(label ? label(x.k) : x.k) + '</span><span class="abt"><i style="width:' + Math.max(2, Math.round(x.n / max * 100)) + '%"></i></span><span class="abn">' + nf(x.n) + ' <em>' + Math.round(x.n / Math.max(1, sum) * 100) + '%</em></span></li>').join('') + '</ul>';
+}
+function dayChart(days) {
+  const N = ADM.days; const map = {}; (days || []).forEach((d) => { map[d.d] = d; });
+  const pts = []; for (let i = N - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); pts.push({ d, v: map[d] ? map[d].v : 0, u: map[d] ? map[d].u : 0 }); }
+  const max = Math.max(4, Math.max.apply(null, pts.map((p) => p.v))); const W = 1000, H = 180, bw = W / pts.length;
+  return '<svg class="achart" viewBox="0 0 ' + W + ' ' + (H + 22) + '" preserveAspectRatio="none" role="img" aria-label="Page views per day">'
+    + [0.5, 1].map((f) => '<line x1="0" x2="' + W + '" y1="' + (H - H * f) + '" y2="' + (H - H * f) + '" stroke="#E7E3DA" stroke-width="1"/>').join('')
+    + pts.map((p, i) => { const h = Math.round(p.v / max * (H - 6)); const hu = Math.round(p.u / max * (H - 6)); return '<g><title>' + p.d + ': ' + p.v + ' views, ' + p.u + ' visitors</title><rect x="' + (i * bw + bw * 0.18) + '" y="' + (H - h) + '" width="' + bw * 0.64 + '" height="' + h + '" fill="#D9C79F"/><rect x="' + (i * bw + bw * 0.18) + '" y="' + (H - hu) + '" width="' + bw * 0.64 + '" height="' + hu + '" fill="#0F1B2D"/></g>'; }).join('')
+    + '<text x="0" y="' + (H + 18) + '" font-size="12" fill="#8A8578">' + pts[0].d.slice(5).split('-').reverse().join('/') + '</text><text x="' + W + '" y="' + (H + 18) + '" font-size="12" fill="#8A8578" text-anchor="end">Today</text></svg>'
+    + '<div class="alegend"><span><i style="background:#0F1B2D"></i>Visitors</span><span><i style="background:#D9C79F"></i>Page views</span><span class="admmut">Busiest: ' + nf(max) + ' views</span></div>';
+}
+function admAud() {
+  const S = ADM.stats;
+  const per = '<div class="tabs" role="group" aria-label="Period">' + [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']].map(([d, l]) => '<button class="tab' + (ADM.days === d ? ' on' : '') + '" data-act="admdays" data-v="' + d + '" aria-pressed="' + (ADM.days === d) + '">' + l + '</button>').join('') + '</div>';
+  const top = '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Audience</h2><p class="admsub">Who comes to the calendar and what they look at. Anonymous figures, without cookies or IP addresses; your own visits are not counted.</p></div>' + per + '</div>';
+  if (ADM.statsErr) return top + '<div class="admempty"><b>Statistics are not available yet.</b><span>' + esc(ADM.statsErr) + '</span></div>';
+  if (!S) { if (ADM.statsDays !== ADM.days) admLoadStats(); return top + '<div class="admempty"><b>Loading…</b></div>'; }
+  const kp = [[S.visitors, 'Visitors'], [S.views, 'Page views'], [S.event_views, 'Event pages read'], [S.outs, 'Clicks to official sites'], [S.ics, 'Added to a calendar'], [S.saves, 'Events saved']];
+  const tz = (k) => (k === '?' ? 'Unknown' : k.split('/').pop().replace(/_/g, ' ') + (k.includes('/') ? ' · ' + k.split('/')[0] : ''));
+  const ev = (S.events || []).filter((x) => byId[x.id]);
+  const rolesTotal = (S.roles || []).reduce((s, x) => s + x.n, 0);
+  return top + '<div class="akpis">' + kp.map(([n, l]) => '<div><b>' + nf(n) + '</b><span>' + l + '</span></div>').join('') + '</div>'
+    + '<section class="apanel" style="margin-top:20px"><h3>Every day</h3>' + dayChart(S.by_day) + '</section>'
+    + '<div class="agrid">'
+    + '<section class="apanel wide"><h3>Most viewed events</h3>' + (ev.length ? '<div class="ascroll"><table class="atable"><thead><tr><th>Event</th><th style="text-align:right">Views</th><th style="text-align:right">Official site</th><th style="text-align:right" class="hm">Calendar</th><th style="text-align:right" class="hm">Saved</th></tr></thead><tbody>' + ev.map((x) => '<tr><td><a class="ul" href="/event/' + x.id + '">' + esc(byId[x.id].n) + '</a></td><td style="text-align:right">' + nf(x.v) + '</td><td style="text-align:right">' + nf(x.o) + '</td><td style="text-align:right" class="hm">' + nf(x.c) + '</td><td style="text-align:right" class="hm">' + nf(x.s) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="admmut">No data yet.</p>') + '</section>'
+    + '<section class="apanel"><h3>Who they are</h3><p class="admmut" style="margin:6px 0 0">' + (rolesTotal ? nf(rolesTotal) + ' visitors answered “What brings you here?”' : 'Visitors can say who they are in a short, optional question.') + '</p>' + bars(S.roles, (k) => VROLE_L[k] || k) + '</section>'
+    + '<section class="apanel"><h3>Where they are</h3>' + bars(S.zones, tz) + '</section>'
+    + '<section class="apanel"><h3>How they found the site</h3>' + bars(S.refs) + '</section>'
+    + '<section class="apanel"><h3>What they search for</h3>' + bars(S.searches) + '</section>'
+    + '<section class="apanel"><h3>Devices</h3>' + bars(S.devices, (k) => k.charAt(0).toUpperCase() + k.slice(1)) + '<h3 style="margin-top:28px">Languages</h3>' + bars(S.langs, (k) => k.toUpperCase()) + '</section>'
+    + '<section class="apanel"><h3>Pages</h3>' + bars(S.pages, (k) => ({ '/': 'Home', '/agenda': 'Agenda', '/map': 'Map', '/past': 'Past events', '/guide': 'Guide', '/about': 'About', '/add': 'Add your event', '/legal': 'Legal', '/account': 'Account' }[k] || k)) + '</section>'
+    + '</div>';
+}
+async function admLoadStats() {
+  const d = ADM.days; ADM.statsDays = d;
+  try { const s = await api.stats(d); if (ADM.days !== d) return; ADM.stats = s; ADM.statsErr = ''; }
+  catch (x) { ADM.statsErr = (x && /function|does not exist|schema cache/.test(x.message || '') ? 'The statistics module is not installed in the database yet.' : 'Could not load the figures (' + ((x && x.message) || 'error') + ').'); }
+  if (location.pathname === '/admin') admRefresh();
+}
+/* People: everyone who submitted an event, with their profile */
+function admPeopleRows() {
+  return Object.keys(AUTH.contacts).map((id) => Object.assign({ id, ev: byId[id] }, contactOf(id))).filter((p) => p.email).sort((a, b) => ((a.created_at || '') < (b.created_at || '') ? 1 : -1));
+}
+function admPeople() {
+  const all = admPeopleRows(); const q = norm(ADM.pq).trim();
+  const rows = all.filter((p) => (!ADM.prole || p.role === ADM.prole) && (!q || norm([p.email, p.exhibitor_email, p.role, p.ev && p.ev.n, p.ev && p.ev.org].join(' ')).includes(q)));
+  const cnt = {}; all.forEach((p) => { const r = p.role || 'Not given'; cnt[r] = (cnt[r] || 0) + 1; });
+  return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">People</h2><p class="admsub">Everyone who submitted an event, with the profile they chose. These emails are private: never published, only used about their listing.</p></div>'
+    + '<div class="adm-act"><button class="abtn" data-act="admcsv">Export CSV</button><button class="abtn" data-act="admcopy">Copy emails</button></div></div>'
+    + '<div class="akpis small">' + [[all.length, 'Contacts']].concat(SROLES.map((r) => [cnt[r] || 0, r])).map(([n, l]) => '<div><b>' + nf(n) + '</b><span>' + l + '</span></div>').join('') + '</div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px"><div class="tabs" role="group" aria-label="Profile">' + [['', 'Everyone']].concat(SROLES.map((r) => [r, r])).map(([v, l]) => '<button class="tab' + (ADM.prole === v ? ' on' : '') + '" data-act="admprole" data-v="' + esc(v) + '" aria-pressed="' + (ADM.prole === v) + '">' + l + '</button>').join('') + '</div>'
+    + '<label><span class="sr">Search people</span><input class="field" id="admpq" type="search" placeholder="Email, event, organiser" value="' + esc(ADM.pq) + '" style="height:44px;border-radius:999px;padding:0 18px;min-width:240px"></label></div>'
+    + '<div class="ascroll" style="margin-top:20px"><table class="atable"><thead><tr><th>Received</th><th>Contact</th><th>Profile</th><th>Event</th><th class="hm">Exhibitors’ contact</th><th class="hm">Status</th></tr></thead><tbody>'
+    + (rows.length ? rows.map((p) => { const e = p.ev; return '<tr><td style="white-space:nowrap">' + (p.created_at ? range(p.created_at.slice(0, 10), p.created_at.slice(0, 10)) : '–') + '</td><td><a class="ul" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a></td><td>' + (p.role ? '<span class="as u">' + esc(p.role) + '</span>' : '<span class="admmut">–</span>') + '</td><td>' + (e ? '<a class="ul" href="/event/' + e.id + '">' + esc(e.n) + '</a><div class="admmut">' + esc(e.org || '') + '</div>' : '<span class="admmut">Deleted listing</span>') + '</td><td class="hm">' + (p.exhibitor_email ? '<a class="ul" href="mailto:' + esc(p.exhibitor_email) + '">' + esc(p.exhibitor_email) + '</a>' : '<span class="admmut">–</span>') + '</td><td class="hm">' + (!e ? '' : !e.reviewed ? '<span class="as n">Waiting</span>' : e.hidden ? '<span class="as h">Rejected</span>' : '<span class="as v">Published</span>') + '</td></tr>'; }).join('') : '<tr><td colspan="6" style="color:var(--muted)">' + (all.length ? 'Nobody matches.' : 'Nobody has submitted an event yet.') + '</td></tr>')
+    + '</tbody></table></div>'
+    + '<p class="admmut" style="margin-top:20px;font-size:13px">Visitors who only browse stay anonymous: their profiles (brand, retailer, journalist…) are counted in Audience, without any email. Member accounts are still a prototype and are not stored yet.</p>';
+}
+/* Settings */
+function admSettings() {
+  const sw = (key, title, text) => { const on = PUB[key] !== false; return '<div class="aset"><div><b>' + title + '</b><p>' + text + '</p></div><button class="aswitch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-act="admset" data-v="' + key + '"><i></i><span class="sr">' + title + '</span></button></div>'; };
+  return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Settings</h2><p class="admsub">Signed in as ' + esc(AUTH.email === ADMIN_LOGIN ? 'the desk' : AUTH.email) + '.</p></div></div>'
+    + '<section class="apanel" style="margin-top:28px">'
+    + sw('moderation', 'Approve new events before they go live', 'When this is on, events added by visitors wait in Requests until you approve them. When it is off, they are published straight away, like Wikipedia.')
+    + sw('ask_role', 'Ask visitors who they are', 'A small, optional question on the site (“What brings you here?”: brand, retailer, journalist, content creator, organiser, collector). Answers are anonymous and feed the Audience tab.')
+    + '</section>'
+    + '<section class="apanel"><h3>Access code</h3><p class="admmut" style="margin:6px 0 0">The code used to open this desk. Choose at least 8 characters and keep it for the team only.</p>'
+    + '<form id="admcode" class="admlog" style="margin-top:16px"><label><span class="sr">New code</span><input class="field" type="password" name="c1" placeholder="New code" minlength="8" autocomplete="new-password" required></label><label><span class="sr">Repeat the new code</span><input class="field" type="password" name="c2" placeholder="Repeat it" minlength="8" autocomplete="new-password" required></label><button class="abtn pri" type="submit">Change the code</button></form><p class="err" id="admcerr" role="alert" style="margin:10px 0 0"></p></section>'
+    + '<section class="apanel"><h3>Shortcuts</h3><div class="adm-act" style="margin-top:14px"><a class="abtn" href="/">Open the site</a><a class="abtn" href="/add">Add an event</a><button class="abtn" data-act="admsubs">Old newsletter list (CSV)</button><button class="abtn warn" data-act="admout">Sign out</button></div></section>';
 }
 function admEdit(id) {
   const e = byId[id]; if (!e) return;
@@ -957,9 +1071,44 @@ async function admLoad() {
   const s = await api.session(); AUTH.checked = true;
   if (!s) { Object.assign(AUTH, { ok: false, email: '', contacts: {} }); return; }
   AUTH.email = s.email || ''; AUTH.ok = await api.isAdmin();
-  if (AUTH.ok) { await loadEvents(); try { AUTH.contacts = await api.contacts(); } catch (x) { AUTH.contacts = {}; } }
+  if (AUTH.ok) {
+    try { localStorage.setItem('twc-notrack', '1'); } catch (x) {}
+    await loadEvents(); try { AUTH.contacts = await api.contacts(); } catch (x) { AUTH.contacts = {}; }
+    ADM.stats = null; ADM.statsDays = 0; admLoadStats();
+  }
 }
 function admRefresh() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+function admCsv() {
+  const q = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const rows = admPeopleRows().map((p) => [p.created_at ? p.created_at.slice(0, 10) : '', p.email, p.role || '', p.exhibitor_email || '', p.ev ? p.ev.n : '', p.ev ? p.ev.org : '', p.ev ? (p.ev.hidden ? (p.ev.reviewed ? 'rejected' : 'waiting') : 'published') : 'deleted'].map(q).join(','));
+  const csv = ['received,email,profile,exhibitors_email,event,organiser,status'].concat(rows).join('\n');
+  const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); const a = document.createElement('a'); a.href = u; a.download = 'the-watch-calendar-contacts.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+
+/* ---------------- AUDIENCE (anonymous, no cookies) ---------------- */
+const PUB = { moderation: true, ask_role: true };
+const SID = (() => { try { let s = localStorage.getItem('twc-sid'); if (!s) { s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('twc-sid', s); } return s; } catch (x) { return 'n' + Math.random().toString(36).slice(2, 14); } })();
+const REF = (() => { try { const h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; return h === location.hostname ? '' : h; } catch (x) { return ''; } })();
+function myRole() { try { return localStorage.getItem('twc-role') || null; } catch (x) { return null; } }
+function track(kind, o) {
+  if (DEMO || AUTH.ok || location.pathname.startsWith('/admin') || navigator.doNotTrack === '1') return;
+  try { if (localStorage.getItem('twc-notrack')) return; } catch (x) {}
+  const w = window.innerWidth; let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (x) {}
+  api.track(Object.assign({ kind, path: location.pathname.slice(0, 200), sid: SID, device: w < 700 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop', lang: (navigator.language || '').slice(0, 12), tz: tz.slice(0, 60), ref: REF.slice(0, 120), role: myRole() }, o || {}));
+}
+let roleT = null, viewsSeen = 0;
+function maybeAskRole() {
+  if (PUB.ask_role === false || myRole() || location.pathname.startsWith('/admin') || document.getElementById('rolecard')) return;
+  try { if (localStorage.getItem('twc-role-x') || localStorage.getItem('twc-notrack')) return; } catch (x) { return; }
+  viewsSeen++; clearTimeout(roleT);
+  roleT = setTimeout(() => {
+    if (document.getElementById('rolecard') || document.querySelector('.tour.on, .ld, #auth')) return;
+    const c = document.createElement('div'); c.id = 'rolecard'; c.className = 'rolecard'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'What brings you here?');
+    c.innerHTML = '<button class="rcx" data-act="rolex" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="rck">One quick question</p><p class="rct">What brings you to The Watch Calendar?</p><div class="rcc">' + VROLES.map((r) => '<button data-act="rolepick" data-v="' + r + '">' + (VROLE_L[r] || r) + '</button>').join('') + '</div><p class="rcf">Anonymous. It helps us shape the calendar.</p>';
+    document.body.appendChild(c); requestAnimationFrame(() => c.classList.add('on'));
+  }, viewsSeen > 1 ? 4000 : 30000);
+}
+function closeRole(save) { const c = document.getElementById('rolecard'); if (c) { c.classList.remove('on'); setTimeout(() => c.remove(), 300); } if (save) try { localStorage.setItem('twc-role-x', '1'); } catch (x) {} }
 
 /* ---------------- HERO ART ---------------- */
 function heroArt() { return sketchSVG(); }
@@ -1123,6 +1272,7 @@ function route() {
   if (!firstLoad) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   tickClock(); tickHeroCD(); observe(); parallax();
   firstLoad = false;
+  if (p !== '/admin') { track('view', { event_id: p.startsWith('/event/') && byId[decodeURIComponent(p.slice(7))] ? decodeURIComponent(p.slice(7)).slice(0, 160) : null }); maybeAskRole(); }
   if (location.hash === '#calendar') { const c = document.getElementById('calendar'); if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth' }), 60); }
 }
 let firstLoad = true;
@@ -1139,12 +1289,25 @@ document.addEventListener('click', (ev) => {
       go(href); return;
     }
   }
+  const out = ev.target.closest('a[href^="http"]');
+  if (out && !out.href.startsWith(location.origin)) { const host = out.closest('[data-id]'); const eid = location.pathname.startsWith('/event/') ? decodeURIComponent(location.pathname.slice(7)) : host ? host.dataset.id : null; if (eid && byId[eid]) track('out', { event_id: eid }); }
   const t = ev.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v;
   if (a === 'search') { openSearch(); return; }
   if (a === 'zoom') { const e = byId[t.dataset.id], gl = [{ src: e.img, alt: e.alt }].concat(e.gal || []), g = gl[+t.dataset.i + (t.dataset.cover ? 0 : 1)]; const o = document.createElement('div'); o.className = 'lbx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', g.alt); o.innerHTML = '<img src="' + g.src + '" alt="' + esc(g.alt) + '"><p>Photo ' + esc(e.credit || '') + ' · click to close</p>'; o.addEventListener('click', () => o.remove()); document.body.appendChild(o); return; }
   if (a === 'admf') { ADMF.f = v; document.querySelectorAll('[data-act=admf]').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); }); renderAdmRows(); return; }
-  if (a === 'admrev') { admSet(t.dataset.id, { rev: true }).then(() => { toast('Marked as reviewed'); admRefresh(); }, () => {}); return; }
+  if (a === 'admtab') { ADM.tab = v; if (v === 'aud' && !ADM.stats) admLoadStats(); admRefresh(); return; }
+  if (a === 'admok' || a === 'admokv') { const e = byId[t.dataset.id]; t.disabled = true; admSet(e.id, a === 'admokv' ? { hid: false, rev: true, ver: true } : { hid: false, rev: true }).then(() => { toast('“' + e.n + '” is now live'); admRefresh(); }, () => { t.disabled = false; }); return; }
+  if (a === 'admno') { const e = byId[t.dataset.id]; if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Click again to reject'; return; } admSet(e.id, { hid: true, rev: true }).then(() => { toast('Request rejected'); admRefresh(); }, () => {}); return; }
+  if (a === 'admundo') { admSet(t.dataset.id, { hid: true, rev: false, ver: false }).then(() => { toast('Back in Requests'); admRefresh(); }, () => {}); return; }
+  if (a === 'admdays') { ADM.days = +v; ADM.stats = null; admLoadStats(); admRefresh(); return; }
+  if (a === 'admprole') { ADM.prole = v; admRefresh(); return; }
+  if (a === 'admset') { const k = v, nv = PUB[k] === false; api.setSetting(k, nv).then(() => { PUB[k] = nv; toast(nv ? 'Turned on' : 'Turned off'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
+  if (a === 'admcsv') { admCsv(); return; }
+  if (a === 'admcopy') { const m = [...new Set(admPeopleRows().map((p) => p.email))].join(', '); if (navigator.clipboard) navigator.clipboard.writeText(m).then(() => toast(m ? 'Emails copied' : 'No email yet')); return; }
+  if (a === 'admmode') { ADM.emailLogin = !ADM.emailLogin; route(); return; }
+  if (a === 'rolepick') { try { localStorage.setItem('twc-role', v); } catch (x) {} track('role', { role: v }); closeRole(false); toast('Thank you!'); return; }
+  if (a === 'rolex') { closeRole(true); return; }
   if (a === 'admver') { const e = byId[t.dataset.id], was = e.ver; admSet(e.id, { ver: !was, rev: true }).then(() => { toast(was ? 'Verification removed' : 'Listing verified'); admRefresh(); }, () => {}); return; }
   if (a === 'admhide') { const e = byId[t.dataset.id], was = e.hidden; admSet(e.id, { hid: !was, rev: true }).then(() => { toast(was ? 'Listing restored' : 'Listing hidden from the site'); admRefresh(); }, () => {}); return; }
   if (a === 'admedit') { admEdit(t.dataset.id); return; }
@@ -1156,7 +1319,7 @@ document.addEventListener('click', (ev) => {
   if (a === 'sgo') { goSearch(t.dataset.k, t.dataset.v); return; }
   if (a === 'menu') { const n = document.getElementById('nav'); const o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o); return; }
   if (a === 'me') { if (USER) go('/account'); else openAuth(); return; }
-  if (a === 'save') { ev.preventDefault(); const id = t.dataset.id; if (!USER) { AUTHNEXT = id; openAuth('save'); return; } toggleSave(id); return; }
+  if (a === 'save') { ev.preventDefault(); const id = t.dataset.id; track('save', { event_id: id }); if (!USER) { AUTHNEXT = id; openAuth('save'); return; } toggleSave(id); return; }
   if (a === 'abg') { if (ev.target === t) closeAuth(); return; }
   if (a === 'aclose') { closeAuth(); return; }
   if (a === 'aemail') { authEmail(); return; }
@@ -1185,10 +1348,10 @@ document.addEventListener('click', (ev) => {
   if (a === 'mtab') { F.month = v; F.autoMonth = false; renderList(); if (t.dataset.top) { const w = document.querySelector('.mtabs-wrap'); if (w) window.scrollTo({ top: w.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' }); } return; }
   if (a === 'tog') { F[v] = !F[v]; F.autoMonth = true; renderList(); return; }
   if (a === 'reset') { Object.assign(F, { q: '', country: '', month: '', size: '', type: 'all', open: false, free: false, mine: false, autoMonth: true }); route(); return; }
-  if (a === 'star') { const id = t.dataset.id; if (saved[id]) delete saved[id]; else saved[id] = 1; store.set(saved); toast(saved[id] ? 'Saved' : 'Removed'); if (document.getElementById('list')) renderList(); else route(); return; }
+  if (a === 'star') { const id = t.dataset.id; if (saved[id]) delete saved[id]; else { saved[id] = 1; track('save', { event_id: id }); } store.set(saved); toast(saved[id] ? 'Saved' : 'Removed'); if (document.getElementById('list')) renderList(); else route(); return; }
   if (a === 'copy') { try { navigator.clipboard.writeText(location.href).then(() => toast('Link copied'), () => toast('Copy the address from your browser bar')); } catch (x) { toast('Copy the address from your browser bar'); } return; }
   if (a === 'icsall') { const l = mySaved(); if (!l.length) return; downloadIcs(l, 'my-watch-agenda.ics'); return; }
-  if (a === 'ics') { const e = byId[t.dataset.id]; const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Watch Calendar//EN', 'BEGIN:VEVENT', 'UID:' + e.id + '@thewatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); const l = document.createElement('a'); l.href = url; l.download = e.id + '.ics'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); return; }
+  if (a === 'ics') { track('ics', { event_id: t.dataset.id }); const e = byId[t.dataset.id]; const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Watch Calendar//EN', 'BEGIN:VEVENT', 'UID:' + e.id + '@thewatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); const l = document.createElement('a'); l.href = url; l.download = e.id + '.ics'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); return; }
   if (a === 'agprev') { A.mi--; A.sel = ''; renderAgenda(); return; }
   if (a === 'agnext') { A.mi++; A.sel = ''; renderAgenda(); return; }
   if (a === 'agm') { A.mi = +v; A.sel = ''; renderAgenda(); return; }
@@ -1207,7 +1370,8 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('input', (ev) => {
   const f = ev.target.dataset && ev.target.dataset.f;
   if (f) { F[f] = ev.target.value; F.autoMonth = true; renderList(); }
-  if (ev.target.id === 'sq') { renderSearch(ev.target.value); return; }
+  if (ev.target.id === 'sq') { renderSearch(ev.target.value); clearTimeout(window.__sqT); const qv = ev.target.value.trim(); if (qv.length >= 3) window.__sqT = setTimeout(() => track('search', { q: qv.slice(0, 80) }), 1500); return; }
+  if (ev.target.id === 'admpq') { ADM.pq = ev.target.value; const y = window.scrollY; route(); window.scrollTo(0, y); const i = document.getElementById('admpq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
   if (ev.target.id === 'admq') { ADMF.q = ev.target.value; renderAdmRows(); return; }
   if (ev.target.name === 'desc') { const c = document.getElementById('cc'); if (c) c.textContent = ev.target.value.length + ' / 300'; }
 });
@@ -1215,7 +1379,8 @@ document.addEventListener('change', (ev) => { const f = ev.target.dataset && ev.
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
   if (ev.target.id === 'nlf') { const i = ev.target.querySelector('input'); if (!i.value || !i.checkValidity()) { i.focus(); toast('Please enter a valid email'); return; } const nf = ev.target; api.subscribe(i.value.trim()).then(() => { nf.innerHTML = '<div style="display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:4px;background:var(--surface)"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle class="ck-c" cx="32" cy="32" r="28" stroke="#B8975A" stroke-width="2"/><path class="ck-p" d="M21 33l7.5 7.5L44 25" stroke="#0F1B2D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div style="font-size:16px;font-weight:600">You’re on the list.</div><div style="margin-top:4px;font-size:14px;color:var(--muted)">We’ll send you the next monthly overview.</div></div></div>'; }).catch(() => toast('Sorry, please try again later')); return; }
-  if (ev.target.id === 'admlog') { const f = ev.target; document.getElementById('admerr').textContent = ''; api.signIn(f.email.value.trim(), f.pw.value).then(admLoad).then(() => { if (!AUTH.ok) { api.signOut(); document.getElementById('admerr').textContent = 'This account is not on the team list.'; } else route(); }, (x) => { document.getElementById('admerr').textContent = 'Wrong email or password.'; f.pw.select(); }); return; }
+  if (ev.target.id === 'admlog') { const f = ev.target; document.getElementById('admerr').textContent = ''; const em = ADM.emailLogin && f.email ? f.email.value.trim() : (DEMO ? 'demo@thewatchcalendar.test' : ADMIN_LOGIN); api.signIn(em, f.pw.value).then(admLoad).then(() => { if (!AUTH.ok) { api.signOut(); document.getElementById('admerr').textContent = 'This account is not on the team list.'; } else { ADM.tab = admPending().length ? 'req' : ADM.tab; route(); } }, () => { document.getElementById('admerr').textContent = ADM.emailLogin ? 'Wrong email or password.' : 'Wrong code.'; f.pw.select(); }); return; }
+  if (ev.target.id === 'admcode') { const f = ev.target, e = document.getElementById('admcerr'); e.textContent = ''; if (f.c1.value !== f.c2.value) { e.textContent = 'The two codes are different.'; return; } api.setCode(f.c1.value).then(() => { f.reset(); toast('New code saved'); }, (x) => { e.textContent = 'Could not change the code (' + ((x && x.message) || 'error') + ').'; }); return; }
   if (ev.target.id === 'admef') { const f = ev.target, id = f.dataset.id, ed = {}; ['n', 's', 'e', 'venue', 'city', 'org', 'exh', 'site', 'desc'].forEach((k) => { ed[k] = f[k].value.trim(); }); ed.lat = f.lat.value === '' ? null : +f.lat.value; ed.lon = f.lon.value === '' ? null : +f.lon.value; ['tbc', 'free', 'closed'].forEach((k) => { ed[k] = f[k].checked; }); if (!ed.n || !ed.s || !ed.e || ed.e < ed.s) { toast('Check the name and dates'); return; } ed.cityLabel = ed.city; admSet(id, { edit: ed, rev: true }).then(() => { const o = document.getElementById('admedit'); if (o) o.remove(); toast('Listing updated'); admRefresh(); }, () => {}); return; }
   if (ev.target.id === 'addf') { const f = ev.target; const bad = [...f.querySelectorAll('[required]')].find((x) => x.type === 'checkbox' ? !x.checked : !x.value || !x.checkValidity()); if (bad) { document.getElementById('adderr').textContent = 'Please complete the required fields (*) and confirm you represent the organiser.'; bad.focus(); return; } if (f.end.value < f.start.value) { document.getElementById('adderr').textContent = 'The end date must be after the start date.'; f.end.focus(); return; } if (f.website2.value || Date.now() - (window.__addT || 0) < 4000) { addDone({ n: f.name.value, id: '' }); return; } // bots: honeypot filled or form sent too fast
     const btn = document.getElementById('addbtn'); btn.disabled = true; btn.style.opacity = .6; document.getElementById('adderr').textContent = '';
@@ -1236,6 +1401,7 @@ async function boot() {
     introDone = false; document.documentElement.classList.add('intro'); document.body.appendChild(l);
   }
   try { await loadEvents(); } catch (x) { if (l) l.remove(); document.documentElement.classList.remove('intro'); document.getElementById('app').innerHTML = '<div style="padding:120px 24px;text-align:center;font-family:Inter,sans-serif"><h1 style="font-weight:500">The Watch Calendar</h1><p>The calendar could not be loaded. Please refresh the page in a moment.</p></div>'; return; }
+  try { Object.assign(PUB, await api.settings()); } catch (x) {}
   if (location.pathname === '/admin') { try { await admLoad(); } catch (x) {} }
   if (!intro) { firstLoad = false; route(); return; }
   route();

@@ -46,11 +46,16 @@ function supabaseApi() {
     async session() { const { data } = await sb.auth.getSession(); return data.session ? { email: data.session.user.email } : null; },
     async isAdmin() { const { data, error } = await sb.rpc('is_admin'); return !error && data === true; },
     async contacts() {
-      let r = await sb.from('submission_contacts').select('event_id,email,exhibitor_email,role');
+      let r = await sb.from('submission_contacts').select('event_id,email,exhibitor_email,role,created_at');
       if (r.error) r = await sb.from('submission_contacts').select('event_id,email');
       const o = {}; ok(r).forEach((x) => { o[x.event_id] = x; }); return o;
     },
     async subscribers() { return ok(await sb.from('subscribers').select('email,created_at').order('created_at')); },
+    track(row) { sb.from('visits').insert(row).then(() => {}, () => {}); },
+    async stats(days) { return ok(await sb.rpc('admin_stats', { days })); },
+    async settings() { const { data, error } = await sb.from('site_settings').select('key,value'); if (error) return { moderation: false, ask_role: false }; const o = {}; data.forEach((x) => { o[x.key] = x.value; }); return o; },
+    async setSetting(key, value) { ok(await sb.from('site_settings').upsert({ key, value, updated_at: new Date().toISOString() })); },
+    async setCode(code) { ok(await sb.auth.updateUser({ password: code })); },
   };
 }
 
@@ -69,7 +74,7 @@ function demoApi() {
     },
     async addEvent(row, email, extra) {
       const s = state();
-      s.added.push(Object.assign({ verified: false, hidden: false, reviewed: signed, source: signed ? 'team' : 'organiser', submitted_at: new Date().toISOString(), updated_on: today(), gallery: [] }, row));
+      s.added.push(Object.assign({ verified: false, hidden: !signed && (s.settings || {}).moderation !== false, reviewed: signed, source: signed ? 'team' : 'organiser', submitted_at: new Date().toISOString(), updated_on: today(), gallery: [] }, row));
       if (email) s.contacts[row.id] = Object.assign({ email }, extra || {}); save(s);
     },
     async updateEvent(id, patch) { if (!signed) throw new Error('not allowed'); const s = state(); s.patch[id] = Object.assign(s.patch[id] || {}, patch, { updated_on: today() }); save(s); },
@@ -80,6 +85,11 @@ function demoApi() {
     async isAdmin() { return signed; },
     async contacts() { return state().contacts; },
     async subscribers() { return state().subs; },
+    track() {},
+    async stats() { const z = []; return { views: 0, visitors: 0, event_views: 0, outs: 0, ics: 0, saves: 0, by_day: z, events: z, pages: z, refs: z, devices: z, langs: z, zones: z, roles: z, searches: z }; },
+    async settings() { return state().settings || {}; },
+    async setSetting(key, value) { const s = state(); s.settings = Object.assign(s.settings || {}, { [key]: value }); save(s); },
+    async setCode() {},
   };
 }
 
