@@ -1,0 +1,12 @@
+-- The Watch Calendar · events update (9 December 2026)
+-- Run once in the Supabase SQL Editor, after update-2026-12-02-events.sql.
+
+insert into public.events (id, name, start_date, end_date, venue, city, country_code, country, type, type_label, exhibitors, dates_tbc, trade_only, free_entry, website, organiser, description, lat, lon, verified, source)
+values
+ ('bangkok-watch-week-2027-09', 'Siam Paragon Bangkok Watch Week 2027', '2027-09-21', '2027-09-26', 'Siam Paragon', 'Bangkok', 'TH', 'Thailand', 'fairs', 'Fair or show', '45+ brands (2026 edition)', true, false, true, 'https://www.siamparagon.co.th', 'Siam Paragon (Siam Piwat Group)', 'The third edition of Bangkok Watch Week has been announced by Siam Paragon. The 2026 edition, held in late September, brought together more than 45 maisons and independent brands. Exact 2027 dates are still to be announced.', 13.7462, 100.5347, false, 'team'),
+ ('watchtime-dusseldorf-2027-10', 'WatchTime Düsseldorf 2027', '2027-10-22', '2027-10-24', 'Rheinterrasse Düsseldorf', 'Düsseldorf', 'DE', 'Germany', 'fairs', 'Fair or show', '≈ 70 brands (2026 edition)', true, false, false, 'https://show.watchtime.net/en', 'WatchTime / Ebner Media Group', 'Germany''s largest watch show, held every October on the banks of the Rhine, with the WatchTime Award on its opening evening. Exact 2027 dates are still to be announced.', 51.2366, 6.77, false, 'team')
+on conflict (id) do nothing;
+
+update public.events set description = 'The largest annual gathering of the watch industry: 75 brands, including 13 newcomers, at Palexpo. Trade and press days run Monday 5 to Thursday 8 April, public days Friday 9 to Sunday 11 April. Public tickets go on sale on 9 February 2027 on watchesandwonders.com. The free In The City programme runs all week in central Geneva.' where id = 'watches-and-wonders-geneva-2027-2027-04';
+update public.events set dates_tbc = false, exhibitors = '≈ 85 independent brands (2026 edition)', description = 'The watchmaking village of independent brands at Villa Sarasin, a one-minute walk from Palexpo, during Watches and Wonders week. Open Monday to Saturday, 9 a.m. to 7 p.m.' where id = 'time-to-watches-2027-2027-04';
+update public.events set dates_tbc = false, exhibitors = '90+ brands (2025 edition)', description = 'The eighth edition of the biennial watch festival of the Middle East, at Burj Park beside Dubai Mall: brand exhibitions, talks, panels and workshops. Free entry with registration.' where id = 'dubai-watch-week-2027-11';
