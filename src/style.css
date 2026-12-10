@@ -828,3 +828,14 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid #CFCBC2;b
 .rcx{position:absolute;top:12px;right:12px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .rcx:hover{background:#F1EEE7}
 @media (max-width:600px){.rolecard{left:16px;bottom:16px}}
+
+/* Feedback */
+.fbbtn{position:fixed;right:24px;bottom:24px;z-index:89;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:var(--navy);color:#fff;font:500 13px var(--sans);letter-spacing:.02em;cursor:pointer;box-shadow:0 10px 30px rgba(10,19,34,.25);transition:transform .2s,background .2s}
+.fbbtn:hover{transform:translateY(-2px);background:#1B2C47}
+.fbbtn[hidden]{display:none}
+html.intro .fbbtn{opacity:0}
+@media (max-width:700px){.fbbtn{right:14px;bottom:14px;padding:11px}.fbbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.afb{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.afb article{padding:22px 24px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.afb article.done{opacity:.6}
+.afb p.msg{margin:12px 0 0;font-size:16px;line-height:1.6;white-space:pre-wrap}

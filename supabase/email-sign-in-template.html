@@ -1,0 +1,15 @@
+<!-- The Watch Calendar · sign-in email
+     Paste in Supabase → Authentication → Emails → Templates, in both "Magic link" and "Confirm sign up".
+     Subject: Your sign-in link for The Watch Calendar -->
+<div style="margin:0;padding:40px 16px;background:#F6F4EF;font-family:Helvetica,Arial,sans-serif;color:#0F1B2D">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden">
+    <div style="background:#0F1B2D;padding:28px 36px;color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:24px">The Watch Calendar</div>
+    <div style="padding:36px">
+      <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:28px;line-height:1.2">Your sign-in link</h1>
+      <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#4A5568">Click the button below to sign in to The Watch Calendar. The link works once and expires in one hour.</p>
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#0F1B2D;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold">Sign in</a>
+      <p style="margin:28px 0 0;font-size:13px;line-height:1.6;color:#8A8578">If you did not ask for this email, you can ignore it: nobody can sign in without this link.</p>
+    </div>
+    <div style="padding:20px 36px;border-top:1px solid #EEEBE4;font-size:12px;color:#8A8578">The open-source calendar of watch fairs and events worldwide · an initiative of 289 Consulting</div>
+  </div>
+</div>

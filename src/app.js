@@ -16,7 +16,7 @@ const GLM = { ok: null, api: null, failed: false, loading: false };
 const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ML = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAY = 864e5;
-let USER = null; // signed-in member (prototype: stored in this browser)
+let USER = null; // signed-in member (Supabase Auth)
 const T = (s) => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
 const ISO = (t) => new Date(t).toISOString().slice(0,10);
 const today = () => ISO(Date.now());
@@ -51,11 +51,7 @@ function setEvents(rows) {
   rows.forEach((r) => { const e = fromRow(r); EV.push(e); if (e.lat != null && e.lon != null && !CITYLL[e.city]) CITYLL[e.city] = [e.lon, e.lat]; byId[e.id] = e; if (e.cc && !CN[e.cc]) CN[e.cc] = e.country; });
   EV.forEach((e) => { if (e.lat != null && e.lon != null && !PINS[e.city]) { const [x, y] = PROJ([e.lon, e.lat]); PINS[e.city] = [+x.toFixed(1), +y.toFixed(1), e.cc]; } });
 }
-async function loadEvents() { setEvents(withLocal(await api.listEvents())); }
-// Prototype: events created or edited by signed-in organisers live in this browser and are merged on top of the shared list.
-function orgData() { try { return Object.assign({ rows: {}, edits: {} }, JSON.parse(localStorage.getItem('wwc-org-data') || '{}')); } catch (x) { return { rows: {}, edits: {} }; } }
-function saveOrg(d) { try { localStorage.setItem('wwc-org-data', JSON.stringify(d)); return true; } catch (x) { toast('This prototype stores photos in your browser and it is full: try smaller images.'); return false; } }
-function withLocal(rows) { const L = orgData(); const out = rows.map((r) => (L.edits[r.id] ? Object.assign({}, r, L.edits[r.id]) : r)); Object.values(L.rows).forEach((r) => { if (!out.some((x) => x.id === r.id)) out.push(r); }); return out; }
+async function loadEvents() { setEvents(await api.listEvents()); }
 async function geocode(city, country) {
   try {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 5000);
@@ -115,7 +111,7 @@ function header(active) {
 function footer(with289) {
   return '<footer class="ft"><div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">The Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The open-source, collaborative calendar of watch fairs and events worldwide.</p></div>'
     + '<nav aria-label="Explore"><span class="k" style="font-size:11px">Explore</span><a class="ul" href="/">Events</a><a class="ul" href="/agenda">Agenda</a><a class="ul" href="/map">World map</a><a class="ul" href="/past">Past events</a><a class="ul" href="/guide">How it works</a><a class="ul" href="/add">Add your event</a></nav>'
-    + '<nav aria-label="Information"><span class="k" style="font-size:11px">Information</span><a class="ul" href="/about">About</a><a class="ul" href="/legal">Legal &amp; privacy</a><a class="ul" href="' + (import.meta.env.VITE_REPO_URL || '/about') + '"' + (import.meta.env.VITE_REPO_URL ? ' target="_blank" rel="noopener"' : '') + '>Open source</a></nav></div>'
+    + '<nav aria-label="Information"><span class="k" style="font-size:11px">Information</span><a class="ul" href="/about">About</a><a class="ul" href="/legal">Legal &amp; privacy</a><a class="ul" href="#feedback" data-act="fb">Send feedback</a><a class="ul" href="' + (import.meta.env.VITE_REPO_URL || '/about') + '"' + (import.meta.env.VITE_REPO_URL ? ' target="_blank" rel="noopener"' : '') + '>Open source</a></nav></div>'
     + '<div class="wrap ftb"><span>© ' + new Date().getFullYear() + ' The Watch Calendar · Open source · <a href="/admin" style="color:inherit;text-decoration:none;opacity:.6">Admin</a></span>' + (with289 ? '<span style="font-size:12px">An initiative of 289 Consulting</span>' : '') + '</div></footer>';
 }
 
@@ -487,9 +483,8 @@ async function saveSub(f) {
     type: ty[0], type_label: ty[1], exhibitors: f.exh.value ? f.exh.value + ' exhibitors' : null, trade_only: aud === 0, free_entry: f.free.checked,
     website: f.site.value.trim(), organiser: f.org.value.trim(), description: f.desc.value.trim() || null, press_days: f.pro.value.trim() || null, public_days: f.pub.value.trim() || null,
     lat: pos ? pos.lat : null, lon: pos ? pos.lon : null };
-  if (USER) { Object.assign(row, { source: 'organiser', submitted_at: today() }); const L = orgData(); L.rows[row.id] = row; saveOrg(L); USER.owned = (USER.owned || []).concat(row.id); storeUser(); }
-  else await api.addEvent(row, f.email.value.trim(), { exhibitor_email: f.exhemail.value.trim() || null, role: (f.querySelector('input[name=role]:checked') || {}).value || null });
-  await loadEvents();
+  await api.addEvent(row, f.email.value.trim(), { exhibitor_email: f.exhemail.value.trim() || null, role: (f.querySelector('input[name=role]:checked') || {}).value || null });
+  await loadEvents(); if (USER) await loadMe();
   return byId[row.id] || fromRow(row);
 }
 function addDone(ev0) {
@@ -542,7 +537,7 @@ function pageLegal() {
     + '<main style="max-width:820px;margin:0 auto;padding:40px 24px 120px">'
     + sec('Publisher', '<p>The Watch Calendar is published by 289 Consulting, Switzerland. Contact: ' + MAIL + '.</p><p>The website is hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States. Event data is stored with Supabase Inc. in a European data centre.</p>')
     + sec('Listings and responsibility', '<p>The Watch Calendar is a free, independent calendar. Event information is published by each organiser, or compiled by our team from official sources. The organiser remains responsible for the content of their listing.</p><p>We review new listings and may edit or remove any listing that is inaccurate, misleading, unrelated to watchmaking or that infringes third-party rights. Dates, venues and access conditions can change: always check the official website before travelling.</p><p>Names, logos and images belong to their respective owners and are shown for information only, with credit, or with the organiser’s permission.</p>')
-    + sec('Personal data', '<p><strong>Organisers.</strong> When you add an event, we store the contact email you give us. It is never published and is only used to contact you about your listing. We keep it as long as the listing is online, then delete it.</p><p><strong>Visitors.</strong> We do not use advertising or tracking cookies. To understand how the calendar is used, we count visits anonymously: the page viewed, the type of device, the browser language and time zone, the site you came from and, only if you choose to answer, your profile (brand, retailer, journalist…). We do not store IP addresses or any information that identifies you. Browsers set to “Do Not Track” are not counted.</p><p>You can ask us to access, correct or delete your data at any time by writing to ' + MAIL + '. Our processing follows the Swiss Federal Act on Data Protection (FADP) and, for visitors in the European Union, the GDPR.</p>')
+    + sec('Personal data', '<p><strong>Organisers.</strong> When you add an event, we store the contact email you give us. It is never published and is only used to contact you about your listing. We keep it as long as the listing is online, then delete it.</p><p><strong>Visitors.</strong> We do not use advertising or tracking cookies. To understand how the calendar is used, we count visits anonymously: the page viewed, the type of device, the browser language and time zone, the site you came from and, only if you choose to answer, your profile (brand, retailer, journalist…). We do not store IP addresses or any information that identifies you. Browsers set to “Do Not Track” are not counted.</p><p><strong>Members.</strong> If you create an account, we keep your email address, the name and profile you give us, the events you save and the listings you manage. We use them only to run your account and, if you ask for it, to send a monthly email. You can delete your account and all this data at any time from your account page.</p><p><strong>Feedback.</strong> Messages sent with the Feedback button are read by our team only. Your email is optional and used only to answer you.</p><p>You can ask us to access, correct or delete your data at any time by writing to ' + MAIL + '. Our processing follows the Swiss Federal Act on Data Protection (FADP) and, for visitors in the European Union, the GDPR.</p>')
     + sec('Maps', '<p>Country outlines come from Natural Earth (public domain). City coordinates are looked up with OpenStreetMap Nominatim (© OpenStreetMap contributors).</p>')
     + '</main>' + footer(true);
 }
@@ -625,18 +620,21 @@ function parallax() {
 }
 window.addEventListener('scroll', () => requestAnimationFrame(parallax), { passive: true });
 
-/* ---------------- ACCOUNTS (prototype) ----------------
-   Prototype: accounts are simulated in this browser (localStorage) so the whole journey can be shown before
-   the real sign-in (Supabase Auth, magic link) and the profiles / saved_events tables are switched on.
-   See supabase/accounts.sql for the production schema. */
+/* ---------------- ACCOUNTS ----------------
+   Members sign in with an email link (Supabase Auth). Profiles, saved events, listings they manage
+   and requests to manage a listing are stored in the database (see supabase/update-2026-12-10-accounts-feedback.sql). */
 const ROLES = [['brand', 'Brand'], ['retailer', 'Retailer'], ['journalist', 'Journalist'], ['creator', 'Content creator'], ['organiser', 'Organiser'], ['lover', 'Watch lover']];
 let AUTHNEXT = '', AUTHMAIL = '';
 const PERSON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/></svg>';
 const STAR2 = '<svg width="18" height="18" viewBox="0 0 24 24" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>';
-function users() { try { return JSON.parse(localStorage.getItem('wwc-users') || '{}'); } catch (x) { return {}; } }
-function storeUser() {
-  try { if (USER) { const u = users(); u[USER.email] = USER; localStorage.setItem('wwc-users', JSON.stringify(u)); localStorage.setItem('wwc-user', USER.email); } else localStorage.removeItem('wwc-user'); } catch (x) {}
-  renderMe();
+// Member accounts: secure sign-in by email link (Supabase Auth), profile, saved events, events managed.
+function storeUser() { renderMe(); }
+async function loadMe() {
+  let m = null; try { m = await api.me(); } catch (x) { m = null; }
+  if (!m) { USER = null; renderMe(); return null; }
+  const p = m.profile || {};
+  USER = { id: m.id, email: m.email, name: p.first_name || '', last: p.last_name || '', role: p.role || '', cc: p.country || '', interests: p.interests || [], news: !!p.newsletter, saved: m.saved || [], owned: m.owned || [], claims: m.claims || {}, since: (p.created_at || m.created_at || today()).slice(0, 10), profile: !!m.profile };
+  renderMe(); return USER;
 }
 function initials() { return USER ? ((USER.name || USER.email).trim()[0] + ((USER.last || '').trim()[0] || '')).toUpperCase() : ''; }
 function meInner() { return USER ? '<span class="mei">' + esc(initials()) + '</span>' : PERSON; }
@@ -651,61 +649,75 @@ function saveBtn(id, big) {
   return big ? '<button class="btn btn-line svb" data-act="save" data-id="' + id + '" aria-pressed="' + on + '" style="margin-top:12px;width:100%;justify-content:center">' + STAR2 + '<span class="svl">' + (on ? 'Saved to My agenda' : 'Save to My agenda') + '</span></button>'
     : '<button class="star" data-act="save" data-id="' + id + '" aria-pressed="' + on + '" aria-label="Save to My agenda" title="Save to My agenda">' + STAR2 + '</button>';
 }
-function toggleSave(id) {
-  const i = USER.saved.indexOf(id); if (i < 0) USER.saved.push(id); else USER.saved.splice(i, 1);
-  storeUser(); toast(i < 0 ? 'Saved to My agenda' : 'Removed from My agenda');
+async function toggleSave(id) {
+  const on = !isSaved(id);
+  if (on) USER.saved.push(id); else USER.saved = USER.saved.filter((x) => x !== id);
+  renderMe(); toast(on ? 'Saved to My agenda' : 'Removed from My agenda');
+  try { await api.setSaved(id, on); } catch (x) { toast('Could not save, please try again'); if (on) USER.saved = USER.saved.filter((y) => y !== id); else USER.saved.push(id); renderMe(); }
   if (location.pathname === '/account') { app.innerHTML = pageAccount(); observe(); }
 }
-try { const em = localStorage.getItem('wwc-user'); if (em) USER = users()[em] || null; } catch (x) {}
 function openAuth(why) {
   let o = document.getElementById('auth');
   if (!o) { o = document.createElement('div'); o.id = 'auth'; o.className = 'tour auth'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'atitle'); o.dataset.act = 'abg'; document.body.appendChild(o); document.documentElement.style.overflow = 'hidden'; }
   o.innerHTML = '<div class="tcard acard"><button class="tx" data-act="aclose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="abody">'
     + '<div class="amark" aria-hidden="true">W<i>.</i></div>'
     + '<h2 id="atitle">' + (why === 'save' ? 'Keep this event in <em>your agenda.</em>' : 'Your watch world, <em>saved.</em>') + '</h2>'
-    + '<p>Create a free account to save events, build your own agenda and get reminders before the fairs you care about.</p>'
-    + '<button class="abtn agg" data-act="agoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>'
-    + '<div class="aor"><span>or</span></div>'
+    + '<p>Create a free account to save events, build your own agenda and manage the events you organise.</p>'
     + '<label class="alab" for="au-email">Email address</label><input class="ain" id="au-email" type="email" autocomplete="email" placeholder="name@company.com" value="' + esc(AUTHMAIL) + '"><p class="aerr" id="aerr" role="alert"></p>'
     + '<button class="abtn anv" data-act="aemail">Continue with email</button>'
-    + '<p class="afine">No password needed: we email you a secure link. Free, and you can delete your account anytime.</p>'
-    + '</div><div class="aproto">Prototype · accounts are simulated in this browser</div></div>';
+    + '<p class="afine">No password needed: we email you a secure sign-in link. Free, and you can delete your account anytime.</p>'
+    + '</div></div>';
   setTimeout(() => { const i = document.getElementById('au-email'); if (i) i.focus(); }, 60);
 }
 function closeAuth() { const o = document.getElementById('auth'); if (!o) return; o.classList.add('out'); document.documentElement.style.overflow = ''; setTimeout(() => o.remove(), 200); }
-function authEmail() {
-  const i = document.getElementById('au-email'); const v = (i.value || '').trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { document.getElementById('aerr').textContent = 'Enter a valid email address, like name@company.com'; i.focus(); return; }
+async function authEmail() {
+  const i = document.getElementById('au-email'); const v = (i.value || '').trim(); const er = document.getElementById('aerr');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { er.textContent = 'Enter a valid email address, like name@company.com'; i.focus(); return; }
   AUTHMAIL = v.toLowerCase();
+  try { localStorage.setItem('twc-next', AUTHNEXT || ''); } catch (x) {}
+  const b = document.querySelector('[data-act=aemail]'); if (b) { b.disabled = true; b.textContent = 'Sending…'; }
+  try { await api.sendLink(AUTHMAIL, location.origin + (location.pathname.startsWith('/admin') ? '/account' : location.pathname)); }
+  catch (x) { if (b) { b.disabled = false; b.textContent = 'Continue with email'; } er.textContent = /rate|seconds|many/i.test((x && x.message) || '') ? 'Too many emails sent just now. Please wait a minute and try again.' : 'We could not send the email (' + ((x && x.message) || 'error') + ').'; return; }
+  if (DEMO) { await loadMe(); authSigned(); return; }
   document.querySelector('#auth .abody').innerHTML = '<div class="amail" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>'
-    + '<h2 id="atitle">Check your <em>inbox.</em></h2><p>We sent a sign-in link to <b>' + esc(AUTHMAIL) + '</b>. Open it on this device to continue.</p>'
-    + '<button class="abtn anv" data-act="alink">Open the link <span class="aptag">prototype</span></button>'
-    + '<p class="afine">Wrong address? <button class="alnk" data-act="me">Use another email</button></p>';
+    + '<h2 id="atitle">Check your <em>inbox.</em></h2><p>We sent a sign-in link to <b>' + esc(AUTHMAIL) + '</b>. Open it on this device: you will come straight back here, signed in.</p>'
+    + '<p class="afine">Nothing after a minute? Look in your spam folder, or <button class="alnk" data-act="aemail2">send it again</button>.<br>Wrong address? <button class="alnk" data-act="me">Use another email</button></p>';
 }
 function authSigned() {
-  const known = users()[AUTHMAIL];
-  if (known && known.name) { USER = known; finishLogin('Welcome back, ' + (USER.name.split(' ')[0]) + '.'); return; }
+  // Signed in for the first time: complete the profile.
+  let o = document.getElementById('auth'); if (!o) { openAuth(); o = document.getElementById('auth'); }
   const cs = [...new Set(upcoming().map((e) => e.cc))].map((c) => [c, CN[c]]).concat([['CH', CN.CH], ['FR', CN.FR]]).filter((x, i, a) => x[1] && a.findIndex((y) => y[0] === x[0]) === i).sort((a, b) => a[1].localeCompare(b[1]));
-  document.querySelector('#auth .abody').innerHTML = '<div class="tstep">One last step</div><h2 id="atitle">Tell us <em>about you.</em></h2><p>So we can suggest the events that matter to you.</p>'
+  o.querySelector('.abody').innerHTML = '<div class="tstep">Your email is confirmed</div><h2 id="atitle">Tell us <em>about you.</em></h2><p>So we can suggest the events that matter to you.</p>'
     + '<div class="a2"><div><label class="alab" for="au-name">First name</label><input class="ain" id="au-name" autocomplete="given-name"></div><div><label class="alab" for="au-last">Last name</label><input class="ain" id="au-last" autocomplete="family-name"></div></div>'
     + '<div class="alab">I am a…</div><div class="achips">' + ROLES.map(([k, l]) => '<button class="achip" data-act="arole" data-v="' + k + '">' + l + '</button>').join('') + '</div>'
     + '<label class="alab" for="au-cc">Country</label><select class="ain" id="au-cc"><option value="">Choose…</option>' + cs.map(([c, n]) => '<option value="' + c + '">' + esc(n) + '</option>').join('') + '<option value="other">Other</option></select>'
     + '<div class="alab">I’m interested in</div><div class="achips">' + Object.entries(TY).map(([k, v]) => '<button class="achip" data-act="aint" data-v="' + k + '">' + v[0] + '</button>').join('') + '</div>'
-    + '<label class="acheck"><input type="checkbox" id="au-news" checked> Send me a short monthly email with the upcoming events</label>'
+    + '<label class="acheck"><input type="checkbox" id="au-news"> Send me a short monthly email with the upcoming events</label>'
     + '<p class="aerr" id="aerr" role="alert"></p><button class="abtn anv" data-act="afinish">Create my account</button>';
   setTimeout(() => { const i = document.getElementById('au-name'); if (i) i.focus(); }, 60);
 }
-function authFinish() {
+async function authFinish() {
   const name = document.getElementById('au-name').value.trim(); const role = (document.querySelector('[data-act=arole].on') || {}).dataset;
   if (!name) { document.getElementById('aerr').textContent = 'Add your first name to continue.'; document.getElementById('au-name').focus(); return; }
-  USER = { email: AUTHMAIL, name, last: document.getElementById('au-last').value.trim(), owned: [], role: role ? role.v : '', cc: document.getElementById('au-cc').value, interests: [...document.querySelectorAll('[data-act=aint].on')].map((b) => b.dataset.v), news: document.getElementById('au-news').checked, saved: [], since: today() };
-  finishLogin('Welcome, ' + name.split(' ')[0] + '.');
+  const cc = document.getElementById('au-cc').value;
+  try {
+    await api.saveProfile({ first_name: name.slice(0, 80), last_name: document.getElementById('au-last').value.trim().slice(0, 80) || null, role: role ? role.v : null, country: cc && cc !== 'other' ? cc : null, interests: [...document.querySelectorAll('[data-act=aint].on')].map((b) => b.dataset.v), newsletter: document.getElementById('au-news').checked });
+  } catch (x) { document.getElementById('aerr').textContent = 'Could not save your profile (' + ((x && x.message) || 'error') + ').'; return; }
+  await loadMe(); finishLogin('Welcome, ' + name.split(' ')[0] + '.');
 }
-function finishLogin(msg) {
-  if (!USER.saved) USER.saved = [];
-  if (AUTHNEXT && !USER.saved.includes(AUTHNEXT)) { USER.saved.push(AUTHNEXT); msg += ' Event saved to My agenda.'; }
-  AUTHNEXT = ''; storeUser(); closeAuth(); toast(msg);
-  if (location.pathname === '/account') route();
+async function finishLogin(msg) {
+  let next = AUTHNEXT; try { next = next || localStorage.getItem('twc-next') || ''; localStorage.removeItem('twc-next'); } catch (x) {}
+  AUTHNEXT = '';
+  if (next && byId[next] && !isSaved(next)) { try { await api.setSaved(next, true); USER.saved.push(next); msg += ' Event saved to My agenda.'; } catch (x) {} }
+  renderMe(); closeAuth(); toast(msg);
+  if (location.pathname.startsWith('/account') || location.pathname.startsWith('/event/')) route();
+}
+// Back from the email link: finish the sign-in.
+async function afterSignIn() {
+  if (!USER) return;
+  if (!USER.profile) { openAuth(); authSigned(); return; }
+  let next = ''; try { next = localStorage.getItem('twc-next'); } catch (x) {}
+  if (next !== null) finishLogin('Welcome back, ' + USER.name.split(' ')[0] + '.');
 }
 function recommend() {
   const want = new Set(USER.interests && USER.interests.length ? USER.interests : ({ journalist: ['fairs', 'award'], creator: ['fairs', 'award'], brand: ['fairs', 'jewel'], retailer: ['fairs', 'jewel'], organiser: ['fairs'], lover: ['fairs'] }[USER.role] || ['fairs']));
@@ -718,8 +730,9 @@ function accRow(e, saved) {
 const isOwner = (id) => !!(USER && (USER.owned || []).includes(id));
 function manageLink(id) {
   if (!USER) return '';
-  return isOwner(id) ? '<a href="/account/event/' + id + '" class="btn btn-gold" style="margin-top:12px;width:100%;justify-content:center">Manage this listing ' + ARR + '</a>'
-    : '<button class="alnk" data-act="claim" data-id="' + id + '" style="display:block;margin:16px auto 0;font-size:13px;color:var(--muted)">Are you the organiser? Manage this listing</button>';
+  if (isOwner(id)) return '<a href="/account/event/' + id + '" class="btn btn-gold" style="margin-top:12px;width:100%;justify-content:center">Manage this listing ' + ARR + '</a>';
+  if (USER.claims[id] === 'pending') return '<p style="margin:16px 0 0;font-size:13px;color:var(--muted);text-align:center">Your request to manage this listing is being checked by our team.</p>';
+  return '<button class="alnk" data-act="claim" data-id="' + id + '" style="display:block;margin:16px auto 0;font-size:13px;color:var(--muted)">Are you the organiser? Manage this listing</button>';
 }
 function completion(e) {
   const c = [['A cover photo', !!e.img], ['At least two more photos', (e.gal || []).length >= 2], ['A description of 120+ characters', (e.desc || '').length >= 120], ['The venue', !!e.venue], ['Number of exhibitors', !!e.exh], ['Professional or public days', !!(e.press || e.pub)], ['Official website', !!e.site], ['Organiser name', !!e.org]];
@@ -744,7 +757,8 @@ function pageAccount() {
   }
   const mine = mySaved(); const rec = recommend(); const role = (ROLES.find((r) => r[0] === USER.role) || [, ''])[1];
   const owned = (USER.owned || []).map((id) => byId[id]).filter(Boolean);
-  const org = USER.role === 'organiser' || owned.length;
+  const pend = Object.keys(USER.claims || {}).filter((id) => USER.claims[id] === 'pending' && byId[id]).map((id) => byId[id]);
+  const org = USER.role === 'organiser' || owned.length || pend.length;
   const next = mine[0]; const days = next ? Math.max(0, Math.ceil((T(next.s) - Date.now()) / DAY)) : 0;
   return '<section class="dark">' + header('account') + '<div class="wrap" style="padding-top:80px;padding-bottom:72px"><div class="eyebrow in">Your account</div>'
     + '<div class="in d1" style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:6px"><span class="abig" aria-hidden="true">' + esc(initials()) + '</span><h1 class="big" style="margin:0">Hello, <em class="g">' + esc(USER.name) + '.</em></h1></div>'
@@ -752,7 +766,7 @@ function pageAccount() {
     + '<div class="astats in d3"><div><b>' + mine.length + '</b><span>saved events</span></div><div><b>' + (next ? days : '–') + '</b><span>' + (next ? 'days to ' + esc(next.n) : 'no event saved yet') + '</span></div>' + (org ? '<div><b>' + owned.length + '</b><span>events you manage</span></div>' : '<div><b>' + new Set(mine.map((e) => e.cc)).size + '</b><span>countries</span></div>') + '</div>'
     + '<nav class="anav in d3" aria-label="Account sections"><a href="#mycal" data-act="gjump" data-v="mycal">My calendar</a>' + (org ? '<a href="#myevents" data-act="gjump" data-v="myevents">My events</a>' : '') + '<a href="#profile" data-act="gjump" data-v="profile">Profile</a></nav>'
     + '</div></section>'
-    + '<main class="wrap apage"><div class="aproto aproto-l">Prototype · your account and your edits are simulated in this browser. The live version will use secure email sign-in and save to the database.</div>'
+    + '<main class="wrap apage">'
     // calendar of saved events
     + '<section class="asec reveal" id="mycal"><div class="ahd"><div><div class="eyebrow">My calendar</div><h2 class="sec">Your saved events</h2></div>' + (mine.length ? '<button class="btn btn-line" data-act="icsall">Add all to my calendar app</button>' : '') + '</div>'
     + (mine.length ? '<div class="acal"><div id="mycalg">' + myCalendar(mine) + '</div><div class="alist acol">' + mine.map((e) => accRow(e)).join('') + '</div></div>'
@@ -761,13 +775,14 @@ function pageAccount() {
     // organiser space
     + (org ? '<section class="asec reveal" id="myevents"><div class="ahd"><div><div class="eyebrow">My events</div><h2 class="sec">Events you organise</h2></div><a href="/add" class="btn btn-navy">Add a new event ' + ARR + '</a></div>'
       + (owned.length ? '<div class="ocards">' + owned.map((e) => { const c = completion(e); const x = dm(e.s, e.e); return '<article class="ocard"><a href="/account/event/' + e.id + '" class="ocov"' + (e.img ? ' style="background-image:url(' + JSON.stringify(e.img).slice(1, -1).replace(/"/g, '%22') + ')"' : '') + '>' + (e.img ? '' : '<span>Add a cover photo</span>') + '<i class="ost' + (e.hidden ? ' off' : '') + '">' + (e.hidden ? 'Hidden' : 'Published') + '</i></a><div class="obody"><div class="k" style="font-size:10px">' + esc(e.tl) + ' · ' + esc(e.city) + '</div><h3>' + esc(e.n) + '</h3><p>' + x.days + ' ' + x.mon + ' ' + e.s.slice(0, 4) + '</p><div class="omtr" title="Listing ' + c.pct + '% complete"><span style="width:' + c.pct + '%"></span></div><div class="omtl">Listing ' + c.pct + '% complete' + (c.todo.length ? ' · next: ' + esc(c.todo[0].toLowerCase()) : '') + '</div><div class="oact"><a href="/account/event/' + e.id + '" class="btn btn-navy">Edit</a><a href="/event/' + e.id + '" class="btn btn-line">View</a></div></div></article>'; }).join('') + '</div>' : '<div class="aempty"><p class="serif">No event yet.</p><p>Add a new event, or claim one that is already listed so you can complete it with photos and details.</p></div>')
+      + (pend.length ? '<div class="alab" style="margin-top:28px">Waiting for confirmation</div><div class="alist">' + pend.map((e) => '<div class="arow"><a href="/event/' + e.id + '" class="arowa"><span class="arn"><b>' + esc(e.n) + '</b><span>' + esc(e.city) + ' · our team is checking that you organise it</span></span></a></div>').join('') + '</div>' : '')
       + '<div class="claim"><label class="alab" for="cl-q">Already listed? Claim your event</label><input class="ain" id="cl-q" placeholder="Type the name of your event" autocomplete="off"><div id="cl-r"></div></div>'
       + '</section>' : '')
     + (rec.length ? '<section class="asec reveal"><div class="ahd"><div><div class="eyebrow">Picked for you</div><h2 class="sec">You might like</h2></div></div><div class="alist">' + rec.map((e) => accRow(e)).join('') + '</div></section>' : '')
     // profile
     + '<section class="asec reveal" id="profile"><div class="ahd"><div><div class="eyebrow">Profile</div><h2 class="sec">Your details</h2></div></div><div class="aform">'
     + '<div class="a2"><div><label class="alab" for="pf-name">First name</label><input class="ain" id="pf-name" value="' + esc(USER.name) + '"></div><div><label class="alab" for="pf-last">Last name</label><input class="ain" id="pf-last" value="' + esc(USER.last || '') + '"></div></div>'
-    + '<label class="alab" for="pf-mail">Email address</label><input class="ain" id="pf-mail" type="email" value="' + esc(USER.email) + '">'
+    + '<label class="alab" for="pf-mail">Email address</label><input class="ain" id="pf-mail" type="email" value="' + esc(USER.email) + '" readonly aria-describedby="pf-mailh"><p class="afine" id="pf-mailh" style="text-align:left;margin-top:6px">This is the address you sign in with. To change it, write to us through Feedback.</p>'
     + '<div class="alab">I am a…</div><div class="achips">' + ROLES.map(([k, l]) => '<button class="achip' + (USER.role === k ? ' on' : '') + '" data-act="arole" data-v="' + k + '">' + l + '</button>').join('') + '</div>'
     + '<div class="alab">I’m interested in</div><div class="achips">' + Object.entries(TY).map(([k, v]) => '<button class="achip' + ((USER.interests || []).includes(k) ? ' on' : '') + '" data-act="aint" data-v="' + k + '">' + v[0] + '</button>').join('') + '</div>'
     + '<label class="acheck"><input type="checkbox" id="pf-news"' + (USER.news ? ' checked' : '') + '> Send me a short monthly email with the upcoming events</label>'
@@ -775,14 +790,15 @@ function pageAccount() {
     + '<button class="alnk adel" data-act="delacc">Delete my account</button></div></section>'
     + '</main>' + footer(false);
 }
-function accSave() {
-  USER.name = document.getElementById('pf-name').value.trim() || USER.name; USER.last = document.getElementById('pf-last').value.trim();
-  const m = document.getElementById('pf-mail').value.trim().toLowerCase(); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) && m !== USER.email) { try { const u = users(); delete u[USER.email]; localStorage.setItem('wwc-users', JSON.stringify(u)); } catch (x) {} USER.email = m; }
-  const r = document.querySelector('[data-act=arole].on'); USER.role = r ? r.dataset.v : USER.role;
-  USER.interests = [...document.querySelectorAll('[data-act=aint].on')].map((b) => b.dataset.v);
-  USER.news = document.getElementById('pf-news').checked; storeUser(); toast('Profile saved'); app.innerHTML = pageAccount(); observe();
+async function accSave() {
+  const r = document.querySelector('[data-act=arole].on');
+  const p = { first_name: (document.getElementById('pf-name').value.trim() || USER.name).slice(0, 80), last_name: document.getElementById('pf-last').value.trim().slice(0, 80) || null, role: r ? r.dataset.v : (USER.role || null), country: USER.cc || null, interests: [...document.querySelectorAll('[data-act=aint].on')].map((b) => b.dataset.v), newsletter: document.getElementById('pf-news').checked };
+  try { await api.saveProfile(p); await loadMe(); toast('Profile saved'); app.innerHTML = pageAccount(); observe(); } catch (x) { toast('Could not save: ' + ((x && x.message) || 'error')); }
 }
-async function claimEvent(id) { USER.owned = (USER.owned || []).filter((x) => x !== id).concat(id); storeUser(); toast('Listing added to My events (in the live version, 289 Consulting confirms it first).'); go('/account/event/' + id); }
+async function claimEvent(id) {
+  try { await api.claim(id); USER.claims[id] = 'pending'; toast('Request sent. Our team will confirm that you organise this event, usually within two working days.'); route(); }
+  catch (x) { toast(/duplicate|unique/i.test((x && x.message) || '') ? 'You have already asked to manage this listing.' : 'Could not send the request (' + ((x && x.message) || 'error') + ').'); }
+}
 
 /* ---------- event editor (organisers) ---------- */
 let ED = null;
@@ -815,7 +831,6 @@ function pageEditor(id) {
     + '<div class="omtr" style="margin-top:18px"><span style="width:' + c.pct + '%"></span></div><div class="omtl">Listing ' + c.pct + '% complete</div>' + (c.todo.length ? '<ul class="edtodo">' + c.todo.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="omtl" style="color:#3B6D11">Everything is filled in. Beautiful.</p>')
     + '<button class="btn btn-navy" data-act="edsave" style="margin-top:22px;width:100%;justify-content:center">Save changes</button><a href="/event/' + id + '" class="btn btn-line" style="margin-top:10px;width:100%;justify-content:center">View the event page</a>'
     + '<button class="alnk" data-act="edhide" style="display:block;margin:18px auto 0;font-size:13px">' + (e.hidden ? 'Publish again' : 'Hide from the calendar') + '</button>'
-    + (orgData().rows[id] ? '<button class="alnk adel" data-act="eddel" style="margin:12px auto 0">Delete this event</button>' : '')
     + '</div></aside></main>' + footer(false);
 }
 function coverInner() { return ED.img ? '<img src="' + ED.img + '" alt=""><span class="dropx">Change photo</span>' : '<span class="dropi"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><b>Add a cover photo</b><span>Click or drop an image · landscape works best</span></span>'; }
@@ -851,8 +866,12 @@ async function edSave(extra) {
     exhibitors: v('ed-exh').trim() || null, press_days: v('ed-press').trim() || null, public_days: v('ed-pub').trim() || null, trade_only: ck('ed-closed'), free_entry: ck('ed-free'), description: v('ed-desc').trim() || null,
     image_url: ED.img || null, image_alt: v('ed-alt').trim() || null, image_credit: v('ed-credit').trim() || null, gallery: ED.gal, updated_on: today() };
   Object.assign(patch, extra || {});
-  const L = orgData(); if (L.rows[ED.id]) Object.assign(L.rows[ED.id], patch); else L.edits[ED.id] = Object.assign(L.edits[ED.id] || {}, patch);
-  if (!saveOrg(L)) return; await loadEvents(); toast(extra && 'hidden' in extra ? (extra.hidden ? 'Hidden from the calendar' : 'Published again') : 'Changes saved'); app.innerHTML = pageEditor(ED.id); observe();
+  try {
+    if (ED.img && ED.img.startsWith('data:')) patch.image_url = await api.uploadPhoto(ED.id, ED.img);
+    for (const g of patch.gallery) if (g.src && g.src.startsWith('data:')) g.src = await api.uploadPhoto(ED.id, g.src);
+    await api.updateEvent(ED.id, patch);
+  } catch (x) { toast('Could not save: ' + ((x && x.message) || 'error')); return; }
+  await loadEvents(); toast(extra && 'hidden' in extra ? (extra.hidden ? 'Hidden from the calendar' : 'Published again') : 'Changes saved'); app.innerHTML = pageEditor(ED.id); observe();
 }
 function downloadIcs(list, name) {
   const ev = list.map((e) => ['BEGIN:VEVENT', 'UID:' + e.id + '@thewatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT'].join('\r\n'));
@@ -890,7 +909,7 @@ function tipSeen() {}
 const ADMIN_LOGIN = 'desk@thewatchcalendar.com';
 const ADMF = { q: '', f: 'all' };
 const AUTH = { ok: false, email: '', contacts: {}, checked: false };
-const ADM = { tab: 'req', days: 30, stats: null, statsDays: 0, statsErr: '', pq: '', prole: '', emailLogin: false, subs: null };
+const ADM = { tab: 'req', days: 30, stats: null, statsDays: 0, statsErr: '', pq: '', prole: '', emailLogin: false, subs: null, fb: [], fbf: 'new', members: [], claims: [] };
 const SROLES = ['Brand', 'Retailer', 'Journalist', 'Content creator', 'Organiser'];
 const VROLES = ['Brand', 'Retailer', 'Journalist', 'Content creator', 'Organiser', 'Collector', 'Just curious'];
 const VROLE_L = { Collector: 'Watch collector', 'Just curious': 'Just curious' };
@@ -917,12 +936,12 @@ function admLogin(head) {
 function pageAdmin() {
   const head = '<section class="dark">' + header('') + '<div class="wrap-l" style="padding-top:64px;padding-bottom:' + (admUnlocked() ? 0 : 72) + 'px"><div class="eyebrow in">Admin</div><h1 class="big in d1">The <em class="g">desk</em></h1>';
   if (!admUnlocked()) return admLogin(head);
-  const pend = admPending();
+  const pend = admPending(); const pclaims = ADM.claims.filter((c) => c.status === 'pending'); const fbn = ADM.fb.filter((f) => f.status === 'new').length;
   const live = EV.filter((e) => !e.hidden && e.e >= today());
   const S = ADM.stats;
-  const k = [[pend.length, 'Requests waiting', 'req'], [live.length, 'Live listings', 'events'], [S ? S.visitors : null, 'Visitors · ' + ADM.days + ' days', 'aud'], [S ? S.outs : null, 'Clicks to organisers', 'aud']];
-  const tabs = [['req', 'Requests', pend.length], ['events', 'Events'], ['aud', 'Audience'], ['people', 'People'], ['set', 'Settings']];
-  const body = { req: admReq, events: admEvents, aud: admAud, people: admPeople, set: admSettings }[ADM.tab] || admReq;
+  const k = [[pend.length + pclaims.length, 'Requests waiting', 'req'], [live.length, 'Live listings', 'events'], [S ? S.visitors : null, 'Visitors · ' + ADM.days + ' days', 'aud'], [ADM.members.length, 'Members', 'people']];
+  const tabs = [['req', 'Requests', pend.length + pclaims.length], ['events', 'Events'], ['aud', 'Audience'], ['people', 'People'], ['fb', 'Feedback', fbn], ['set', 'Settings']];
+  const body = { req: admReq, events: admEvents, aud: admAud, people: admPeople, fb: admFeedback, set: admSettings }[ADM.tab] || admReq;
   return head + '<div class="adm-k in d2">' + k.map(([n, l, tb]) => '<button data-act="admtab" data-v="' + tb + '"><b>' + nf(n) + '</b><span>' + l + '</span></button>').join('') + '</div>'
     + '<nav class="admtabs" role="tablist" aria-label="Admin sections">' + tabs.map(([v, l, n]) => '<button role="tab" data-act="admtab" data-v="' + v + '" aria-selected="' + (ADM.tab === v) + '" class="' + (ADM.tab === v ? 'on' : '') + '">' + l + (n ? ' <i>' + n + '</i>' : '') + '</button>').join('') + '</nav></div></section>'
     + '<main class="wrap-l admmain">' + body() + '</main>' + footer(false);
@@ -931,8 +950,13 @@ function pageAdmin() {
 function admReq() {
   const pend = admPending(); const mod = PUB.moderation !== false;
   const done = EV.filter((e) => e.user && e.reviewed).sort((a, b) => ((a.upd || '') < (b.upd || '') ? 1 : -1)).slice(0, 8);
+  const mem = {}; ADM.members.forEach((m) => { mem[m.id] = m; });
+  const pc = ADM.claims.filter((c) => c.status === 'pending' && byId[c.event_id]);
+  const claimsHtml = pc.length ? '<h3 class="admh3">Organisers asking to manage a listing</h3><div class="admlist" style="margin-top:12px">' + pc.map((c) => { const m = mem[c.user_id] || {}; const e = byId[c.event_id]; const role = (ROLES.find((r) => r[0] === m.role) || [, ''])[1];
+    return '<article class="adm-card"><div class="admcm"><div class="admtop"><span class="as n">Manage request</span><span class="admmut">' + range(c.created_at.slice(0, 10), c.created_at.slice(0, 10)) + '</span>' + (role ? '<span class="as u">' + esc(role) + '</span>' : '') + '</div><h3>' + esc([m.first_name, m.last_name].filter(Boolean).join(' ') || m.email || 'A member') + '</h3><p class="admmut" style="margin:6px 0 0">' + (m.email ? '<a class="ul" href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a> · ' : '') + 'wants to manage <a class="ul" href="/event/' + e.id + '">' + esc(e.n) + '</a> (' + esc(e.org || 'organiser not listed') + ')</p>' + (c.message ? '<p style="margin:12px 0 0">“' + esc(c.message) + '”</p>' : '') + '<p class="admwarn" style="background:#F3F1EC;color:var(--muted)">Check that the email domain matches the organiser before approving. Once approved, this person can edit the listing and its photos.</p></div>'
+      + '<div class="admca"><button class="abtn pri" data-act="admclaim" data-v="1" data-id="' + c.id + '">Approve</button><button class="abtn warn" data-act="admclaim" data-v="0" data-id="' + c.id + '">Refuse</button></div></article>'; }).join('') + '</div>' : '';
   return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Requests</h2><p class="admsub">' + (mod ? 'Events submitted through “Add your event”. <strong>Nothing is public until you approve it.</strong>' : 'Moderation is off: new events go live immediately. Check them here.') + '</p></div></div>'
-    + '<div class="admlist">' + (pend.length ? pend.map(admCard).join('') : '<div class="admempty"><b>All clear.</b><span>New requests will appear here as soon as someone submits an event.</span></div>') + '</div>'
+    + '<div class="admlist">' + (pend.length ? pend.map(admCard).join('') : '<div class="admempty"><b>' + (pc.length ? 'No new event.' : 'All clear.') + '</b><span>New requests will appear here as soon as someone submits an event.</span></div>') + '</div>' + claimsHtml
     + (done.length ? '<h3 class="admh3">Recently handled</h3><div class="ascroll"><table class="atable"><tbody>' + done.map((e) => '<tr class="' + (e.hidden ? 'hid' : '') + '"><td><a class="ul" href="/event/' + e.id + '" style="font-weight:600">' + esc(e.n) + '</a><div class="admmut">' + esc(place(e)) + ' · ' + range(e.s, e.e) + '</div></td><td>' + (e.hidden ? '<span class="as h">Rejected</span>' : e.ver ? '<span class="as v">Published · verified</span>' : '<span class="as n">Published</span>') + '</td><td style="text-align:right"><button class="abtn" data-act="admundo" data-id="' + e.id + '">Undo</button></td></tr>').join('') + '</tbody></table></div>' : '');
 }
 function admCard(e) {
@@ -1029,7 +1053,7 @@ function admPeople() {
   const all = admPeopleRows(); const q = norm(ADM.pq).trim();
   const rows = all.filter((p) => (!ADM.prole || p.role === ADM.prole) && (!q || norm([p.email, p.exhibitor_email, p.role, p.ev && p.ev.n, p.ev && p.ev.org].join(' ')).includes(q)));
   const cnt = {}; all.forEach((p) => { const r = p.role || 'Not given'; cnt[r] = (cnt[r] || 0) + 1; });
-  return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">People</h2><p class="admsub">Everyone who submitted an event, with the profile they chose. These emails are private: never published, only used about their listing.</p></div>'
+  return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">People</h2><p class="admsub">Organisers who submitted an event, then members with an account below. Everyone who submitted an event, with the profile they chose. These emails are private: never published, only used about their listing.</p></div>'
     + '<div class="adm-act"><button class="abtn" data-act="admcsv">Export CSV</button><button class="abtn" data-act="admcopy">Copy emails</button></div></div>'
     + '<div class="akpis small">' + [[all.length, 'Contacts']].concat(SROLES.map((r) => [cnt[r] || 0, r])).map(([n, l]) => '<div><b>' + nf(n) + '</b><span>' + l + '</span></div>').join('') + '</div>'
     + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px"><div class="tabs" role="group" aria-label="Profile">' + [['', 'Everyone']].concat(SROLES.map((r) => [r, r])).map(([v, l]) => '<button class="tab' + (ADM.prole === v ? ' on' : '') + '" data-act="admprole" data-v="' + esc(v) + '" aria-pressed="' + (ADM.prole === v) + '">' + l + '</button>').join('') + '</div>'
@@ -1037,7 +1061,35 @@ function admPeople() {
     + '<div class="ascroll" style="margin-top:20px"><table class="atable"><thead><tr><th>Received</th><th>Contact</th><th>Profile</th><th>Event</th><th class="hm">Exhibitors’ contact</th><th class="hm">Status</th></tr></thead><tbody>'
     + (rows.length ? rows.map((p) => { const e = p.ev; return '<tr><td style="white-space:nowrap">' + (p.created_at ? range(p.created_at.slice(0, 10), p.created_at.slice(0, 10)) : '–') + '</td><td><a class="ul" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a></td><td>' + (p.role ? '<span class="as u">' + esc(p.role) + '</span>' : '<span class="admmut">–</span>') + '</td><td>' + (e ? '<a class="ul" href="/event/' + e.id + '">' + esc(e.n) + '</a><div class="admmut">' + esc(e.org || '') + '</div>' : '<span class="admmut">Deleted listing</span>') + '</td><td class="hm">' + (p.exhibitor_email ? '<a class="ul" href="mailto:' + esc(p.exhibitor_email) + '">' + esc(p.exhibitor_email) + '</a>' : '<span class="admmut">–</span>') + '</td><td class="hm">' + (!e ? '' : !e.reviewed ? '<span class="as n">Waiting</span>' : e.hidden ? '<span class="as h">Rejected</span>' : '<span class="as v">Published</span>') + '</td></tr>'; }).join('') : '<tr><td colspan="6" style="color:var(--muted)">' + (all.length ? 'Nobody matches.' : 'Nobody has submitted an event yet.') + '</td></tr>')
     + '</tbody></table></div>'
-    + '<p class="admmut" style="margin-top:20px;font-size:13px">Visitors who only browse stay anonymous: their profiles (brand, retailer, journalist…) are counted in Audience, without any email. Member accounts are still a prototype and are not stored yet.</p>';
+    + admMembers()
+    + '<p class="admmut" style="margin-top:20px;font-size:13px">Visitors who only browse stay anonymous: their profiles (brand, retailer, journalist…) are counted in Audience, without any email.</p>';
+}
+/* Feedback from visitors */
+function admFeedback() {
+  const K = { idea: 'Idea', problem: 'Problem', missing: 'Missing event', other: 'Other' };
+  const list = ADM.fb.filter((f) => ADM.fbf === 'all' || f.status === ADM.fbf);
+  const cnt = (st) => ADM.fb.filter((f) => f.status === st).length;
+  return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Feedback</h2><p class="admsub">What visitors tell you through the “Feedback” button. Mark a message as done once you have acted on it.</p></div></div>'
+    + '<div class="tabs" role="group" aria-label="Status" style="margin-top:24px">' + [['new', 'New · ' + cnt('new')], ['done', 'Done · ' + cnt('done')], ['all', 'All · ' + ADM.fb.length]].map(([v, l]) => '<button class="tab' + (ADM.fbf === v ? ' on' : '') + '" data-act="admfbf" data-v="' + v + '" aria-pressed="' + (ADM.fbf === v) + '">' + l + '</button>').join('') + '</div>'
+    + '<div class="afb">' + (list.length ? list.map((f) => '<article class="' + (f.status === 'done' ? 'done' : '') + '"><div class="admtop"><span class="as ' + (f.kind === 'problem' ? 'h' : f.kind === 'idea' ? 'v' : 'n') + '">' + K[f.kind] + '</span><span class="admmut">' + new Date(f.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (f.page ? ' · from <a class="ul" href="' + esc(f.page) + '">' + esc(f.page) + '</a>' : '') + '</span></div>'
+      + '<p class="msg">' + esc(f.message) + '</p>'
+      + '<div class="adm-act" style="margin-top:16px">' + (f.email ? '<a class="abtn" href="mailto:' + esc(f.email) + '?subject=' + encodeURIComponent('Your feedback on The Watch Calendar') + '&body=' + encodeURIComponent('Hello,\n\nThank you for your message:\n“' + f.message.slice(0, 400) + '”\n\n') + '">Reply to ' + esc(f.email) + '</a>' : '<span class="admmut" style="align-self:center">No email left</span>')
+      + '<button class="abtn' + (f.status === 'done' ? '' : ' pri') + '" data-act="admfbdone" data-id="' + f.id + '">' + (f.status === 'done' ? 'Reopen' : 'Mark as done') + '</button><button class="abtn warn" data-act="admfbdel" data-id="' + f.id + '">Delete</button></div></article>').join('')
+      : '<div class="admempty"><b>' + (ADM.fb.length ? 'Nothing here.' : 'No feedback yet.') + '</b><span>Messages sent with the “Feedback” button on the site appear here.</span></div>') + '</div>';
+}
+function admMembers() {
+  const L = ADM.members; const rl = (k) => (ROLES.find((r) => r[0] === k) || [, ''])[1];
+  const cnt = {}; L.forEach((m) => { const r = rl(m.role) || 'Not given'; cnt[r] = (cnt[r] || 0) + 1; });
+  return '<div class="admhd" style="margin-top:72px"><div><h2 class="sec" style="font-size:34px">Members</h2><p class="admsub">People who created an account (email confirmed by link). ' + L.filter((m) => m.newsletter).length + ' accept the monthly email.</p></div><div class="adm-act"><button class="abtn" data-act="admmcsv">Export members (CSV)</button></div></div>'
+    + '<div class="akpis small">' + [[L.length, 'Members']].concat(ROLES.map((r) => [cnt[r[1]] || 0, r[1]])).map(([n, l]) => '<div><b>' + nf(n) + '</b><span>' + l + '</span></div>').join('') + '</div>'
+    + '<div class="ascroll" style="margin-top:20px"><table class="atable"><thead><tr><th>Joined</th><th>Name</th><th>Email</th><th>Profile</th><th class="hm">Country</th><th class="hm" style="text-align:right">Saved</th><th class="hm" style="text-align:right">Manages</th><th class="hm">Monthly email</th></tr></thead><tbody>'
+    + (L.length ? L.map((m) => '<tr><td style="white-space:nowrap">' + (m.created_at ? range(m.created_at.slice(0, 10), m.created_at.slice(0, 10)) : '–') + '</td><td>' + esc([m.first_name, m.last_name].filter(Boolean).join(' ') || '–') + (m.first_name ? '' : ' <span class="as u">profile not completed</span>') + '</td><td><a class="ul" href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a></td><td>' + (m.role ? '<span class="as u">' + esc(rl(m.role)) + '</span>' : '<span class="admmut">–</span>') + '</td><td class="hm">' + esc(m.country ? (CN[m.country] || m.country) : '–') + '</td><td class="hm" style="text-align:right">' + nf(m.saves) + '</td><td class="hm" style="text-align:right">' + nf(m.owns) + '</td><td class="hm">' + (m.newsletter ? 'Yes' : '<span class="admmut">No</span>') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:var(--muted)">No member yet.</td></tr>')
+    + '</tbody></table></div>';
+}
+function admMembersCsv() {
+  const q = (x) => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; const rl = (k) => (ROLES.find((r) => r[0] === k) || [, ''])[1];
+  const rows = ADM.members.map((m) => [m.created_at ? m.created_at.slice(0, 10) : '', m.first_name, m.last_name, m.email, rl(m.role), m.country, (m.interests || []).join(' '), m.newsletter ? 'yes' : 'no', m.saves, m.owns].map(q).join(','));
+  const u = URL.createObjectURL(new Blob(['﻿' + ['joined,first_name,last_name,email,profile,country,interests,monthly_email,saved,manages'].concat(rows).join('\n')], { type: 'text/csv' })); const a = document.createElement('a'); a.href = u; a.download = 'the-watch-calendar-members.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
 }
 /* Settings */
 function admSettings() {
@@ -1075,6 +1127,7 @@ async function admLoad() {
     try { localStorage.setItem('twc-notrack', '1'); } catch (x) {}
     await loadEvents(); try { AUTH.contacts = await api.contacts(); } catch (x) { AUTH.contacts = {}; }
     ADM.stats = null; ADM.statsDays = 0; admLoadStats();
+    const [fb, mem, cl] = await Promise.all([api.feedback().catch(() => []), api.members().catch(() => []), api.claims().catch(() => [])]); ADM.fb = fb || []; ADM.members = mem || []; ADM.claims = cl || [];
   }
 }
 function admRefresh() { const y = window.scrollY; route(); window.scrollTo(0, y); }
@@ -1083,6 +1136,38 @@ function admCsv() {
   const rows = admPeopleRows().map((p) => [p.created_at ? p.created_at.slice(0, 10) : '', p.email, p.role || '', p.exhibitor_email || '', p.ev ? p.ev.n : '', p.ev ? p.ev.org : '', p.ev ? (p.ev.hidden ? (p.ev.reviewed ? 'rejected' : 'waiting') : 'published') : 'deleted'].map(q).join(','));
   const csv = ['received,email,profile,exhibitors_email,event,organiser,status'].concat(rows).join('\n');
   const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); const a = document.createElement('a'); a.href = u; a.download = 'the-watch-calendar-contacts.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+
+/* ---------------- FEEDBACK ---------------- */
+const FBK = [['idea', 'An idea'], ['problem', 'Something is wrong'], ['missing', 'A missing event'], ['other', 'Something else']];
+let FBKIND = 'idea';
+function openFeedback(kind) {
+  if (kind) FBKIND = kind;
+  let o = document.getElementById('fbm');
+  if (!o) { o = document.createElement('div'); o.id = 'fbm'; o.className = 'tour auth'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'fbt'); o.dataset.act = 'fbbg'; document.body.appendChild(o); document.documentElement.style.overflow = 'hidden'; }
+  o.innerHTML = '<div class="tcard acard"><button class="tx" data-act="fbclose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="abody" style="text-align:left">'
+    + '<div class="tstep">Feedback</div><h2 id="fbt">Help us make it <em>better.</em></h2><p>The Watch Calendar is built together. Tell us what to improve, what is wrong or what is missing: every message is read by the team.</p>'
+    + '<div class="alab">It is about…</div><div class="achips">' + FBK.map(([k, l]) => '<button class="achip' + (FBKIND === k ? ' on' : '') + '" data-act="fbkind" data-v="' + k + '" aria-pressed="' + (FBKIND === k) + '">' + l + '</button>').join('') + '</div>'
+    + '<label class="alab" for="fb-msg">Your message</label><textarea class="ain eta" id="fb-msg" rows="5" maxlength="2000" placeholder="' + ({ idea: 'What would make the calendar more useful for you?', problem: 'What happened, and on which page?', missing: 'Name of the event, dates and city, with a link if you have one', other: 'Tell us anything' })[FBKIND] + '"></textarea>'
+    + '<label class="alab" for="fb-mail">Your email <span style="text-transform:none;letter-spacing:0;color:var(--muted)">(optional, if you would like an answer)</span></label><input class="ain" id="fb-mail" type="email" autocomplete="email" placeholder="name@company.com" value="' + esc(USER ? USER.email : '') + '">'
+    + '<p class="aerr" id="fberr" role="alert"></p><button class="abtn anv" data-act="fbsend">Send</button></div></div>';
+  setTimeout(() => { const i = document.getElementById('fb-msg'); if (i) i.focus(); }, 60);
+}
+function closeFeedback() { const o = document.getElementById('fbm'); if (!o) return; o.classList.add('out'); document.documentElement.style.overflow = ''; setTimeout(() => o.remove(), 200); }
+async function sendFeedback() {
+  const m = document.getElementById('fb-msg'), e = document.getElementById('fb-mail'), er = document.getElementById('fberr');
+  const msg = m.value.trim(), mail = e.value.trim();
+  if (msg.length < 3) { er.textContent = 'Write a few words first.'; m.focus(); return; }
+  if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { er.textContent = 'This email address does not look right.'; e.focus(); return; }
+  const b = document.querySelector('[data-act=fbsend]'); b.disabled = true; b.textContent = 'Sending…';
+  try { await api.sendFeedback({ kind: FBKIND, message: msg.slice(0, 2000), email: mail || null, page: location.pathname.slice(0, 200), sid: SID }); }
+  catch (x) { b.disabled = false; b.textContent = 'Send'; er.textContent = (x && x.message && /Thank you/.test(x.message)) ? x.message : 'Could not send your message. Please try again.'; return; }
+  document.querySelector('#fbm .abody').innerHTML = '<div class="amail" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="fbt">Thank <em>you.</em></h2><p>Your message is with the team.' + (mail ? ' We will answer at ' + esc(mail) + ' if needed.' : '') + '</p><button class="abtn anv" data-act="fbclose">Close</button>';
+}
+function fbButton() {
+  let b = document.getElementById('fbbtn'); const hide = location.pathname.startsWith('/admin');
+  if (!b) { b = document.createElement('button'); b.id = 'fbbtn'; b.className = 'fbbtn'; b.dataset.act = 'fb'; b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Feedback</span>'; document.body.appendChild(b); }
+  b.hidden = hide;
 }
 
 /* ---------------- AUDIENCE (anonymous, no cookies) ---------------- */
@@ -1272,6 +1357,7 @@ function route() {
   if (!firstLoad) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   tickClock(); tickHeroCD(); observe(); parallax();
   firstLoad = false;
+  fbButton();
   if (p !== '/admin') { track('view', { event_id: p.startsWith('/event/') && byId[decodeURIComponent(p.slice(7))] ? decodeURIComponent(p.slice(7)).slice(0, 160) : null }); maybeAskRole(); }
   if (location.hash === '#calendar') { const c = document.getElementById('calendar'); if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth' }), 60); }
 }
@@ -1296,6 +1382,16 @@ document.addEventListener('click', (ev) => {
   if (a === 'search') { openSearch(); return; }
   if (a === 'zoom') { const e = byId[t.dataset.id], gl = [{ src: e.img, alt: e.alt }].concat(e.gal || []), g = gl[+t.dataset.i + (t.dataset.cover ? 0 : 1)]; const o = document.createElement('div'); o.className = 'lbx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', g.alt); o.innerHTML = '<img src="' + g.src + '" alt="' + esc(g.alt) + '"><p>Photo ' + esc(e.credit || '') + ' · click to close</p>'; o.addEventListener('click', () => o.remove()); document.body.appendChild(o); return; }
   if (a === 'admf') { ADMF.f = v; document.querySelectorAll('[data-act=admf]').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); }); renderAdmRows(); return; }
+  if (a === 'fb') { ev.preventDefault(); openFeedback(); return; }
+  if (a === 'fbbg') { if (ev.target === t) closeFeedback(); return; }
+  if (a === 'fbclose') { closeFeedback(); return; }
+  if (a === 'fbkind') { FBKIND = v; document.querySelectorAll('[data-act=fbkind]').forEach((b) => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); const m = document.getElementById('fb-msg'); if (m) m.placeholder = ({ idea: 'What would make the calendar more useful for you?', problem: 'What happened, and on which page?', missing: 'Name of the event, dates and city, with a link if you have one', other: 'Tell us anything' })[v]; return; }
+  if (a === 'fbsend') { sendFeedback(); return; }
+  if (a === 'admfbf') { ADM.fbf = v; admRefresh(); return; }
+  if (a === 'admfbdone') { const f = ADM.fb.find((x) => String(x.id) === t.dataset.id); const st = f.status === 'done' ? 'new' : 'done'; api.setFeedback(f.id, { status: st }).then(() => { f.status = st; toast(st === 'done' ? 'Marked as done' : 'Reopened'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
+  if (a === 'admfbdel') { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Click again to delete'; return; } const id = +t.dataset.id; api.delFeedback(id).then(() => { ADM.fb = ADM.fb.filter((x) => x.id !== id); admRefresh(); }); return; }
+  if (a === 'admclaim') { const c = ADM.claims.find((x) => String(x.id) === t.dataset.id); const yes = v === '1'; api.decideClaim(c, yes).then(() => { c.status = yes ? 'approved' : 'rejected'; toast(yes ? 'Approved: the organiser can now edit the listing' : 'Request refused'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
+  if (a === 'admmcsv') { admMembersCsv(); return; }
   if (a === 'admtab') { ADM.tab = v; if (v === 'aud' && !ADM.stats) admLoadStats(); admRefresh(); return; }
   if (a === 'admok' || a === 'admokv') { const e = byId[t.dataset.id]; t.disabled = true; admSet(e.id, a === 'admokv' ? { hid: false, rev: true, ver: true } : { hid: false, rev: true }).then(() => { toast('“' + e.n + '” is now live'); admRefresh(); }, () => { t.disabled = false; }); return; }
   if (a === 'admno') { const e = byId[t.dataset.id]; if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Click again to reject'; return; } admSet(e.id, { hid: true, rev: true }).then(() => { toast('Request rejected'); admRefresh(); }, () => {}); return; }
@@ -1323,19 +1419,17 @@ document.addEventListener('click', (ev) => {
   if (a === 'abg') { if (ev.target === t) closeAuth(); return; }
   if (a === 'aclose') { closeAuth(); return; }
   if (a === 'aemail') { authEmail(); return; }
-  if (a === 'agoogle') { AUTHMAIL = 'you@gmail.com'; authSigned(); return; }
-  if (a === 'alink') { authSigned(); return; }
+  if (a === 'aemail2') { openAuth(); authEmail(); return; }
   if (a === 'arole') { document.querySelectorAll('[data-act=arole]').forEach((b) => b.classList.toggle('on', b === t)); return; }
   if (a === 'aint') { t.classList.toggle('on'); return; }
   if (a === 'afinish') { authFinish(); return; }
   if (a === 'accsave') { accSave(); return; }
-  if (a === 'signout') { USER = null; storeUser(); toast('Signed out'); go('/'); return; }
-  if (a === 'delacc') { if (t.dataset.sure) { USER = null; try { localStorage.removeItem('wwc-users'); } catch (x) {} storeUser(); toast('Account deleted'); go('/'); } else { t.dataset.sure = '1'; t.textContent = 'Click again to delete for good'; } return; }
+  if (a === 'signout') { api.signOut().then(() => { USER = null; Object.assign(AUTH, { ok: false, email: '', contacts: {} }); renderMe(); toast('Signed out'); go('/'); }); return; }
+  if (a === 'delacc') { if (t.dataset.sure) { api.deleteMe().then(() => { USER = null; renderMe(); toast('Your account and your data have been deleted'); go('/'); }, (x) => toast('Could not delete the account (' + ((x && x.message) || 'error') + ')')); } else { t.dataset.sure = '1'; t.textContent = 'Click again to delete for good'; } return; }
   if (a === 'acm') { ACM += +t.dataset.v; const g = document.getElementById('mycalg'); if (g) g.innerHTML = myCalendar(mySaved()); return; }
   if (a === 'claim') { if (!USER) { openAuth(); return; } claimEvent(t.dataset.id); return; }
   if (a === 'edsave') { edSave(); return; }
   if (a === 'edhide') { edSave({ hidden: !byId[ED.id].hidden }); return; }
-  if (a === 'eddel') { if (t.dataset.sure) { const L = orgData(); delete L.rows[ED.id]; saveOrg(L); USER.owned = USER.owned.filter((x) => x !== ED.id); storeUser(); loadEvents().then(() => { toast('Event deleted'); go('/account'); }); } else { t.dataset.sure = '1'; t.textContent = 'Click again to delete for good'; } return; }
   if (a === 'edgaldel') { ED.gal.splice(+t.dataset.i, 1); document.getElementById('ed-gal').innerHTML = galInner(); return; }
   if (a === 'tour') { ev.preventDefault(); openTour(0); return; }
   if (a === 'tnext') { openTour(TOURI + 1); return; }
@@ -1379,7 +1473,7 @@ document.addEventListener('change', (ev) => { const f = ev.target.dataset && ev.
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
   if (ev.target.id === 'nlf') { const i = ev.target.querySelector('input'); if (!i.value || !i.checkValidity()) { i.focus(); toast('Please enter a valid email'); return; } const nf = ev.target; api.subscribe(i.value.trim()).then(() => { nf.innerHTML = '<div style="display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:4px;background:var(--surface)"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle class="ck-c" cx="32" cy="32" r="28" stroke="#B8975A" stroke-width="2"/><path class="ck-p" d="M21 33l7.5 7.5L44 25" stroke="#0F1B2D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div style="font-size:16px;font-weight:600">You’re on the list.</div><div style="margin-top:4px;font-size:14px;color:var(--muted)">We’ll send you the next monthly overview.</div></div></div>'; }).catch(() => toast('Sorry, please try again later')); return; }
-  if (ev.target.id === 'admlog') { const f = ev.target; document.getElementById('admerr').textContent = ''; const em = ADM.emailLogin && f.email ? f.email.value.trim() : (DEMO ? 'demo@thewatchcalendar.test' : ADMIN_LOGIN); api.signIn(em, f.pw.value).then(admLoad).then(() => { if (!AUTH.ok) { api.signOut(); document.getElementById('admerr').textContent = 'This account is not on the team list.'; } else { ADM.tab = admPending().length ? 'req' : ADM.tab; route(); } }, () => { document.getElementById('admerr').textContent = ADM.emailLogin ? 'Wrong email or password.' : 'Wrong code.'; f.pw.select(); }); return; }
+  if (ev.target.id === 'admlog') { const f = ev.target; document.getElementById('admerr').textContent = ''; const em = ADM.emailLogin && f.email ? f.email.value.trim() : (DEMO ? 'demo@thewatchcalendar.test' : ADMIN_LOGIN); api.signIn(em, f.pw.value).then(admLoad).then(() => { if (!AUTH.ok) { api.signOut(); document.getElementById('admerr').textContent = 'This account is not on the team list.'; } else { USER = null; renderMe(); ADM.tab = admPending().length ? 'req' : ADM.tab; route(); } }, () => { document.getElementById('admerr').textContent = ADM.emailLogin ? 'Wrong email or password.' : 'Wrong code.'; f.pw.select(); }); return; }
   if (ev.target.id === 'admcode') { const f = ev.target, e = document.getElementById('admcerr'); e.textContent = ''; if (f.c1.value !== f.c2.value) { e.textContent = 'The two codes are different.'; return; } api.setCode(f.c1.value).then(() => { f.reset(); toast('New code saved'); }, (x) => { e.textContent = 'Could not change the code (' + ((x && x.message) || 'error') + ').'; }); return; }
   if (ev.target.id === 'admef') { const f = ev.target, id = f.dataset.id, ed = {}; ['n', 's', 'e', 'venue', 'city', 'org', 'exh', 'site', 'desc'].forEach((k) => { ed[k] = f[k].value.trim(); }); ed.lat = f.lat.value === '' ? null : +f.lat.value; ed.lon = f.lon.value === '' ? null : +f.lon.value; ['tbc', 'free', 'closed'].forEach((k) => { ed[k] = f[k].checked; }); if (!ed.n || !ed.s || !ed.e || ed.e < ed.s) { toast('Check the name and dates'); return; } ed.cityLabel = ed.city; admSet(id, { edit: ed, rev: true }).then(() => { const o = document.getElementById('admedit'); if (o) o.remove(); toast('Listing updated'); admRefresh(); }, () => {}); return; }
   if (ev.target.id === 'addf') { const f = ev.target; const bad = [...f.querySelectorAll('[required]')].find((x) => x.type === 'checkbox' ? !x.checked : !x.value || !x.checkValidity()); if (bad) { document.getElementById('adderr').textContent = 'Please complete the required fields (*) and confirm you represent the organiser.'; bad.focus(); return; } if (f.end.value < f.start.value) { document.getElementById('adderr').textContent = 'The end date must be after the start date.'; f.end.focus(); return; } if (f.website2.value || Date.now() - (window.__addT || 0) < 4000) { addDone({ n: f.name.value, id: '' }); return; } // bots: honeypot filled or form sent too fast
@@ -1402,6 +1496,8 @@ async function boot() {
   }
   try { await loadEvents(); } catch (x) { if (l) l.remove(); document.documentElement.classList.remove('intro'); document.getElementById('app').innerHTML = '<div style="padding:120px 24px;text-align:center;font-family:Inter,sans-serif"><h1 style="font-weight:500">The Watch Calendar</h1><p>The calendar could not be loaded. Please refresh the page in a moment.</p></div>'; return; }
   try { Object.assign(PUB, await api.settings()); } catch (x) {}
+  try { await loadMe(); } catch (x) {}
+  setTimeout(afterSignIn, intro ? 3200 : 250);
   if (location.pathname === '/admin') { try { await admLoad(); } catch (x) {} }
   if (!intro) { firstLoad = false; route(); return; }
   route();
