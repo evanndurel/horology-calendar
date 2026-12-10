@@ -60,7 +60,7 @@ function supabaseApi() {
     async sendLink(email, redirect) { ok(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: true } })); },
     async me() {
       const { data } = await sb.auth.getSession(); const u = data.session && data.session.user; if (!u) return null;
-      const adm = await sb.rpc('is_admin'); if (adm.data === true) return null;
+      if (u.email === 'desk@thewatchcalendar.com') return null; // the shared admin desk login is not a member
       const [p, sv, ow, cl] = await Promise.all([
         sb.from('profiles').select('*').eq('id', u.id).maybeSingle(),
         sb.from('saved_events').select('event_id').eq('user_id', u.id),
