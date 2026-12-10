@@ -30,14 +30,24 @@ export function guideArt(kind) {
     return '<svg class="gart gcal" viewBox="0 0 320 180" role="img" aria-label="Animated preview of the calendar list">'
       + '<rect width="320" height="180" rx="10" fill="#F6F6F4"/>'
       + '<g font-family="Inter,system-ui,sans-serif" font-size="9">'
-      + '<rect x="16" y="14" width="40" height="18" rx="9" fill="#0F1B2D"/><text x="36" y="26" text-anchor="middle" fill="#fff">All</text>'
-      + '<rect x="62" y="14" width="58" height="18" rx="9" fill="#fff" stroke="#DAD8D2"/><text x="91" y="26" text-anchor="middle" fill="#0E1116">Public fairs</text>'
-      + '<g class="gchip"><rect x="126" y="14" width="62" height="18" rx="9" fill="#fff" stroke="#DAD8D2"/><text x="157" y="26" text-anchor="middle" fill="#0E1116">Switzerland</text></g>'
+      + '<rect x="16" y="14" width="52" height="18" rx="9" fill="#0F1B2D"/><text x="42" y="26" text-anchor="middle" fill="#fff">Watches</text>'
+      + '<rect x="74" y="14" width="50" height="18" rx="9" fill="#fff" stroke="#DAD8D2"/><text x="99" y="26" text-anchor="middle" fill="#0E1116">Europe</text>'
+      + '<g class="gchip"><rect x="130" y="14" width="62" height="18" rx="9" fill="#fff" stroke="#DAD8D2"/><text x="161" y="26" text-anchor="middle" fill="#0E1116">April 2027</text></g>'
       + '<rect x="230" y="14" width="74" height="18" rx="9" fill="#fff" stroke="#DAD8D2"/><text x="267" y="26" text-anchor="middle" fill="#5A6170">Search…  /</text>'
       + rows.map(([m, d, n, c], i) => '<g class="grow" style="animation-delay:' + (0.2 + i * 0.25) + 's"><rect x="16" y="' + (44 + i * 44) + '" width="288" height="36" rx="5" fill="#fff" stroke="#E7E5E0"/>'
         + '<text x="34" y="' + (58 + i * 44) + '" text-anchor="middle" fill="#5A6170" font-size="7" letter-spacing="1">' + m + '</text><text x="34" y="' + (72 + i * 44) + '" text-anchor="middle" fill="#0E1116" font-size="14" font-family="Georgia,serif">' + d + '</text>'
         + '<text x="58" y="' + (59 + i * 44) + '" fill="#0E1116" font-size="10.5">' + n + '</text><text x="58" y="' + (72 + i * 44) + '" fill="#5A6170">' + c + '</text>'
         + '</g>').join('')
+      + '</g></svg>';
+  }
+  if (kind === 'brands') {
+    const rows = [['APR', '05', 'Watches and Wonders', 'Geneva'], ['SEP', '01', 'Geneva Watch Days', 'Geneva'], ['NOV', '12', 'Dubai Watch Week', 'Dubai']];
+    return '<svg class="gart gcal" viewBox="0 0 320 180" role="img" aria-label="Preview of the brands search">'
+      + '<rect width="320" height="180" rx="10" fill="#F6F6F4"/><g font-family="Inter,system-ui,sans-serif" font-size="9">'
+      + '<rect x="16" y="12" width="288" height="24" rx="12" fill="#fff" stroke="#DAD8D2"/><circle cx="32" cy="24" r="4.5" fill="none" stroke="#8C95A3" stroke-width="1.3"/><text x="44" y="28" fill="#0E1116" font-size="10.5">Your maison</text>'
+      + rows.map(([m, d, n, c], i) => '<g class="grow" style="animation-delay:' + (0.2 + i * 0.25) + 's"><rect x="16" y="' + (46 + i * 42) + '" width="288" height="34" rx="5" fill="#fff" stroke="#E7E5E0"/>'
+        + '<text x="34" y="' + (59 + i * 42) + '" text-anchor="middle" fill="#5A6170" font-size="7" letter-spacing="1">' + m + '</text><text x="34" y="' + (72 + i * 42) + '" text-anchor="middle" fill="#0E1116" font-size="11">' + d + '</text>'
+        + '<text x="58" y="' + (60 + i * 42) + '" fill="#0E1116" font-size="10.5">' + n + '</text><text x="58" y="' + (72 + i * 42) + '" fill="#5A6170">' + c + '</text></g>').join('')
       + '</g></svg>';
   }
   // agenda
@@ -84,11 +94,11 @@ function extra(icon, t, d) {
 
 /* ---------- guided tour (header "?" button) ---------- */
 const TOUR = [
+  ['cal', 'Three questions', 'What are you looking for: watches, jewellery or both? Where: a region or the whole world? When: pick one of the next twelve months. The matching events appear right away.', '/#calendar', 'Start exploring'],
   ['map', 'The map', 'Fly around the watch world. Gold countries have events: click one, pick a city, and every fair there is right in front of you. Scroll to zoom, drag to move.', '/map', 'Try the map'],
-  ['ag', 'The agenda', 'The whole year as a diary. Each bar is an event, from its first to its last day. Busy weeks are flagged ⚡ and the colour legend shows or hides each type.', '/agenda', 'Try the agenda'],
-  ['cal', 'The list', 'Every upcoming event in one list. Search, filter by type, country or free entry, and browse month by month.', '/#calendar', 'Try the list'],
+  ['brands', 'Follow a brand', 'Looking for a maison? Search it on the Brands page to see every fair where it exhibits.', '/brands', 'Open Brands'],
   ['event', 'Keep and share', 'Add any event to Google, Apple or Outlook in one click, or share it with a friend on LinkedIn or WhatsApp.', null, null],
-  ['add', 'Organising an event?', 'List it for free in about three minutes. It appears straight away in the calendar, the agenda and on the map.', '/add', 'Add your event']
+  ['add', 'Organising an event?', 'List it for free in a few minutes. Our team checks it within 48 hours, then it appears in the calendar and on the map.', '/add', 'Add your event']
 ];
 export const TOUR_LEN = TOUR.length;
 export function tourHTML(i) {
@@ -112,37 +122,36 @@ const SECTIONS = [
     ['Pick a city', 'Each dot is a city. Click it to open the list of its events, then choose one to see its details.'],
     ['Move around freely', 'Scroll to zoom and drag to move. On a phone, use two fingers. <b>World view</b> takes you back to the start.']
   ], ['A softly pulsing dot means an event is happening right now.', 'City names appear once you zoom in on a country.'], ['/map', 'Open the map']],
-  ['agenda', 'The agenda', 'The whole month, like your own diary.', 'ag', [
-    ['Read the month', 'Each coloured bar is an event: where it starts, where it ends and how long it lasts.'],
-    ['Move through the months', 'Use the arrows or the month strip. The strip shows how busy each month is.'],
-    ['Focus', 'Hide or show event types with the colour legend. Click a bar to see the details on the side.']
-  ], ['Weeks with four events or more are flagged ⚡ <b>Busy week</b>.', 'From the side panel, add the event to Google Calendar in one click.'], ['/agenda', 'Open the agenda']],
-  ['calendar', 'The list', 'Every upcoming event, filtered your way.', 'cal', [
-    ['Search', 'Type a fair, a city or an organiser in the search field. From any page, press <kbd>/</kbd> to search straight away.'],
-    ['Filter', 'Choose a type (fairs and shows, jewellery and watches, watch awards), a country or a size.'],
-    ['Browse by month', 'Swipe through the month tabs: the number shows how many events each month holds.']
-  ], ['Open any event to see its key facts and a link to the official website.'], ['/#calendar', 'Browse the list']],
+  ['calendar', 'Explore', 'Three questions, the right events.', 'cal', [
+    ['What?', 'Watches, jewellery, or both. Fairs, watch weeks and awards are all included.'],
+    ['Where?', 'Choose a region (Europe, Middle East, Asia-Pacific, Americas) or keep the whole world.'],
+    ['When?', 'Pick one of the next twelve months, or keep them all. The results update straight away.']
+  ], ['Prefer to type? Press <kbd>/</kbd> from any page to search a fair, a city or an organiser.'], ['/#calendar', 'Start exploring']],
+  ['brands', 'Brands', 'Where to see your maison.', 'brands', [
+    ['Search a brand', 'Type its name on the Brands page: you see every upcoming fair where it exhibits.'],
+    ['From an event', 'On an event page, the exhibiting brands are listed. Click one to see its other fairs.']
+  ], ['Brand lists come from the organisers. If one is missing, tell us with the feedback button.'], ['/brands', 'Open Brands']],
   ['event', 'Event pages', 'Everything you need, and the official source.', null, [
-    ['Key facts', 'Dates, duration, venue, type, number of exhibitors, who can attend and who organises it.'],
+    ['Key facts', 'Dates, venue and address, type, exhibitors, professional (B2B) and public (B2C) days, admission and who organises it.'],
     ['Official website', 'Every event links to its organiser’s website: always check final details there.'],
     ['Keep and share', 'Add it to Google, Apple or Outlook calendar, or share it on LinkedIn, WhatsApp or by link.']
   ], ['“Dates to be confirmed” means the organiser has announced the event but not its final dates yet.'], null],
   ['organisers', 'For organisers', 'List your event for free.', null, [
-    ['Fill in the form', 'Name, dates, city, venue, type and the official website. It takes about three minutes.'],
-    ['Online straight away', 'Your event appears in the calendar, the agenda and on the map.'],
-    ['Stay in control', 'The contact email you give is never published. Write to us anytime to update or remove your event.']
+    ['Fill in the form', 'Name, dates, domain, type, venue, photos, press details and the official website. The form adapts to your event.'],
+    ['Checked within 48 hours', 'Our team checks every listing before it goes live: that is how we guarantee its quality.'],
+    ['Stay in control', 'Create a free account to edit your listing and its photos. The contact email you give is never published.']
   ], ['Each organiser is responsible for the information they publish.'], ['/add', 'Add your event']]
 ];
 const FAQ = [
-  ['Is it free?', 'Yes, for everyone: visitors and organisers. There is no account to create.'],
-  ['Where does the information come from?', 'From the organisers themselves and their official websites. Each event links to its source.'],
+  ['Is it free?', 'Yes, for everyone: visitors and organisers.'],
+  ['Where does the information come from?', 'From the organisers and their official websites. Our team checks every listing, and each event links to its source.'],
   ['Does it work on my phone?', 'Yes. The whole site works on phones, tablets and computers.'],
-  ['Do I need an account?', 'No. Everything is open: there is nothing to sign up for.']
+  ['Do I need an account?', 'No, browsing is open to everyone. A free account lets you save events and, for organisers, manage your listing.']
 ];
 export function pageGuideBody(header, footer) {
   return '<section class="dark">' + header('guide') + '<div class="wrap" style="padding-top:72px;padding-bottom:72px"><div class="eyebrow in">How it works</div>'
     + '<h1 class="big in d1">Your guide to <em class="g">The Watch Calendar.</em></h1>'
-    + '<p class="lead in d2" style="max-width:620px">Three ways to explore, a few handy extras, nothing to install and no account to create. Here is everything in two minutes.</p>'
+    + '<p class="lead in d2" style="max-width:620px">Three questions to find your events, a few handy extras and nothing to install. Here is everything in two minutes.</p>'
     + '<nav class="gnav in d3" aria-label="Guide sections">' + SECTIONS.map(([id, t]) => '<a href="#' + id + '" data-act="gjump" data-v="' + id + '">' + t + '</a>').join('') + '<a href="#faq" data-act="gjump" data-v="faq">Questions</a></nav>'
     + '</div></section>'
     + '<main class="wrap gpage">' + SECTIONS.map(([id, t, sub, art, steps, tips, cta], i) => '<section class="gsec reveal" id="' + id + '">'

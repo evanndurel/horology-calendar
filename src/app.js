@@ -41,7 +41,7 @@ const COUNTRY_LIST = Object.entries(CN).sort((a, b) => a[1].localeCompare(b[1]))
 function fromRow(r) {
   return { id: r.id, n: r.name, s: r.start_date, e: r.end_date, venue: r.venue || '', city: r.city, cityLabel: r.city_label || r.city, cc: r.country_code || '', country: r.country,
     t: r.type, tl: r.type_label, exh: r.exhibitors || '', tbc: !!r.dates_tbc, closed: !!r.trade_only, free: !!r.free_entry, site: r.website || '', org: r.organiser || '',
-    desc: r.description || '', press: r.press_days || '', pub: r.public_days || '', purl: r.press_url || '', pmail: r.press_email || '', img: r.image_url || '', credit: r.image_credit || '', alt: r.image_alt || '', gal: r.gallery || [],
+    desc: r.description || '', press: r.press_days || '', pub: r.public_days || '', purl: r.press_url || '', pmail: r.press_email || '', pinfo: r.press_info || '', dom: r.domain || '', addr: r.address || '', fee: r.fee_amount != null ? +r.fee_amount : null, cur: r.fee_currency || '', brands: r.brands || [], pend: r.pending_change || null, img: r.image_url || '', credit: r.image_credit || '', alt: r.image_alt || '', gal: r.gallery || [],
     lat: r.lat, lon: r.lon, ver: !!r.verified, hidden: !!r.hidden, reviewed: r.reviewed !== false, user: r.source === 'organiser', sub: r.submitted_at || '', upd: r.updated_on || '' };
 }
 function setEvents(rows) {
@@ -105,18 +105,18 @@ function header(active) {
     + '<button class="sbtn tourb" data-act="tour" aria-label="Take the tour of the site" title="Take the tour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button>'
     + '<button class="sbtn" data-act="search" aria-label="Search events (shortcut /)" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>'
     + '<button class="menu" data-act="menu" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
-    + '<nav class="nav" id="nav" aria-label="Main"><span class="clock" id="clock">Geneva --:--</span>' + l('/', 'Events', 'home') + l('/agenda', 'Agenda', 'agenda') + l('/map', 'Map', 'map') + l('/about', 'About', 'about')
+    + '<nav class="nav" id="nav" aria-label="Main"><span class="clock" id="clock">Geneva --:--</span>' + l('/#calendar', 'Explore', 'home') + l('/map', 'Map', 'map') + l('/brands', 'Brands', 'brands') + l('/about', 'About', 'about')
     + '<a href="/add" class="pill' + (active === 'add' ? ' on' : '') + '">Add your event</a></nav></div></div></header>';
 }
 function footer(with289) {
-  return '<footer class="ft"><div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">The Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The open-source, collaborative calendar of watch fairs and events worldwide.</p></div>'
+  return '<footer class="ft"><div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">The Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The curated calendar of watch fairs and events worldwide, built with the community.</p></div>'
     + '<nav aria-label="Explore"><span class="k" style="font-size:11px">Explore</span><a class="ul" href="/">Events</a><a class="ul" href="/agenda">Agenda</a><a class="ul" href="/map">World map</a><a class="ul" href="/past">Past events</a><a class="ul" href="/guide">How it works</a><a class="ul" href="/add">Add your event</a></nav>'
-    + '<nav aria-label="Information"><span class="k" style="font-size:11px">Information</span><a class="ul" href="/about">About</a><a class="ul" href="/legal">Legal &amp; privacy</a><a class="ul" href="#feedback" data-act="fb">Send feedback</a><a class="ul" href="/#open-source">Open source</a></nav></div>'
-    + '<div class="wrap ftb"><span>© ' + new Date().getFullYear() + ' The Watch Calendar · Open source · <a href="/admin" style="color:inherit;text-decoration:none;opacity:.6">Admin</a></span>' + (with289 ? '<span style="font-size:12px">An initiative of 289 Consulting</span>' : '') + '</div></footer>';
+    + '<nav aria-label="Information"><span class="k" style="font-size:11px">Information</span><a class="ul" href="/about">About</a><a class="ul" href="/legal">Legal &amp; privacy</a><a class="ul" href="#feedback" data-act="fb">Send feedback</a><a class="ul" href="/#open-source">Our promise</a></nav></div>'
+    + '<div class="wrap ftb"><span>© ' + new Date().getFullYear() + ' The Watch Calendar · Built with the community · <a href="/admin" style="color:inherit;text-decoration:none;opacity:.6">Admin</a></span>' + (with289 ? '<span style="font-size:12px">An initiative of 289 Consulting</span>' : '') + '</div></footer>';
 }
 
 /* ---------------- HOME ---------------- */
-const F = { q: '', country: '', month: '', size: '', type: 'all', open: false, free: false, mine: false, autoMonth: true };
+const F = { q: '', country: '', month: '', region: '', what: 'all', size: '', type: 'all', open: false, free: false, mine: false, autoMonth: true };
 function miniMap() {
   const up = mapEvents(); const cnt = {}, lv = {};
   up.forEach((e) => { cnt[e.city] = (cnt[e.city] || 0) + 1; if (live(e)) lv[e.city] = 1; });
@@ -138,7 +138,7 @@ function pageHome() {
   return '<section class="dark">' + header('home')
     + '<div class="wrap herogrid"><div class="herotext"><div class="eyebrow in">The international watch fair calendar</div>'
     + '<h1 class="big in d1">Every watch fair,<br><em class="g">in one place.</em></h1>'
-    + '<p class="lead in d2">Fairs, shows, watch weeks and awards around the world, each linked to its official source. Open source: everyone adds, everyone benefits.</p>'
+    + '<p class="lead in d2">Fairs, shows, watch weeks and awards around the world. Every listing is checked by our team and linked to its official source.</p>'
     + '<div class="in d3" style="margin-top:40px;display:flex;flex-wrap:wrap;gap:14px"><a href="/#calendar" class="btn btn-gold" data-act="scroll">Browse the calendar ' + ARR + '</a><a href="/add" class="btn btn-ghost">Add your event</a></div>'
     + (next ? '<div class="in d4"><a class="nextup" href="/event/' + next.id + '"><span class="dot"></span><span>Next up · <b>' + esc(next.n) + '</b> · ' + whenOf(next).replace('Starts in', 'in').toLowerCase() + '</span></a></div>' : '')
     + '</div><div class="dial in d2 big">' + heroArt() + '</div></div>'
@@ -146,67 +146,112 @@ function pageHome() {
     + '<div class="stat reveal" style="--d:0ms"><div class="n" data-count="' + up.length + '">' + up.length + '</div><div class="l">Upcoming events</div></div>'
     + '<div class="stat reveal" style="--d:130ms"><div class="n" data-count="' + countries + '">' + countries + '</div><div class="l">Countries</div></div>'
     + '<div class="stat reveal" style="--d:260ms"><div class="n"><span data-count="100">100</span>%</div><div class="l">Linked to official sources</div></div>'
-    + '<div class="stat reveal" style="--d:390ms"><div class="n" style="font-size:clamp(28px,3vw,42px);line-height:1.2;white-space:nowrap">Open source</div><div class="l">Collaborative, like Wikipedia</div></div></div></div></section>'
-    + '<section class="wrap osrc" id="open-source"><div class="reveal" style="display:flex;flex-wrap:wrap;gap:32px 64px;align-items:flex-start"><div style="flex:1 1 320px"><div class="eyebrow">Open source</div><h2 class="sec" style="margin-top:20px">A calendar built <em class="g">together.</em></h2></div><div style="flex:1 1 380px"><p style="margin:0;font-size:17px;line-height:1.75;color:#3A414D">Like Wikipedia, this is a collaborative tool: an open place where the industry shares what it knows. You add an event, and you get everything the others have added. It starts with professionals (brands, retailers, press) and stays open to the public. Tell us what to improve: the site evolves with your feedback.</p><div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a href="/add" class="btn btn-navy">Add your event ' + ARR + '</a><button class="btn btn-line" data-act="fb">Share your feedback</button></div></div></div></section>'
-    + homeGuide()
-    + '<section class="dark" style="border-top:1px solid var(--line-d)"><div class="wrap" style="padding-top:96px;padding-bottom:104px"><div class="eyebrow reveal">Explore by country</div>'
-    + '<div class="reveal" style="margin-top:4px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px"><h2 class="sec">Where the watch world <em class="g">meets.</em></h2><a href="/map" class="ul" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)">Open the world map</a></div>'
-    + '<a href="/map" class="mapcard reveal z" style="margin-top:44px" aria-label="Open the interactive world map">' + miniMap() + '<span class="btn btn-gold cta" style="min-height:42px;padding:0 18px;font-size:12px;letter-spacing:.14em;text-transform:uppercase">Explore the map ' + ARR + '</span></a></div></section>'
-    + '<section class="wrap hl" style="padding-top:112px"><div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px"><div><div class="eyebrow reveal">Highlights</div><h2 class="sec reveal">Key dates</h2></div><a href="/#calendar" data-act="scroll" class="ul" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase">See all events</a></div>'
+    + '<div class="stat reveal" style="--d:390ms"><div class="n" style="font-size:clamp(28px,3vw,42px);line-height:1.2;white-space:nowrap">Checked</div><div class="l">Every listing reviewed by our team</div></div></div></div></section>'
+    + '<section class="wrap osrc" id="open-source"><div class="reveal" style="display:flex;flex-wrap:wrap;gap:32px 64px;align-items:flex-start"><div style="flex:1 1 320px"><div class="eyebrow">Built with the community</div><h2 class="sec" style="margin-top:20px">If it’s in the calendar, <em class="g">it’s worth it.</em></h2></div><div style="flex:1 1 380px"><p style="margin:0;font-size:17px;line-height:1.75;color:#3A414D">Organisers add their events, and our team checks every listing before it goes live: dates, venue, official source. The exhibitors and the events stay in the spotlight; we stay in the background. Tell us what to improve: the calendar evolves with your feedback.</p><div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a href="/add" class="btn btn-navy">Add your event ' + ARR + '</a><button class="btn btn-line" data-act="fb">Share your feedback</button></div></div></div></section>'
+    + explorer()
+    + '<section class="wrap hl" style="padding-top:112px"><div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px"><div><div class="eyebrow reveal">Highlights</div><h2 class="sec reveal">Key dates</h2></div><a href="/#calendar" data-act="scroll" class="ul" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase">Explore all events</a></div>'
     + '<div class="cards">' + hl.map((e, i) => { const x = dm(e.s, e.e); return '<a href="/event/' + e.id + '" class="card reveal" style="--d:' + i * 140 + 'ms"><div class="k">' + esc(e.tl) + ' · ' + esc(e.city) + '</div><div class="serif" style="margin-top:28px;font-size:56px;line-height:1">' + x.days + '</div><div class="k" style="margin-top:6px;font-size:14px">' + ML[+e.s.slice(5, 7) - 1] + ' ' + e.s.slice(0, 4) + '</div><div style="margin-top:auto;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:16px"><span style="font-size:19px;font-weight:600;line-height:1.35;padding-top:20px">' + esc(e.n) + '</span>' + ARR + '</div></a>'; }).join('') + '</div></section>'
-    + '<section class="wrap" id="calendar" style="padding-top:120px;padding-bottom:120px;scroll-margin-top:20px"><div class="eyebrow reveal">The list</div>'
-    + '<div style="margin-top:4px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px"><h2 class="sec reveal">Upcoming events</h2><div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px"><p id="count" style="margin:0;font-size:14px;color:var(--muted)"></p><a href="/agenda" class="btn btn-line" style="min-height:44px;padding:0 20px;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda view</a></div></div>'
-    + '<div class="filters reveal" style="--d:120ms"><div class="frow">'
-    + '<label style="flex:2 1 280px;position:relative"><span class="sr">Search</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6170" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:16px;top:15px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" data-f="q" type="search" placeholder="Search an event, a city or an organiser" style="padding-left:46px" value="' + esc(F.q) + '"></label>'
-    + '<label style="flex:1 1 150px"><span class="sr">Country</span><select class="field" data-f="country"><option value="">All countries</option>' + ctys.map((c) => '<option' + (F.country === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>'
-        + '<label style="flex:1 1 150px"><span class="sr">Exhibitors</span><select class="field" data-f="size"><option value="">Any size</option><option value="s"' + (F.size === 's' ? ' selected' : '') + '>Under 50 exhibitors</option><option value="m"' + (F.size === 'm' ? ' selected' : '') + '>50 – 200 exhibitors</option><option value="l"' + (F.size === 'l' ? ' selected' : '') + '>200+ exhibitors</option></select></label></div>'
-    + '<div class="tabs" role="group" aria-label="Event type" id="tabs"></div></div>'
-    + '<div class="mtabs-wrap"><div class="mtabs" id="mtabs" role="tablist" aria-label="Months"></div></div><div id="list"></div></section>'
     + '<section class="dark"><div class="reveal" style="max-width:760px;margin:0 auto;padding:112px 24px;text-align:center"><div class="k" style="color:var(--gold3)">For organisers</div><h2 class="sec">Organising a watch event?</h2><p style="margin:20px auto 0;font-size:17px;line-height:1.65;color:var(--muted-d);max-width:520px">Add it to the calendar in a few minutes and reach brands, press and collectors worldwide. It’s free.</p><a href="/add" class="btn btn-gold" style="margin-top:40px">Add your event ' + ARR + '</a></div></section>'
     + footer(false);
 }
 function exhNum(e) { const m = (e.exh || '').match(/\d+/); return m ? +m[0] : null; }
+/* ---------------- EXPLORER: What → Where → When ---------------- */
+const REGIONS = [['', 'Anywhere'], ['CH', 'Switzerland'], ['EU', 'Europe'], ['ME', 'Middle East'], ['AS', 'Asia & Pacific'], ['AM', 'Americas']];
+const RG = { ME: 'AE QA SA BH KW OM JO EG', AS: 'HK SG JP CN TH IN KR TW MY ID AU NZ PH VN MO', AM: 'US CA MX BR AR CL CO' };
+function regionOf(cc) { if (cc === 'CH') return 'CH'; for (const k in RG) if (RG[k].split(' ').includes(cc)) return k; return 'EU'; }
+const WHAT = [['all', 'Everything', 'Watches and jewellery'], ['watches', 'Watches', 'Watch fairs, watch weeks, awards'], ['jewellery', 'Jewellery', 'Jewellery & watch trade shows']];
+const domOf = (e) => e.dom || (e.t === 'jewel' ? 'both' : 'watches');
+function whatOk(e) { const d = domOf(e); return F.what === 'all' || (F.what === 'watches' ? d !== 'jewellery' : d !== 'watches'); }
+function year12() { const out = []; const d = new Date(); let y = d.getFullYear(), m = d.getMonth(); for (let i = 0; i < 12; i++) { out.push(y + '-' + String(m + 1).padStart(2, '0')); m++; if (m > 11) { m = 0; y++; } } return out; }
+const inMonth = (e, k) => e.s.slice(0, 7) <= k && e.e.slice(0, 7) >= k;
+function explorer() {
+  return '<section class="wrap xpl" id="calendar"><div class="reveal"><div class="eyebrow">Explore</div><h2 class="sec" style="margin-top:14px">Find your next <em class="g">watch event.</em></h2><p class="xsub">Three questions, and the calendar shows you only what matters.</p></div>'
+    + '<div class="xsteps reveal" style="--d:120ms">'
+    + '<div class="xstep"><div class="xn"><b>01</b>What?</div><div class="xwhat" id="xwhat"></div></div>'
+    + '<div class="xstep"><div class="xn"><b>02</b>Where?</div><div class="xchips" id="xwhere"></div><div class="xwhere2"><label style="flex:1 1 160px"><span class="sr">Country</span><select class="field" data-f="country" id="xcountry"></select></label><a href="/map" class="ul xmap">See on the map ' + ARR + '</a></div></div>'
+    + '<div class="xstep"><div class="xn"><b>03</b>When?</div><div class="xmonths" id="xmonths"></div></div>'
+    + '</div>'
+    + '<div class="xres"><div class="xreshd"><div><p id="count" class="xcount"></p><p id="xsum" class="xsumm"></p></div><div class="xtools"><label style="position:relative"><span class="sr">Search</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6170" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:14px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" data-f="q" type="search" placeholder="Name, city, brand…" value="' + esc(F.q) + '" style="height:44px;border-radius:999px;padding-left:40px;min-width:220px"></label><button class="btn btn-line" data-act="reset" style="min-height:44px;padding:0 18px;font-size:13px">Reset</button></div></div>'
+    + '<div id="list"></div></div></section>';
+}
 function renderList() {
-  let list;
   const box = document.getElementById('list'); if (!box) return;
-  const tabs = [['all', 'All events'], ['fairs', 'Fairs and shows'], ['jewel', 'Jewellery & watches'], ['award', 'Watch awards']];
-  document.getElementById('tabs').innerHTML = tabs.map(([k, l]) => '<button class="tab' + (F.type === k ? ' on' : '') + '" data-act="type" data-v="' + k + '" aria-pressed="' + (F.type === k) + '">' + l + '</button>').join('');
-  const ck = '<span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
-  const ns = Object.keys(saved).length;
-  if (document.getElementById('togs')) document.getElementById('togs').innerHTML = [['open', 'Open to the public'], ['free', 'Free entry'], ['mine', '★ My season (' + ns + ')']].map(([k, l]) => '<button class="tog' + (F[k] ? ' on' : '') + '" data-act="tog" data-v="' + k + '" aria-pressed="' + F[k] + '">' + ck + l + '</button>').join('');
-  const q = F.q.trim().toLowerCase();
-  list = upcoming().filter((e) => (F.type === 'all' || e.t === F.type)
-    && (!q || (e.n + ' ' + e.city + ' ' + e.country + ' ' + e.org + ' ' + e.venue).toLowerCase().includes(q))
-    && (!F.country || e.country === F.country)
-    && (!F.size || ((n) => n != null && (F.size === 's' ? n < 50 : F.size === 'm' ? n >= 50 && n <= 200 : n > 200))(exhNum(e)))
-    && (!F.open || !e.closed) && (!F.free || e.free) && (!F.mine || saved[e.id]));
-  document.getElementById('count').textContent = list.length + (list.length === 1 ? ' upcoming event' : ' upcoming events');
-  const allMonths = [...new Set(upcoming().map((e) => e.s.slice(0, 7)))].sort();
-  const mc = {}; list.forEach((e) => { const k = e.s.slice(0, 7); mc[k] = (mc[k] || 0) + 1; });
-  if (!allMonths.includes(F.month) || (!mc[F.month] && list.length && F.autoMonth)) { F.month = allMonths.find((k) => mc[k]) || allMonths[0]; F.autoMonth = true; }
-  document.getElementById('mtabs').innerHTML = allMonths.map((k) => { const on = k === F.month; const n = mc[k] || 0; return '<button role="tab" class="mt' + (on ? ' on' : '') + (n ? '' : ' zero') + '" data-act="mtab" data-v="' + k + '" aria-selected="' + on + '"><span class="y">' + k.slice(0, 4) + '</span><span class="mn">' + MS[+k.slice(5) - 1] + '</span><span class="c">' + n + (n === 1 ? ' event' : ' events') + '</span></button>'; }).join('');
-  const act = document.querySelector('.mt.on'); if (act && act.scrollIntoView) { const p = act.parentNode; p.scrollLeft = act.offsetLeft - p.offsetWidth / 2 + act.offsetWidth / 2; }
-  const full = list;
-  list = list.filter((e) => e.s.slice(0, 7) === F.month);
-  const mi = allMonths.indexOf(F.month);
-  const prevM = allMonths.slice(0, mi).reverse().find((k) => mc[k]), nextM = allMonths.slice(mi + 1).find((k) => mc[k]);
+  const q = norm(F.q).trim(); const Y = year12();
+  const base = upcoming().filter((e) => e.s.slice(0, 7) <= Y[11]);
+  const okWhat = (e) => whatOk(e);
+  const okWhere = (e) => (!F.region || regionOf(e.cc) === F.region) && (!F.country || e.country === F.country);
+  const okQ = (e) => !q || norm([e.n, e.city, e.country, e.org, e.venue, (e.brands || []).join(' ')].join(' ')).includes(q);
+  // step 1
+  document.getElementById('xwhat').innerHTML = WHAT.map(([k, l, s]) => { const n = base.filter((e) => (k === 'all' || (k === 'watches' ? domOf(e) !== 'jewellery' : domOf(e) !== 'watches')) && okWhere(e) && okQ(e)).length; return '<button class="xw' + (F.what === k ? ' on' : '') + '" data-act="what" data-v="' + k + '" aria-pressed="' + (F.what === k) + '"><b>' + l + '</b><span>' + s + '</span><i>' + n + '</i></button>'; }).join('');
+  // step 2
+  const w1 = base.filter((e) => okWhat(e) && okQ(e));
+  document.getElementById('xwhere').innerHTML = REGIONS.map(([k, l]) => { const n = w1.filter((e) => !k || regionOf(e.cc) === k).length; return '<button class="xc' + (F.region === k ? ' on' : '') + (n ? '' : ' zero') + '" data-act="region" data-v="' + k + '" aria-pressed="' + (F.region === k) + '">' + l + ' <i>' + n + '</i></button>'; }).join('');
+  const ctys = [...new Set(w1.filter((e) => !F.region || regionOf(e.cc) === F.region).map((e) => e.country))].sort();
+  if (F.country && !ctys.includes(F.country)) F.country = '';
+  document.getElementById('xcountry').innerHTML = '<option value="">' + (F.region ? 'All of ' + REGIONS.find((r) => r[0] === F.region)[1] : 'All countries') + '</option>' + ctys.map((c) => '<option' + (F.country === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  // step 3
+  const w2 = w1.filter(okWhere);
+  const mc = {}; Y.forEach((k) => { mc[k] = w2.filter((e) => inMonth(e, k)).length; });
+  document.getElementById('xmonths').innerHTML = '<button class="xm all' + (!F.month ? ' on' : '') + '" data-act="month" data-v="" aria-pressed="' + !F.month + '"><b>Next 12 months</b><i>' + w2.length + '</i></button>'
+    + Y.map((k) => '<button class="xm' + (F.month === k ? ' on' : '') + (mc[k] ? '' : ' zero') + '" data-act="month" data-v="' + k + '" aria-pressed="' + (F.month === k) + '"><span>' + MS[+k.slice(5) - 1] + (k.slice(5) === '01' || k === Y[0] ? ' <em>' + k.slice(2, 4) + '</em>' : '') + '</span><i>' + mc[k] + '</i></button>').join('');
+  // results
+  const list = w2.filter((e) => !F.month || inMonth(e, F.month));
   const mname = (k) => ML[+k.slice(5) - 1] + ' ' + k.slice(0, 4);
-  const mnav = '<div class="mnav">' + (prevM ? '<button class="btn btn-line" data-act="mtab" data-v="' + prevM + '" data-top="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>' + mname(prevM) + '</button>' : '<span></span>') + (nextM ? '<button class="btn btn-navy" data-act="mtab" data-v="' + nextM + '" data-top="1">Next: ' + mname(nextM) + ' · ' + mc[nextM] + (mc[nextM] === 1 ? ' event ' : ' events ') + ARR + '</button>' : '') + '</div>';
-  if (full.length && !list.length) { box.innerHTML = '<div class="empty">No event in ' + mname(F.month) + ' with these filters.' + (nextM ? ' <button class="ul" data-act="mtab" data-v="' + nextM + '" style="border:0;background:none;cursor:pointer;color:var(--navy)">See ' + mname(nextM) + '</button>' : '') + '</div>' + mnav; return; }
-  if (!list.length) { box.innerHTML = '<div class="empty">No event matches these filters. <button class="ul" data-act="reset" style="border:0;background:none;cursor:pointer;color:var(--navy)">Reset filters</button></div>'; return; }
-  const groups = {};
-  list.forEach((e) => { (groups[e.s.slice(0, 7)] = groups[e.s.slice(0, 7)] || []).push(e); });
-  box.innerHTML = Object.keys(groups).map((m) => '<section class="month reveal"><div class="mhead"><h3 class="serif" style="margin:0;font-size:34px">' + ML[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</h3><span class="k">' + groups[m].length + (groups[m].length === 1 ? ' event' : ' events') + '</span></div>'
-    + groups[m].map((e, i) => { const x = dm(e.s, e.e); const on = !!saved[e.id];
-      return '<div class="row reveal" style="--d:' + Math.min(i, 8) * 70 + 'ms"><a class="rowa" href="/event/' + e.id + '"><div class="date"><div class="d">' + x.days + '</div><div class="m">' + x.mon + '</div></div>'
-        + '<div class="rn" style="flex:999 1 300px;min-width:0"><div style="font-size:18px;font-weight:600">' + esc(e.n) + '</div><div style="margin-top:6px;font-size:14px;color:var(--muted)">' + esc(place(e)) + '</div></div>'
-        + '<div class="rt" style="flex:1 1 190px;display:flex;flex-direction:column;gap:6px"><span class="tag" style="color:#3A414D">' + esc(e.tl) + '</span>'
-        + (e.tbc ? '<span class="tag" style="color:#8A3F06">Dates to be confirmed</span>' : '')
-        + (live(e) ? '<span class="tag" style="display:inline-flex;align-items:center;gap:8px;color:#7A5A1E"><span class="dot" style="width:7px;height:7px;background:#B8975A"></span>Happening now</span>' : '')
-        + (e.free ? '<span class="tag" style="color:#2F6B4F">Free entry</span>' : '') + (e.closed ? '<span class="tag" style="color:var(--muted)">Professionals / invitation only</span>' : e.press && e.pub ? '<span class="tag" style="color:#3A414D" title="Professional days: ' + esc(e.press) + ' · Public days: ' + esc(e.pub) + '">Pro days, then public</span>' : '') + '</div>'
-        + '<div class="rex' + (e.exh ? '' : ' none') + '" style="flex:0 0 140px;font-size:14px;color:var(--muted)">' + esc(e.exh || '—') + '</div>' + ARR + '</a>'
-        + saveBtn(e.id) + '</div>'; }).join('') + '</section>').join('') + mnav + '<div class="pastl"><a href="/past" class="ul">See past events ' + ARR + '</a></div>';
+  document.getElementById('count').textContent = list.length + (list.length === 1 ? ' event' : ' events');
+  document.getElementById('xsum').textContent = [WHAT.find((w) => w[0] === F.what)[1], F.country || REGIONS.find((r) => r[0] === F.region)[1], F.month ? mname(F.month) : 'next 12 months'].join(' · ');
+  const months = F.month ? [F.month] : Y;
+  const used = {};
+  const html = months.map((m) => {
+    const evs = list.filter((e) => (F.month ? inMonth(e, m) : e.s.slice(0, 7) === m || (m === Y[0] && e.s.slice(0, 7) < m)) && !used[e.id]);
+    evs.forEach((e) => { used[e.id] = 1; });
+    if (!evs.length) return F.month || m === Y[0] ? '<section class="month"><div class="mhead"><h3 class="serif" style="margin:0;font-size:34px">' + mname(m) + '</h3><span class="k">No event</span></div><div class="empty" style="margin-top:0">' + (m === Y[0] ? 'Nothing else this month with these choices. ' : 'No event this month with these choices. ') + '<a class="ul" href="/past">See past events</a></div></section>' : '';
+    return '<section class="month reveal"><div class="mhead"><h3 class="serif" style="margin:0;font-size:34px">' + mname(m) + '</h3><span class="k">' + evs.length + (evs.length === 1 ? ' event' : ' events') + '</span></div>' + evs.map(rowHtml).join('') + '</section>';
+  }).join('');
+  box.innerHTML = (list.length || F.month ? html : '<div class="empty">No event matches these choices. <button class="ul" data-act="reset" style="border:0;background:none;cursor:pointer;color:var(--navy)">Start again</button></div>') + '<div class="pastl"><a href="/past" class="ul">See past events ' + ARR + '</a></div>';
   observe();
+}
+function rowHtml(e, i) {
+  const x = dm(e.s, e.e);
+  return '<div class="row reveal" style="--d:' + Math.min(i, 8) * 60 + 'ms"><a class="rowa" href="/event/' + e.id + '"><div class="date"><div class="d">' + x.days + '</div><div class="m">' + x.mon + '</div></div>'
+    + '<div class="rn" style="flex:999 1 300px;min-width:0"><div style="font-size:18px;font-weight:600">' + esc(e.n) + '</div><div style="margin-top:6px;font-size:14px;color:var(--muted)">' + esc(place(e)) + '</div></div>'
+    + '<div class="rt" style="flex:1 1 190px;display:flex;flex-direction:column;gap:6px"><span class="tag" style="color:#3A414D">' + esc(e.tl) + (domOf(e) === 'both' ? ' · watches & jewellery' : domOf(e) === 'jewellery' ? ' · jewellery' : '') + '</span>'
+    + (e.tbc ? '<span class="tag" style="color:#8A3F06">Dates to be confirmed</span>' : '')
+    + (live(e) ? '<span class="tag" style="display:inline-flex;align-items:center;gap:8px;color:#7A5A1E"><span class="dot" style="width:7px;height:7px;background:#B8975A"></span>Happening now</span>' : '')
+    + (e.free ? '<span class="tag" style="color:#2F6B4F">Free entry</span>' : '') + (e.closed ? '<span class="tag" style="color:var(--muted)">B2B · professionals only</span>' : e.press && e.pub ? '<span class="tag" style="color:#3A414D" title="Professional days: ' + esc(e.press) + ' · Public days: ' + esc(e.pub) + '">B2B, then B2C public days</span>' : '') + '</div>'
+    + '<div class="rex' + (e.exh ? '' : ' none') + '" style="flex:0 0 140px;font-size:14px;color:var(--muted)">' + esc(e.exh || '—') + '</div>' + ARR + '</a>'
+    + saveBtn(e.id) + '</div>';
+}
+
+/* ---------------- BRANDS ---------------- */
+const BR = { q: '' };
+const brandKey = (b) => norm(b).replace(/[^a-z0-9]+/g, '');
+function brandIndex() {
+  const idx = {};
+  upcoming().forEach((e) => (e.brands || []).forEach((b) => { const k = brandKey(b); if (!k) return; (idx[k] = idx[k] || { name: b, ev: [] }).ev.push(e); }));
+  return idx;
+}
+function pageBrands() {
+  const sel = new URLSearchParams(location.search).get('b') || '';
+  const idx = brandIndex(); const one = sel && idx[brandKey(sel)];
+  const head = '<section class="dark">' + header('brands') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Brands</div><h1 class="big in d1">Where to see <em class="g">your maison.</em></h1><p class="lead in d2">Look for a brand and find every fair and watch week where it exhibits. Organisers list their exhibitors when they add their event.</p>'
+    + '<label class="in d3" style="display:block;margin-top:36px;max-width:560px;position:relative"><span class="sr">Search a brand</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C95A3" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:20px;top:19px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="brq" type="search" placeholder="e.g. Rolex, Czapek, Van Cleef & Arpels" value="' + esc(sel || BR.q) + '" style="height:56px;border-radius:999px;padding-left:52px;font-size:16px;background:#fff"></label></div></section>';
+  return head + '<main class="wrap" style="padding-top:64px;padding-bottom:120px" id="brbox">' + (one ? brandDetail(one) : '') + '</main>' + footer(false);
+}
+function brandDetail(b) {
+  return '<div class="reveal"><a href="/brands" class="ul" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase">All brands</a><h2 class="sec" style="margin-top:18px">' + esc(b.name) + '</h2><p style="margin:10px 0 0;color:var(--muted)">' + b.ev.length + (b.ev.length === 1 ? ' upcoming event' : ' upcoming events') + '</p></div><div style="margin-top:32px">' + b.ev.map(rowHtml).join('') + '</div>'
+    + '<p style="margin-top:40px;font-size:14px;color:var(--muted)">Is ' + esc(b.name) + ' exhibiting somewhere else? <button class="lnk" data-act="fb">Tell us</button></p>';
+}
+function renderBrands() {
+  const box = document.getElementById('brbox'); if (!box) return;
+  const sel = new URLSearchParams(location.search).get('b');
+  const idx = brandIndex();
+  if (sel && idx[brandKey(sel)]) { box.innerHTML = brandDetail(idx[brandKey(sel)]); observe(); return; }
+  const q = brandKey(BR.q); const all = Object.values(idx).sort((a, b) => a.name.localeCompare(b.name));
+  const list = all.filter((b) => !q || brandKey(b.name).includes(q));
+  if (!all.length) { box.innerHTML = '<div class="empty">Exhibitor lists will appear here as organisers add them.</div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="empty">No upcoming event lists “' + esc(BR.q) + '” yet. <button class="lnk" data-act="fb">Tell us where it exhibits</button></div>'; return; }
+  const groups = {}; list.forEach((b) => { const L = (norm(b.name).match(/[a-z]/) || ['#'])[0].toUpperCase(); (groups[L] = groups[L] || []).push(b); });
+  const nev = new Set(list.flatMap((b) => b.ev.map((e) => e.id))).size; box.innerHTML = '<p style="margin:0 0 28px;color:var(--muted)">' + list.length + (list.length === 1 ? ' brand' : ' brands') + ' · ' + nev + (nev === 1 ? ' event' : ' events') + '</p>' + Object.keys(groups).sort().map((L) => '<section class="brg"><h3 class="serif">' + L + '</h3><div class="brl">' + groups[L].map((b) => '<a class="brc" href="/brands?b=' + encodeURIComponent(b.name) + '"><b>' + esc(b.name) + '</b><span>' + b.ev.map((e) => esc(e.n.replace(/ 20\d\d$/, '')) + ' · ' + MS[+e.s.slice(5, 7) - 1]).slice(0, 2).join(' — ') + (b.ev.length > 2 ? ' +' + (b.ev.length - 2) : '') + '</span></a>').join('') + '</div></section>').join('');
 }
 
 /* ---------------- EVENT ---------------- */
@@ -230,12 +275,13 @@ function pageEvent(id) {
     + (e.img ? '<div class="wrap cover-wrap"><figure class="cover reveal z"><div class="pwin"><img data-act="zoom" data-cover="1" data-id="' + e.id + '" data-i="0" style="cursor:zoom-in" src="' + e.img + '" alt="' + esc(e.alt || e.n) + '" loading="lazy"></div><figcaption>Photo ' + esc(e.credit || '') + '</figcaption></figure>' + (e.gal && e.gal.length ? '<div class="gal">' + e.gal.map((g, i) => '<button class="galb reveal" style="--d:' + i * 120 + 'ms" data-act="zoom" data-id="' + e.id + '" data-i="' + i + '" aria-label="Enlarge photo: ' + esc(g.alt) + '"><img src="' + g.src + '" alt="' + esc(g.alt) + '" loading="lazy"></button>').join('') + '</div>' : '') + '</div>' : '')
     + '<main class="wrap" style="padding-top:' + (e.img ? 72 : 96) + 'px;padding-bottom:40px"><div style="display:flex;flex-wrap:wrap;gap:64px;align-items:flex-start">'
     + '<div class="reveal l" style="flex:999 1 520px;min-width:0"><div class="eyebrow">About the event</div><p class="serif" style="margin:26px 0 0;font-size:30px;line-height:1.35">' + esc(desc) + '</p>'
-    + '<div style="margin-top:44px;padding:24px 28px;background:var(--surface);border-radius:4px;font-size:14px;line-height:1.65;color:var(--muted)">This listing is published from the organiser’s official information. The organiser is responsible for its content. Always confirm dates and access conditions on the official website. <a href="/add" class="ul">Report an error</a></div>'
+    + '<div style="margin-top:44px;padding:24px 28px;background:var(--surface);border-radius:4px;font-size:14px;line-height:1.65;color:var(--muted)">This listing is published from the organiser’s official information. The organiser is responsible for its content. Always confirm dates and access conditions on the official website. <button class="lnk" data-act="fb" data-v="problem">Report a problem with this listing</button></div>'
     + '<section aria-labelledby="press" class="reveal" style="margin-top:56px;border:1px solid var(--navy);border-radius:4px;overflow:hidden"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:22px 28px;background:var(--navy);color:#fff"><h2 id="press" class="serif" style="margin:0;display:flex;align-items:center;gap:12px;font-size:28px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E4CF9F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M7 16h7"/></svg>For press</h2><span class="k" style="color:var(--gold3);font-size:11px">Journalists &amp; media</span></div>'
     + '<dl class="facts" style="margin:0;padding:8px 28px 24px">' + (e.press ? '<div><dt>Professional days</dt><dd>' + esc(e.press) + '</dd></div>' : '') + (e.pub ? '<div><dt>Public days</dt><dd>' + esc(e.pub) + '</dd></div>' : '')
-    + '<div><dt>Press accreditation</dt><dd>' + (e.purl ? '<a class="ul" href="' + esc(e.purl) + '" target="_blank" rel="noopener" style="font-weight:600">Request accreditation ↗</a>' : e.site ? '<a class="ul" href="' + esc(e.site) + '" target="_blank" rel="noopener">Via the official website ↗</a>' : 'Contact the organiser') + '</dd></div><div><dt>Press contact</dt><dd>' + (e.pmail ? '<a class="ul" href="mailto:' + esc(e.pmail) + '">' + esc(e.pmail) + '</a>' + (e.org ? '<span style="display:block;font-size:13px;color:var(--muted)">' + esc(e.org) + '</span>' : '') : esc(e.org || 'The organiser')) + '</dd></div></dl></section></div>'
-    + '<aside aria-label="Key facts" class="reveal r" style="--d:150ms;"flex:1 1 340px;border:1px solid var(--line);border-radius:4px;padding:36px"><div class="k">Key facts</div><dl class="facts">'
-    + '<div><dt>Dates</dt><dd>' + range(e.s, e.e) + '</dd></div><div><dt>Duration</dt><dd>' + dur(e) + '</dd></div><div><dt>Venue</dt><dd>' + esc(e.venue || '—') + '</dd></div><div><dt>City</dt><dd>' + esc(e.city + ', ' + e.country) + '</dd></div><div><dt>Type</dt><dd>' + esc(e.tl) + '</dd></div><div><dt>Exhibitors</dt><dd>' + esc(e.exh || '—') + '</dd></div><div><dt>Open to</dt><dd>' + (e.closed ? 'Professionals / invitation' : e.press && e.pub ? 'Professionals, then public' : 'Professionals &amp; public') + (e.free ? ' · free entry' : '') + '</dd></div>' + (e.press ? '<div><dt>Professional days</dt><dd>' + esc(e.press) + '</dd></div>' : '') + (e.pub ? '<div><dt>Public days</dt><dd>' + esc(e.pub) + '</dd></div>' : '') + '<div><dt>Organiser</dt><dd>' + esc(e.org || '—') + '</dd></div></dl>'
+    + '<div><dt>Press accreditation</dt><dd>' + (e.purl ? '<a class="ul" href="' + esc(e.purl) + '" target="_blank" rel="noopener" style="font-weight:600">Request accreditation ↗</a>' + (e.pinfo ? '<span style="display:block;font-size:13px;color:var(--muted);text-align:right;max-width:340px">' + esc(e.pinfo) + '</span>' : '') : e.pinfo ? '<span style="display:block;text-align:right;max-width:360px;line-height:1.55">' + esc(e.pinfo) + '</span>' : e.site ? '<a class="ul" href="' + esc(e.site) + '" target="_blank" rel="noopener">Via the official website ↗</a>' : 'Contact the organiser') + '</dd></div><div><dt>Press contact</dt><dd>' + (e.pmail ? '<a class="ul" href="mailto:' + esc(e.pmail) + '">' + esc(e.pmail) + '</a>' + (e.org ? '<span style="display:block;font-size:13px;color:var(--muted)">' + esc(e.org) + '</span>' : '') : esc(e.org || 'The organiser')) + '</dd></div></dl></section>'
+    + (e.brands && e.brands.length ? '<section class="reveal" style="margin-top:56px"><div class="eyebrow">Exhibiting brands</div><div class="bchips" style="margin-top:20px">' + e.brands.slice().sort((a, b) => a.localeCompare(b)).map((b) => '<a class="bchip" href="/brands?b=' + encodeURIComponent(b) + '">' + esc(b) + '</a>').join('') + '</div></section>' : '') + '</div>'
+    + '<aside aria-label="Key facts" class="reveal r" style="--d:150ms;flex:1 1 340px;border:1px solid var(--line);border-radius:4px;padding:36px"><div class="k">Key facts</div><dl class="facts">'
+    + '<div><dt>Dates</dt><dd>' + range(e.s, e.e) + '</dd></div><div><dt>Duration</dt><dd>' + dur(e) + '</dd></div><div><dt>Venue</dt><dd>' + esc(e.venue || '—') + (e.addr ? '<span style="display:block;font-size:13px;color:var(--muted)">' + esc(e.addr) + '</span>' : '') + '</dd></div><div><dt>City</dt><dd>' + esc(e.city + ', ' + e.country) + '</dd></div><div><dt>Type</dt><dd>' + esc(e.tl) + (domOf(e) === 'both' ? ' · watches &amp; jewellery' : domOf(e) === 'jewellery' ? ' · jewellery' : '') + '</dd></div><div><dt>Exhibitors</dt><dd>' + esc(e.exh || '—') + '</dd></div><div><dt>Open to</dt><dd>' + (e.closed ? 'B2B · professionals only' : e.press && e.pub ? 'B2B, then B2C public days' : 'B2B &amp; B2C') + '</dd></div>' + (e.press ? '<div><dt>Professional days · B2B</dt><dd>' + esc(e.press) + '</dd></div>' : '') + (e.pub ? '<div><dt>Public days · B2C</dt><dd>' + esc(e.pub) + '</dd></div>' : '') + (!e.closed && (e.free || e.fee != null) ? '<div><dt>Public admission</dt><dd>' + (e.free ? 'Free' : esc(e.cur + ' ' + (e.fee % 1 ? e.fee.toFixed(2) : e.fee))) + '</dd></div>' : '') + '<div><dt>Organiser</dt><dd>' + esc(e.org || '—') + '</dd></div></dl>'
     + (e.site ? '<a href="' + esc(e.site) + '" target="_blank" rel="noopener" class="btn btn-navy" style="margin-top:28px;width:100%;justify-content:center">Visit official website <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '')
     + saveBtn(e.id, true) + manageLink(e.id)
     + '<div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--line)"><div class="k" style="font-size:11px">Add to my calendar</div><div style="margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><a class="act" target="_blank" rel="noopener" href="' + esc(gcal(e)) + '">Google</a><button class="act" data-act="ics" data-id="' + e.id + '">Apple</button><a class="act" target="_blank" rel="noopener" href="' + esc(outlook(e)) + '">Outlook</a></div></div>'
@@ -454,35 +500,114 @@ function updateMap() {
 }
 
 /* ---------------- ADD ---------------- */
+const FIELDS_OF_ACTIVITY = ['Brand', 'Retailer', 'Journalist', 'Content creator', 'Organiser', 'Agency', 'Collector', 'Other'];
+const EXH_RANGES = ['Fewer than 20', '20 – 50', '50 – 100', '100 – 250', 'More than 250'];
+const CURRENCIES = ['CHF', 'EUR', 'USD', 'GBP', 'AED', 'QAR', 'SAR', 'HKD', 'SGD', 'JPY', 'CNY', 'THB', 'INR', 'AUD', 'CAD'];
+const ADD = { photos: [], geo: null };
 function pageAdd() {
-  return '<section class="dark">' + header('add') + '<div class="wrap" style="padding-top:88px;padding-bottom:80px"><div class="eyebrow in">For organisers</div><h1 class="big in d1">Add your <em class="g">event</em></h1><p class="lead in d2">Listing is free. Your event is published straight away and links visitors to your official website.</p>'
-    + '<ol class="in d3" style="margin:48px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:12px 48px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-d)"><li style="display:flex;align-items:center;gap:12px"><span class="serif" style="font-size:22px;letter-spacing:0;color:var(--gold)">01</span>The event</li><li style="display:flex;align-items:center;gap:12px"><span class="serif" style="font-size:22px;letter-spacing:0;color:var(--gold)">02</span>Location</li><li style="display:flex;align-items:center;gap:12px"><span class="serif" style="font-size:22px;letter-spacing:0;color:var(--gold)">03</span>Organiser</li></ol></div></section>'
+  ADD.photos = []; ADD.geo = null;
+  const L = (t, n) => '<legend class="serif" style="padding:0;margin-bottom:28px;font-size:36px"><span style="font-size:20px;color:var(--gold2);margin-right:14px">' + n + '</span>' + t + '</legend>';
+  const FS = 'margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:22px';
+  const opt = (s) => ' <span style="font-weight:400;color:var(--muted)">(' + s + ')</span>';
+  const chips = (name, list, type, req, checked) => '<div style="display:flex;flex-wrap:wrap;gap:10px">' + list.map(([v, l], i) => '<label class="chipr"><input type="' + (type || 'radio') + '" name="' + name + '" value="' + v + '"' + (req ? ' required' : '') + (checked === i ? ' checked' : '') + ' style="accent-color:#0F1B2D;margin:0">' + l + '</label>').join('') + '</div>';
+  return '<section class="dark">' + header('add') + '<div class="wrap" style="padding-top:88px;padding-bottom:80px"><div class="eyebrow in">For organisers</div><h1 class="big in d1">Add your <em class="g">event</em></h1><p class="lead in d2">Listing is free. Our team checks every event within 48 hours, then it goes live with a link to your official website.</p>'
+    + (PUB.require_account && !USER ? '<p class="in d3" style="margin-top:24px;padding:16px 20px;border:1px solid rgba(255,255,255,.25);border-radius:4px;max-width:620px">To protect organisers from impersonation, adding an event requires a free account. <button class="lnk" data-act="me" style="color:#fff">Sign in with your email</button></p>' : '')
+    + '<ol class="in d3 addsteps">' + ['The event', 'Visitors', 'Location', 'Photos', 'Press', 'Contact'].map((t, i) => '<li><span class="serif">0' + (i + 1) + '</span>' + t + '</li>').join('') + '</ol></div></section>'
     + '<main style="max-width:820px;margin:0 auto;padding:96px 24px 120px" id="addroot"><form id="addf" novalidate style="display:flex;flex-direction:column;gap:72px">'
-    + '<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:22px"><legend class="serif" style="padding:0;margin-bottom:28px;font-size:36px"><span style="font-size:20px;color:var(--gold2);margin-right:14px">01</span>The event</legend>'
-    + '<label class="lbl2">Event name *<input class="field" name="name" required placeholder="e.g. Geneva Watch Days 2027"></label>'
+    // 01 event
+    + '<fieldset style="' + FS + '">' + L('The event', '01')
+    + '<label class="lbl2">Event name *<input class="field" name="name" required maxlength="140" placeholder="e.g. Geneva Watch Days 2027"></label>'
     + '<div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">Start date *<input class="field" type="date" name="start" required></label><label class="lbl2" style="flex:1 1 220px">End date *<input class="field" type="date" name="end" required></label></div>'
-    + '<div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">Type<select class="field" name="type"><option>Fair or show</option><option>Watch week</option><option>Jewellery &amp; watches</option><option>Watch awards</option><option>Other</option></select></label><label class="lbl2" style="flex:1 1 220px">Number of exhibitors<input class="field" type="number" min="0" name="exh" placeholder="e.g. 60"></label></div>'
-    + '<fieldset style="margin:0;padding:0;border:0"><legend style="padding:0;margin-bottom:10px;font-size:13px;font-weight:500">Open to</legend><div style="display:flex;flex-wrap:wrap;gap:10px"><label class="chipr"><input type="radio" name="aud" style="accent-color:#0F1B2D;margin:0">Professionals only</label><label class="chipr"><input type="radio" name="aud" style="accent-color:#0F1B2D;margin:0">Public</label><label class="chipr"><input type="radio" name="aud" checked style="accent-color:#0F1B2D;margin:0">Professionals &amp; public</label><label class="chipr"><input type="checkbox" name="free" style="accent-color:#0F1B2D;margin:0">Free entry</label></div></fieldset>'
-    + '<div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">Professional days (B2B)<input class="field" name="pro" maxlength="80" placeholder="e.g. 5 – 8 April"></label><label class="lbl2" style="flex:1 1 220px">Public days<input class="field" name="pub" maxlength="80" placeholder="e.g. 9 – 11 April"></label></div>'
-    + '<div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">Press accreditation page <span style="font-weight:400;color:var(--muted)">(optional)</span><input class="field" name="purl" type="url" maxlength="500" placeholder="https://…/press"></label><label class="lbl2" style="flex:1 1 220px">Press contact email <span style="font-weight:400;color:var(--muted)">(optional, shown publicly)</span><input class="field" name="pmail" type="email" maxlength="200" placeholder="press@…"></label></div>'
-    + '<label class="lbl2">Short description<textarea class="field" rows="4" maxlength="300" name="desc" placeholder="One or two sentences about the event"></textarea><span id="cc" style="align-self:flex-end;font-size:12px;font-weight:400;color:var(--muted)">0 / 300</span></label></fieldset>'
-    + '<fieldset class="reveal" style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:22px"><legend class="serif" style="padding:0;margin-bottom:28px;font-size:36px"><span style="font-size:20px;color:var(--gold2);margin-right:14px">02</span>Location</legend><label class="lbl2">Venue<input class="field" name="venue" placeholder="e.g. Palexpo"></label><div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">City *<input class="field" name="city" required></label><label class="lbl2" style="flex:1 1 220px">Country *<select class="field" name="country" required><option value="">Select a country</option>' + COUNTRY_LIST.map(([k, c]) => '<option value="' + k + '">' + esc(c) + '</option>').join('') + '</select></label></div></fieldset>'
-    + '<fieldset class="reveal" style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:22px"><legend class="serif" style="padding:0;margin-bottom:28px;font-size:36px"><span style="font-size:20px;color:var(--gold2);margin-right:14px">03</span>Organiser</legend><div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">Organiser name *<input class="field" name="org" required></label><label class="lbl2" style="flex:1 1 220px">General contact email *<input class="field" type="email" name="email" required placeholder="Not shown publicly"></label></div><label class="lbl2">Contact email for exhibitors<input class="field" type="email" name="exhemail" placeholder="Where exhibitors should write (not shown publicly)"></label><label class="lbl2">Official website *<input class="field" type="url" name="site" required placeholder="https://"></label>'
-    + '<fieldset style="margin:0;padding:0;border:0"><legend style="padding:0;margin-bottom:10px;font-size:13px;font-weight:500">I am a *</legend><div style="display:flex;flex-wrap:wrap;gap:10px">' + ['Brand', 'Retailer', 'Journalist', 'Content creator', 'Organiser'].map((r) => '<label class="chipr"><input type="radio" name="role" value="' + r + '" required style="accent-color:#0F1B2D;margin:0">' + r + '</label>').join('') + '</div></fieldset>'
+    + '<fieldset style="margin:0;padding:0;border:0"><legend class="lgd">Domain *</legend>' + chips('dom', [['watches', 'Watches'], ['jewellery', 'Jewellery'], ['both', 'Watches &amp; jewellery']], 'radio', true, 0) + '</fieldset>'
+    + '<fieldset style="margin:0;padding:0;border:0"><legend class="lgd">Type *</legend>' + chips('ty', [['Fair or show', 'Fair or show'], ['Watch week', 'Watch week'], ['Exhibition', 'Exhibition'], ['Watch awards', 'Awards ceremony'], ['Other', 'Other']], 'radio', true, 0) + '</fieldset>'
+    + '<label class="lbl2">Short description<textarea class="field" rows="4" maxlength="300" name="desc" placeholder="One or two sentences about the event"></textarea><span id="cc" style="align-self:flex-end;font-size:12px;font-weight:400;color:var(--muted)">0 / 300</span></label>'
+    + '<label class="lbl2" data-adapt="noaward">Exhibiting brands' + opt('optional, one per line or separated by commas') + '<textarea class="field" rows="3" name="brands" maxlength="4000" placeholder="e.g. Czapek, H. Moser &amp; Cie, Louis Erard"></textarea><span style="font-size:12px;font-weight:400;color:var(--muted)">Visitors looking for a brand on the Brands page will find your event.</span></label>'
+    + '</fieldset>'
+    // 02 visitors
+    + '<fieldset class="reveal" style="' + FS + '" data-adapt="noaward">' + L('Visitors', '02')
+    + '<label class="lbl2">Number of exhibitors<select class="field" name="exh"><option value="">Choose a range</option>' + EXH_RANGES.map((r) => '<option>' + r + '</option>').join('') + '</select></label>'
+    + '<fieldset style="margin:0;padding:0;border:0"><legend class="lgd">Open to *</legend>' + chips('aud', [['b2b', 'Professionals only (B2B)'], ['both', 'Professionals, then public (B2B + B2C)'], ['b2c', 'Public (B2C)']], 'radio', true, 1) + '</fieldset>'
+    + '<div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px" data-adapt="pro">Professional days · B2B<input class="field" name="pro" maxlength="80" placeholder="e.g. 5 – 8 April"></label><label class="lbl2" style="flex:1 1 220px" data-adapt="pub">Public days · B2C<input class="field" name="pub" maxlength="80" placeholder="e.g. 9 – 11 April"></label></div>'
+    + '<div data-adapt="pub"><fieldset style="margin:0;padding:0;border:0"><legend class="lgd">Admission for the public</legend>' + chips('adm', [['free', 'Free admission'], ['paid', 'Paid ticket']], 'radio', false, 0) + '</fieldset>'
+    + '<div class="frow" style="gap:20px;margin-top:14px" data-adapt="paid"><label class="lbl2" style="flex:1 1 160px">Ticket price<input class="field" name="fee" type="number" min="0" step="0.5" placeholder="e.g. 70"></label><label class="lbl2" style="flex:1 1 140px">Currency<select class="field" name="cur">' + CURRENCIES.map((c) => '<option>' + c + '</option>').join('') + '</select></label></div></div>'
+    + '</fieldset>'
+    // 03 location
+    + '<fieldset class="reveal" style="' + FS + '">' + L('Location', '03')
+    + '<div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">City *<input class="field" name="city" required></label><label class="lbl2" style="flex:1 1 220px">Country *<select class="field" name="country" required><option value="">Select a country</option>' + COUNTRY_LIST.map(([k, c]) => '<option value="' + k + '">' + esc(c) + '</option>').join('') + '</select></label></div>'
+    + '<label class="lbl2">Venue *<input class="field" name="venue" required placeholder="e.g. Palexpo"></label>'
+    + '<label class="lbl2">Address' + opt('filled in for you, you can change it') + '<input class="field" name="addr" maxlength="300" placeholder="Street, postcode"><span id="addrhint" style="font-size:12px;font-weight:400;color:var(--muted)"></span></label>'
+    + '</fieldset>'
+    // 04 photos
+    + '<fieldset class="reveal" style="' + FS + '">' + L('Photos', '04')
+    + '<p style="margin:-12px 0 0;font-size:14px;color:var(--muted);line-height:1.6">Up to 4 photos of the event or the venue. The first one becomes the cover. Only send photos you are allowed to publish.</p>'
+    + '<div class="addph" id="addph"></div><label class="lbl2">Photo credit' + opt('who took the photos') + '<input class="field" name="credit" maxlength="120" placeholder="e.g. © Geneva Watch Days"></label>'
+    + '</fieldset>'
+    // 05 press
+    + '<fieldset class="reveal" style="' + FS + '">' + L('Press', '05')
+    + '<label class="lbl2">Press accreditation page' + opt('link to the form journalists should use') + '<input class="field" name="purl" type="url" maxlength="500" placeholder="https://…/press"></label>'
+    + '<label class="lbl2">Or explain how to get accredited' + opt('if there is no online form') + '<textarea class="field" rows="3" name="pinfo" maxlength="600" placeholder="e.g. Send your press card and the name of your media to press@… before 1 March."></textarea></label>'
+    + '<label class="lbl2">Press contact email' + opt('shown publicly') + '<input class="field" name="pmail" type="email" maxlength="200" placeholder="press@…"></label>'
+    + '</fieldset>'
+    // 06 contact
+    + '<fieldset class="reveal" style="' + FS + '">' + L('Contact', '06')
+    + '<div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">Organiser name *<input class="field" name="org" required maxlength="140"></label><label class="lbl2" style="flex:1 1 220px">Official website *<input class="field" type="url" name="site" required placeholder="https://"></label></div>'
+    + '<label class="lbl2">Main contact email *<input class="field" type="email" name="email" required placeholder="Not shown publicly" value="' + esc(USER ? USER.email : '') + '"><span style="font-size:12px;font-weight:400;color:var(--muted)">Use an address on your official domain (e.g. name@your-event.com): we use it to check that you represent the event.</span></label>'
+    + '<label class="lbl2">Contact email for exhibitors' + opt('not shown publicly') + '<input class="field" type="email" name="exhemail" placeholder="Where exhibitors should write"></label>'
+    + '<fieldset style="margin:0;padding:0;border:0"><legend class="lgd">Your field of activity *</legend>' + chips('role', FIELDS_OF_ACTIVITY.map((r) => [r, r]), 'radio', true) + '</fieldset>'
     + '<label class="hp" aria-hidden="true">Leave empty<input name="website2" tabindex="-1" autocomplete="off"></label></fieldset>'
     + '<div class="reveal" style="display:flex;flex-direction:column;gap:24px"><div style="padding:28px;background:var(--surface);border-radius:4px"><label style="display:flex;align-items:flex-start;gap:14px;font-size:14px;line-height:1.65;cursor:pointer"><input type="checkbox" name="ok" required style="width:18px;height:18px;margin:3px 0 0;flex:0 0 auto;accent-color:#0F1B2D"><span>I confirm the information is accurate and that I am entitled to share it. The organisation that publishes an event is responsible for its content.</span></label><p style="margin:12px 0 0 32px;font-size:13px;line-height:1.6;color:var(--muted)">289 Consulting makes this tool available to the whole industry and declines all responsibility for the content published. Listings that are inaccurate or unrelated to watchmaking may be edited or removed.</p></div>'
-    + '<p class="err" id="adderr" role="alert" style="margin:0"></p><button class="btn btn-navy" type="submit" id="addbtn" style="align-self:flex-start;min-height:56px;padding:0 34px">Publish event ' + ARR + '</button><p style="margin:0;font-size:13px;line-height:1.6;color:var(--muted)">By publishing, you agree to our <a class="ul" href="/legal">terms and privacy notice</a>. Your email is only used to contact you about this listing.</p></div></form></main>' + footer(false);
+    + '<p class="err" id="adderr" role="alert" style="margin:0"></p><button class="btn btn-navy" type="submit" id="addbtn" style="align-self:flex-start;min-height:56px;padding:0 34px">Submit for review ' + ARR + '</button><p style="margin:0;font-size:13px;line-height:1.6;color:var(--muted)">Please allow us 48 hours for verification. By submitting, you agree to our <a class="ul" href="/legal">terms and privacy notice</a>. Your email is only used to contact you about this listing.</p></div></form></main>' + footer(false);
+}
+function addPhotosHtml() {
+  return ADD.photos.map((p, i) => '<div class="gth"><img src="' + p + '" alt=""><button type="button" data-act="addphdel" data-i="' + i + '" aria-label="Remove photo">×</button>' + (i === 0 ? '<span class="addcov">Cover</span>' : '') + '</div>').join('')
+    + (ADD.photos.length < 4 ? '<label class="drop addpick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add photos</span><input type="file" id="addfiles" accept="image/jpeg,image/png,image/webp" multiple hidden></label>' : '');
+}
+function addAdapt() {
+  const f = document.getElementById('addf'); if (!f) return;
+  const ty = (f.querySelector('input[name=ty]:checked') || {}).value, aud = (f.querySelector('input[name=aud]:checked') || {}).value, adm = (f.querySelector('input[name=adm]:checked') || {}).value;
+  const show = { noaward: ty !== 'Watch awards', pro: aud !== 'b2c', pub: aud !== 'b2b', paid: adm === 'paid' };
+  f.querySelectorAll('[data-adapt]').forEach((el) => { el.hidden = !show[el.dataset.adapt]; });
+  const ph = document.getElementById('addph'); if (ph && !ph.dataset.ok) { ph.innerHTML = addPhotosHtml(); ph.dataset.ok = '1'; }
+}
+let addGeoT = null;
+function addGeo() {
+  clearTimeout(addGeoT);
+  addGeoT = setTimeout(async () => {
+    const f = document.getElementById('addf'); if (!f) return;
+    const venue = f.venue.value.trim(), city = f.city.value.trim(), cc = f.country.value; if (!venue || !city || !cc) return;
+    const h = document.getElementById('addrhint'); if (h) h.textContent = 'Looking for the address…';
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=' + encodeURIComponent(venue + ', ' + city) + '&countrycodes=' + cc.toLowerCase(), { headers: { 'Accept-Language': 'en' } });
+      const j = await r.json(); const x = j && j[0];
+      if (!x) { if (h) h.textContent = 'Address not found automatically: you can type it.'; ADD.geo = null; return; }
+      const a = x.address || {}; const line = [[a.road, a.house_number].filter(Boolean).join(' '), [a.postcode, a.city || a.town || a.village || city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      ADD.geo = { lat: +x.lat, lon: +x.lon };
+      if (!f.addr.dataset.touched) f.addr.value = line || x.display_name.split(',').slice(0, 3).join(',');
+      if (h) h.textContent = '✓ Found on the map. Change the address if needed.';
+    } catch (e) { if (h) h.textContent = ''; }
+  }, 700);
 }
 async function saveSub(f) {
-  const TM = { 'Fair or show': ['fairs', 'Fair or show'], 'Watch week': ['fairs', 'Watch week'], 'Jewellery & watches': ['jewel', 'Jewellery & watches'], 'Watch awards': ['award', 'Watch awards'], 'Other': ['fairs', 'Watch event'] };
-  const cc = f.country.value; const country = CN[cc] || cc;
-  const aud = [...f.querySelectorAll('input[name=aud]')].findIndex((x) => x.checked);
-  const ty = TM[f.type.value] || TM.Other; const n = f.name.value.trim(); const city = f.city.value.trim();
-  const pos = await geocode(city, country);
-  const row = { id: slugify(n + ' ' + f.start.value.slice(0, 7)) + '-' + Math.random().toString(36).slice(2, 6),
-    name: n, start_date: f.start.value, end_date: f.end.value, venue: f.venue.value.trim() || null, city, country_code: cc, country,
-    type: ty[0], type_label: ty[1], exhibitors: f.exh.value ? f.exh.value + ' exhibitors' : null, trade_only: aud === 0, free_entry: f.free.checked,
-    website: f.site.value.trim(), organiser: f.org.value.trim(), description: f.desc.value.trim() || null, press_days: f.pro.value.trim() || null, public_days: f.pub.value.trim() || null, press_url: f.purl.value.trim() || null, press_email: f.pmail.value.trim() || null,
+  if (PUB.require_account && !USER) { toast('Please sign in first: it confirms your email address'); openAuth('add'); throw new Error('Please sign in first.'); }
+  const ty = (f.querySelector('input[name=ty]:checked') || {}).value || 'Fair or show';
+  const dom = (f.querySelector('input[name=dom]:checked') || {}).value || 'watches';
+  const aud = (f.querySelector('input[name=aud]:checked') || {}).value || 'both';
+  const adm = (f.querySelector('input[name=adm]:checked') || {}).value || 'free';
+  const type = ty === 'Watch awards' ? 'award' : dom === 'watches' ? 'fairs' : 'jewel';
+  const cc = f.country.value; const country = CN[cc] || cc; const n = f.name.value.trim(); const city = f.city.value.trim();
+  const pos = ADD.geo || await geocode(city, country);
+  const id = slugify(n + ' ' + f.start.value.slice(0, 7)) + '-' + Math.random().toString(36).slice(2, 6);
+  const photos = [];
+  for (const p of ADD.photos) { try { photos.push(await api.uploadPending(p)); } catch (x) {} }
+  const brands = [...new Set(f.brands.value.split(/[\n,;]+/).map((b) => b.trim()).filter((b) => b.length > 1 && b.length < 80))].slice(0, 200);
+  const pub = aud !== 'b2b' && ty !== 'Watch awards';
+  const row = { id, name: n, start_date: f.start.value, end_date: f.end.value, venue: f.venue.value.trim() || null, address: f.addr.value.trim() || null, city, country_code: cc, country,
+    type, type_label: ty === 'Other' ? 'Watch event' : ty, domain: dom, exhibitors: ty !== 'Watch awards' && f.exh.value ? f.exh.value + ' exhibitors' : null,
+    trade_only: aud === 'b2b', free_entry: pub && adm === 'free', fee_amount: pub && adm === 'paid' && f.fee.value !== '' ? +f.fee.value : null, fee_currency: pub && adm === 'paid' && f.fee.value !== '' ? f.cur.value : null,
+    website: f.site.value.trim(), organiser: f.org.value.trim(), description: f.desc.value.trim() || null,
+    press_days: aud !== 'b2c' ? f.pro.value.trim() || null : null, public_days: pub ? f.pub.value.trim() || null : null,
+    press_url: f.purl.value.trim() || null, press_info: f.pinfo.value.trim() || null, press_email: f.pmail.value.trim() || null, brands,
+    image_url: photos[0] || null, image_credit: photos[0] ? (f.credit.value.trim() || null) : null, image_alt: photos[0] ? n : null, gallery: photos.slice(1).map((src) => ({ src, alt: n })),
     lat: pos ? pos.lat : null, lon: pos ? pos.lon : null };
   await api.addEvent(row, f.email.value.trim(), { exhibitor_email: f.exhemail.value.trim() || null, role: (f.querySelector('input[name=role]:checked') || {}).value || null });
   await loadEvents(); if (USER) await loadMe();
@@ -490,7 +615,7 @@ async function saveSub(f) {
 }
 function addDone(ev0) {
   const name = ev0.n;
-  document.getElementById('addroot').innerHTML = '<div class="in" style="padding:72px 40px;border:1px solid var(--line);border-radius:4px;text-align:center"><svg width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="margin:0 auto"><circle class="ck-c" cx="32" cy="32" r="28" stroke="#B8975A" stroke-width="1.5"/><path class="ck-p" d="M21 33l7.5 7.5L44 25" stroke="#0F1B2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="serif in d3" style="margin:28px 0 0;font-size:48px">Thank you</h2><p class="in d4" style="margin:14px auto 0;font-size:16px;line-height:1.65;color:var(--muted);max-width:460px">' + (PUB.moderation !== false && !USER ? '“' + esc(name) + '” has been sent to our team. We check every listing before it goes live, usually within two working days, and will write to you if anything needs a detail.' : '“' + esc(name) + '” is now live in the calendar. Our team reviews every new listing and may contact you if something needs checking.') + '</p><div style="margin-top:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px">' + (ev0.id && !(PUB.moderation !== false && !USER) ? '<a href="/event/' + ev0.id + '" class="btn btn-navy">See your listing ' + ARR + '</a>' : '<a href="/" class="btn btn-navy">Back to the calendar ' + ARR + '</a>') + '<a href="/add" data-act="reload" class="btn btn-line">Add another event</a></div></div>';
+  document.getElementById('addroot').innerHTML = '<div class="in" style="padding:72px 40px;border:1px solid var(--line);border-radius:4px;text-align:center"><svg width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="margin:0 auto"><circle class="ck-c" cx="32" cy="32" r="28" stroke="#B8975A" stroke-width="1.5"/><path class="ck-p" d="M21 33l7.5 7.5L44 25" stroke="#0F1B2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="serif in d3" style="margin:28px 0 0;font-size:48px">Thank you</h2><p class="in d4" style="margin:14px auto 0;font-size:16px;line-height:1.65;color:var(--muted);max-width:460px">' + (PUB.moderation !== false && !USER ? '“' + esc(name) + '” has been sent to our team. We check every listing before it goes live, usually within 48 hours, and will write to you if anything needs a detail.' : '“' + esc(name) + '” is now live in the calendar. Our team reviews every new listing and may contact you if something needs checking.') + '</p><div style="margin-top:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px">' + (ev0.id && !(PUB.moderation !== false && !USER) ? '<a href="/event/' + ev0.id + '" class="btn btn-navy">See your listing ' + ARR + '</a>' : '<a href="/" class="btn btn-navy">Back to the calendar ' + ARR + '</a>') + '<a href="/add" data-act="reload" class="btn btn-line">Add another event</a></div></div>';
   if (USER && isOwner(ev0.id)) { const r = document.getElementById('addroot').firstElementChild; if (r) r.insertAdjacentHTML('beforeend', '<div style="margin-top:28px"><a href="/account/event/' + ev0.id + '" class="btn btn-navy">Add photos and details ' + ARR + '</a></div>'); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -519,12 +644,12 @@ document.addEventListener('input', (ev) => { if (ev.target && ev.target.id === '
 
 /* ---------------- ABOUT ---------------- */
 function pageAbout() {
-  return '<section class="dark" style="overflow:hidden">' + header('about') + '<div class="wrap" style="padding-top:96px;padding-bottom:104px;display:flex;flex-wrap:wrap;align-items:center;gap:56px"><div style="flex:999 1 520px;min-width:0"><div class="eyebrow in">About</div><h1 class="big in d1">An open-source calendar for the <em class="g">watch world.</em></h1><p class="lead in d2">Watch fairs, collector shows and watch weeks are spread across dozens of websites. The Watch Calendar brings them together in one simple place, for brands, press, retailers and collectors.</p></div>'
+  return '<section class="dark" style="overflow:hidden">' + header('about') + '<div class="wrap" style="padding-top:96px;padding-bottom:104px;display:flex;flex-wrap:wrap;align-items:center;gap:56px"><div style="flex:999 1 520px;min-width:0"><div class="eyebrow in">About</div><h1 class="big in d1">The calendar the <em class="g">watch world</em> can trust.</h1><p class="lead in d2">Watch fairs, watch weeks, jewellery shows and awards are spread across dozens of websites. The Watch Calendar brings them together in one place, checked by our team, for brands, press, retailers and collectors.</p></div>'
     + '<div class="in d2" style="flex:1 1 260px;display:flex;justify-content:center"><svg viewBox="0 0 400 400" style="width:100%;max-width:330px" aria-hidden="true"><defs><path id="ar" d="M200,200 m-170,0 a170,170 0 1,1 340,0 a170,170 0 1,1 -340,0"/></defs><circle cx="200" cy="200" r="190" fill="none" stroke="#1F2E45"/><circle cx="200" cy="200" r="150" fill="none" stroke="#1F2E45"/><g class="ring" style="animation-duration:200s"><text font-family="Inter,sans-serif" font-size="11" letter-spacing="4.4" fill="#B8975A"><textPath href="#ar">BRANDS · PRESS · RETAILERS · COLLECTORS · ORGANISERS · BRANDS · PRESS · RETAILERS · COLLECTORS · </textPath></text></g><text x="200" y="196" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="64" fill="#E4CF9F">One</text><text x="200" y="228" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" letter-spacing="3.5" fill="#B8C0CC">CALENDAR FOR ALL</text></svg></div></div></section>'
     + '<main class="wrap" style="padding-top:112px;padding-bottom:40px"><div class="eyebrow reveal">How it works</div><h2 class="sec reveal">Simple by design</h2><div style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px">'
-    + [['01', 'Listed', 'Events from around the world, filterable by country, date, type and size.'], ['02', 'Linked to the source', 'Every listing points to the event’s official website for tickets and registration.'], ['03', 'Open to organisers', 'Organisers add their own events for free, in a few minutes.']].map(([n, t, d], i) => '<div class="step reveal" style="--d:' + i * 150 + 'ms"><div class="serif" style="font-size:48px;line-height:1;color:var(--gold2)">' + n + '</div><h3 style="margin:28px 0 0;font-size:19px;font-weight:600">' + t + '</h3><p style="margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--muted)">' + d + '</p></div>').join('')
+    + [['01', 'Added by organisers', 'Organisers submit their events for free, in a few minutes, with photos, press contacts and public days.'], ['02', 'Checked by our team', 'Every listing is reviewed within 48 hours before it goes live: dates, venue, official source and who submitted it.'], ['03', 'Found in three questions', 'What, where, when: brands, press, retailers and collectors find the right event in a few clicks.']].map(([n, t, d], i) => '<div class="step reveal" style="--d:' + i * 150 + 'ms"><div class="serif" style="font-size:48px;line-height:1;color:var(--gold2)">' + n + '</div><h3 style="margin:28px 0 0;font-size:19px;font-weight:600">' + t + '</h3><p style="margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--muted)">' + d + '</p></div>').join('')
     + '</div><div class="eyebrow reveal" style="margin-top:128px">Our principles</div><h2 class="sec reveal">What you can count on</h2><div style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:40px 32px">'
-    + [['Official sources', 'Each event links to its organiser’s own website.'], ['Neutral', 'No advertising and no paid placement. Every event is shown the same way.'], ['Open source', 'Like Wikipedia: everyone can add events and share their opinion, and the calendar improves with what people tell us.'], ['B2B first', 'Built for brands, retailers and press, and open to the public. Professional and public days are shown separately.']].map(([t, d], i) => '<div class="reveal" style="--d:' + i * 120 + 'ms;padding-top:28px;border-top:1px solid var(--line)"><h3 class="serif" style="margin:0;font-size:26px">' + t + '</h3><p style="margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--muted)">' + d + '</p></div>').join('')
+    + [['Official sources', 'Each event links to its organiser’s own website.'], ['Neutral', 'No advertising and no paid placement. Every event is shown the same way.'], ['Built with the community', 'Organisers add their events, visitors tell us what to improve, and our team keeps the quality. The exhibitors stay in the spotlight.'], ['B2B first', 'Built for brands, retailers and press, and open to the public. Professional and public days are shown separately.']].map(([t, d], i) => '<div class="reveal" style="--d:' + i * 120 + 'ms;padding-top:28px;border-top:1px solid var(--line)"><h3 class="serif" style="margin:0;font-size:26px">' + t + '</h3><p style="margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--muted)">' + d + '</p></div>').join('')
     + '</div><section class="reveal z" style="margin-top:128px;padding:clamp(28px,5vw,56px);background:var(--surface);border-radius:4px;display:flex;flex-wrap:wrap;gap:48px"><div style="flex:1 1 360px"><h2 class="serif" style="margin:0;font-size:36px">Responsibility</h2><p style="margin:16px 0 0;font-size:16px;line-height:1.75;color:#3A414D">Event information is published by each organiser, who remains responsible for its content. We may edit or remove listings that are inaccurate. Always check dates and access conditions on the official website before travelling.</p></div><div style="flex:1 1 360px"><h2 class="serif" style="margin:0;font-size:36px">Contact</h2><p style="margin:16px 0 0;font-size:16px;line-height:1.75;color:#3A414D">Spotted an error or a missing event? Write to us at ' + (import.meta.env.VITE_CONTACT_EMAIL ? '<a class="ul" href="mailto:' + import.meta.env.VITE_CONTACT_EMAIL + '">' + import.meta.env.VITE_CONTACT_EMAIL + '</a>' : 'the 289 Consulting team') + '.</p></div></section></main>'
     + '<section class="dark" style="margin-top:112px"><div class="reveal" style="max-width:760px;margin:0 auto;padding:104px 24px;text-align:center"><h2 class="sec" style="margin:0">Organising a watch event?</h2><a href="/add" class="btn btn-gold" style="margin-top:36px">Add your event ' + ARR + '</a></div></section>' + footer(true);
 }
@@ -797,7 +922,7 @@ async function accSave() {
   try { await api.saveProfile(p); await loadMe(); toast('Profile saved'); app.innerHTML = pageAccount(); observe(); } catch (x) { toast('Could not save: ' + ((x && x.message) || 'error')); }
 }
 async function claimEvent(id) {
-  try { await api.claim(id); USER.claims[id] = 'pending'; toast('Request sent. Our team will confirm that you organise this event, usually within two working days.'); route(); }
+  try { await api.claim(id); USER.claims[id] = 'pending'; toast('Request sent. Our team will confirm that you organise this event, usually within 48 hours.'); route(); }
   catch (x) { toast(/duplicate|unique/i.test((x && x.message) || '') ? 'You have already asked to manage this listing.' : 'Could not send the request (' + ((x && x.message) || 'error') + ').'); }
 }
 
@@ -819,10 +944,15 @@ function pageEditor(id) {
     + '<div class="a2"><div>' + f('First day', 'ed-s', e.s, ' type="date"') + '</div><div>' + f('Last day', 'ed-e', e.e, ' type="date"') + '</div></div>'
     + '<label class="acheck"><input type="checkbox" id="ed-tbc"' + (e.tbc ? ' checked' : '') + '> Dates still to be confirmed</label>'
     + '<label class="alab" for="ed-t">Type</label><select class="ain" id="ed-t">' + types.map(([k, l]) => '<option value="' + k + '"' + (e.t === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'
-    + f('Official website', 'ed-site', e.site, ' type="url" placeholder="https://"') + f('Organiser', 'ed-org', e.org) + '</fieldset>'
-    + '<fieldset class="eds"><legend>Place</legend>' + f('Venue', 'ed-venue', e.venue, ' placeholder="Palexpo"') + '<div class="a2"><div>' + f('City', 'ed-city', e.city, ' disabled') + '</div><div>' + f('Country', 'ed-cc', e.country, ' disabled') + '</div></div><p class="afine" style="text-align:left">To change the city, write to the 289 Consulting team: the event moves on the map.</p></fieldset>'
+    + f('Official website', 'ed-site', e.site, ' type="url" placeholder="https://"') + f('Organiser', 'ed-org', e.org)
+    + '<p class="afine" style="text-align:left">For everyone’s safety, a new name, new dates, a new website or new press links are checked by our team before they appear (usually within 48 hours).</p>'
+    + (e.pend ? '<p class="edpend">Waiting for our team: ' + Object.keys(e.pend).map((k) => esc(CHG_L[k] || k) + ' → <b>' + esc(String(e.pend[k] == null ? '(empty)' : e.pend[k])) + '</b>').join(' · ') + '</p>' : '') + '</fieldset>'
+    + '<fieldset class="eds"><legend>Place</legend>' + f('Venue', 'ed-venue', e.venue, ' placeholder="Palexpo"') + f('Address', 'ed-addr', e.addr, ' placeholder="Route François-Peyrot 30, 1218 Le Grand-Saconnex"') + '<div class="a2"><div>' + f('City', 'ed-city', e.city, ' disabled') + '</div><div>' + f('Country', 'ed-cc', e.country, ' disabled') + '</div></div><p class="afine" style="text-align:left">To change the city, write to the 289 Consulting team: the event moves on the map.</p></fieldset>'
     + '<fieldset class="eds"><legend>Visitors</legend>' + f('Number of exhibitors', 'ed-exh', e.exh, ' placeholder="120 exhibitors"') + f('Professional days (B2B)', 'ed-press', e.press, ' placeholder="5 – 8 April"') + f('Public days', 'ed-pub', e.pub, ' placeholder="9 – 11 April"') + f('Press accreditation page', 'ed-purl', e.purl, ' type="url" placeholder="https://…/press"') + f('Press contact email (shown publicly)', 'ed-pmail', e.pmail, ' type="email" placeholder="press@…"')
-    + '<label class="acheck"><input type="checkbox" id="ed-closed"' + (e.closed ? ' checked' : '') + '> Trade and press only</label><label class="acheck"><input type="checkbox" id="ed-free"' + (e.free ? ' checked' : '') + '> Free entry</label></fieldset>'
+    + '<label class="alab" for="ed-pinfo">How to get press accreditation</label><textarea class="ain eta" id="ed-pinfo" rows="3" maxlength="600" placeholder="If there is no online form: who to write to, what to send, deadline…">' + esc(e.pinfo) + '</textarea>'
+    + '<label class="acheck"><input type="checkbox" id="ed-closed"' + (e.closed ? ' checked' : '') + '> Trade and press only</label><label class="acheck"><input type="checkbox" id="ed-free"' + (e.free ? ' checked' : '') + '> Free entry</label>'
+    + '<div class="a2"><div>' + f('Public admission fee', 'ed-fee', e.fee != null ? e.fee : '', ' type="number" min="0" step="any" placeholder="Leave empty if free"') + '</div><div><label class="alab" for="ed-cur">Currency</label><select class="ain" id="ed-cur">' + CURRENCIES.map((c) => '<option' + ((e.cur || 'CHF') === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></div></div></fieldset>'
+    + '<fieldset class="eds"><legend>Exhibiting brands</legend><label class="alab" for="ed-brands">One brand per line</label><textarea class="ain eta" id="ed-brands" rows="6" maxlength="6000" placeholder="Czapek\nH. Moser &amp; Cie\nLouis Erard">' + esc((e.brands || []).join('\n')) + '</textarea><p class="afine" style="text-align:left">Visitors searching for a brand on the Brands page will find your event.</p></fieldset>'
     + '<fieldset class="eds"><legend>Story</legend><label class="alab" for="ed-desc">Description</label><textarea class="ain eta" id="ed-desc" rows="7" maxlength="1500" placeholder="What makes your event worth the trip? Who exhibits, what can visitors see or buy, any highlights…">' + esc(e.desc) + '</textarea><div class="afine" style="text-align:right" id="ed-cnt">' + (e.desc || '').length + ' / 1500</div></fieldset>'
     + '<fieldset class="eds"><legend>Photos</legend><div class="alab">Cover photo</div><label class="drop" id="ed-coverbox">' + coverInner() + '<input type="file" id="ed-cover" accept="image/*" hidden></label>'
     + '<div class="a2"><div>' + f('Photo description (for accessibility)', 'ed-alt', e.alt) + '</div><div>' + f('Photo credit', 'ed-credit', e.credit, ' placeholder="© Organiser"') + '</div></div>'
@@ -864,7 +994,8 @@ async function edSave(extra) {
   const v = (id) => (document.getElementById(id) || {}).value; const ck = (id) => !!(document.getElementById(id) || {}).checked;
   const TL = { fairs: 'Fair or show', jewel: 'Jewellery & watches', award: 'Watch awards' };
   const patch = { name: v('ed-n').trim() || byId[ED.id].n, start_date: v('ed-s'), end_date: v('ed-e') < v('ed-s') ? v('ed-s') : v('ed-e'), dates_tbc: ck('ed-tbc'), type: v('ed-t'), type_label: TL[v('ed-t')], website: v('ed-site').trim(), organiser: v('ed-org').trim(), venue: v('ed-venue').trim() || null,
-    exhibitors: v('ed-exh').trim() || null, press_days: v('ed-press').trim() || null, public_days: v('ed-pub').trim() || null, press_url: v('ed-purl').trim() || null, press_email: v('ed-pmail').trim() || null, trade_only: ck('ed-closed'), free_entry: ck('ed-free'), description: v('ed-desc').trim() || null,
+    exhibitors: v('ed-exh').trim() || null, press_days: v('ed-press').trim() || null, public_days: v('ed-pub').trim() || null, press_url: v('ed-purl').trim() || null, press_email: v('ed-pmail').trim() || null, trade_only: ck('ed-closed'), free_entry: ck('ed-free'), description: v('ed-desc').trim() || null, address: v('ed-addr').trim() || null, press_info: v('ed-pinfo').trim() || null,
+    fee_amount: v('ed-fee') === '' ? null : Math.max(0, +v('ed-fee')), fee_currency: v('ed-fee') === '' ? null : v('ed-cur'), brands: [...new Set(v('ed-brands').split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean))].slice(0, 400),
     image_url: ED.img || null, image_alt: v('ed-alt').trim() || null, image_credit: v('ed-credit').trim() || null, gallery: ED.gal, updated_on: today() };
   Object.assign(patch, extra || {});
   try {
@@ -872,7 +1003,7 @@ async function edSave(extra) {
     for (const g of patch.gallery) if (g.src && g.src.startsWith('data:')) g.src = await api.uploadPhoto(ED.id, g.src);
     await api.updateEvent(ED.id, patch);
   } catch (x) { toast('Could not save: ' + ((x && x.message) || 'error')); return; }
-  await loadEvents(); toast(extra && 'hidden' in extra ? (extra.hidden ? 'Hidden from the calendar' : 'Published again') : 'Changes saved'); app.innerHTML = pageEditor(ED.id); observe();
+  await loadEvents(); const pd = byId[ED.id] && byId[ED.id].pend; toast(extra && 'hidden' in extra ? (extra.hidden ? 'Hidden from the calendar' : 'Published again') : pd ? 'Saved. Some changes wait for our team' : 'Changes saved'); app.innerHTML = pageEditor(ED.id); observe();
 }
 function downloadIcs(list, name) {
   const ev = list.map((e) => ['BEGIN:VEVENT', 'UID:' + e.id + '@thewatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT'].join('\r\n'));
@@ -915,12 +1046,31 @@ const SROLES = ['Brand', 'Retailer', 'Journalist', 'Content creator', 'Organiser
 const VROLES = ['Brand', 'Retailer', 'Journalist', 'Content creator', 'Organiser', 'Collector', 'Just curious'];
 const VROLE_L = { Collector: 'Watch collector', 'Just curious': 'Just curious' };
 function admUnlocked() { return AUTH.ok; }
+
+/* Anti-impersonation: compare the contact email with the official website */
+const FREEMAIL = ['gmail', 'googlemail', 'outlook', 'hotmail', 'live', 'msn', 'yahoo', 'ymail', 'icloud', 'me', 'mac', 'gmx', 'proton', 'protonmail', 'pm', 'aol', 'orange', 'free', 'wanadoo', 'sfr', 'laposte', 'bluewin', 'hispeed', 'web', 't-online', 'qq', '163', '126', 'yandex', 'mail', 'zoho', 'tutanota', 'libero', 'virgilio'];
+const hostOf = (u) => { try { return new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch (x) { return ''; } };
+const regDom = (h) => { const p = String(h || '').split('.').filter(Boolean); if (p.length < 2) return h || ''; const two = /^(co|com|org|net|ac|gov|or|ne)$/.test(p[p.length - 2]) && p[p.length - 1].length === 2; return p.slice(two ? -3 : -2).join('.'); };
+function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 9; let prev = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+function trustCheck(email, site) {
+  const ed = regDom((String(email || '').split('@')[1] || '').toLowerCase()); if (!ed) return null;
+  const sd = regDom(hostOf(site || '')); const en = ed.split('.')[0], sn = sd.split('.')[0];
+  if (FREEMAIL.includes(en)) return ['warn', 'Personal email address', 'Ask for an address at the organiser’s own domain, or call them using the phone number on the official website.'];
+  if (!sd) return ['warn', 'No website to compare', 'The email domain is ' + ed + '. Check it against the organiser’s official website.'];
+  if (ed === sd) return ['ok', 'Email matches the official website', ed];
+  if (en === sn || lev(en, sn) <= 2 || (en.length > 4 && sn.includes(en)) || (sn.length > 4 && en.includes(sn))) return ['bad', 'Look-alike domain', ed + ' is close to ' + sd + ' but not the same. This is how impersonation usually looks: confirm by phone before approving.'];
+  return ['warn', 'Different domain', 'Email at ' + ed + ', website at ' + sd + '. This can be an agency: check who they are.'];
+}
+const trustHtml = (email, site, extra) => { const r = trustCheck(email, site); const x = extra ? '<span class="tb ok">' + extra + '</span>' : ''; return r ? '<div class="tbs">' + x + '<span class="tb ' + r[0] + '" title="' + esc(r[2]) + '">' + (r[0] === 'ok' ? '✓ ' : r[0] === 'bad' ? '⚠ ' : '! ') + r[1] + '</span></div>' + (r[0] !== 'ok' ? '<p class="tbn">' + esc(r[2]) + '</p>' : '') : x ? '<div class="tbs">' + x + '</div>' : ''; };
+const CHG_L = { website: 'Official website', name: 'Event name', start_date: 'First day', end_date: 'Last day', press_url: 'Press accreditation page', press_email: 'Press contact email' };
+const CHG_K = { website: 'site', name: 'n', start_date: 's', end_date: 'e', press_url: 'purl', press_email: 'pmail' };
 async function admSet(id, patch) {
   const row = {}; const map = { ver: 'verified', hid: 'hidden', rev: 'reviewed' };
   Object.keys(patch).forEach((k) => { if (map[k]) row[map[k]] = patch[k]; });
-  if (patch.edit) { const E = patch.edit; Object.assign(row, { name: E.n, start_date: E.s, end_date: E.e, venue: E.venue || null, city: E.city, city_label: null, organiser: E.org || null, exhibitors: E.exh || null, website: E.site || null, press_url: E.purl || null, press_email: E.pmail || null, description: E.desc || null, dates_tbc: E.tbc, free_entry: E.free, trade_only: E.closed, lat: E.lat, lon: E.lon }); }
+  if (patch.edit) { const E = patch.edit; Object.assign(row, { name: E.n, start_date: E.s, end_date: E.e, venue: E.venue || null, city: E.city, city_label: null, organiser: E.org || null, exhibitors: E.exh || null, website: E.site || null, press_url: E.purl || null, press_email: E.pmail || null, description: E.desc || null, address: E.addr || null, press_info: E.pinfo || null, domain: E.dom || null, brands: E.brands || [], fee_amount: E.fee, fee_currency: E.fee != null ? (E.cur || 'CHF') : null, dates_tbc: E.tbc, free_entry: E.free, trade_only: E.closed, lat: E.lat, lon: E.lon }); }
   try { await api.updateEvent(id, row); await loadEvents(); } catch (x) { toast('Could not save: ' + (x && x.message ? x.message : 'error')); throw x; }
 }
+const admChanges = () => EV.filter((e) => e.pend && Object.keys(e.pend).length);
 const admPending = () => EV.filter((e) => e.user && !e.reviewed).sort((a, b) => (a.sub < b.sub ? 1 : -1));
 const contactOf = (id) => { const c = AUTH.contacts[id]; if (!c) return null; return typeof c === 'string' ? { email: c } : c; };
 const nf = (n) => (n == null ? '–' : Number(n).toLocaleString('en-GB'));
@@ -937,7 +1087,7 @@ function admLogin(head) {
 function pageAdmin() {
   const head = '<section class="dark">' + header('') + '<div class="wrap-l" style="padding-top:64px;padding-bottom:' + (admUnlocked() ? 0 : 72) + 'px"><div class="eyebrow in">Admin</div><h1 class="big in d1">The <em class="g">desk</em></h1>';
   if (!admUnlocked()) return admLogin(head);
-  const pend = admPending(); const pclaims = ADM.claims.filter((c) => c.status === 'pending'); const fbn = ADM.fb.filter((f) => f.status === 'new').length;
+  const pend = admPending(); const pclaims = ADM.claims.filter((c) => c.status === 'pending').concat(admChanges()); const fbn = ADM.fb.filter((f) => f.status === 'new').length;
   const live = EV.filter((e) => !e.hidden && e.e >= today());
   const S = ADM.stats;
   const k = [[pend.length + pclaims.length, 'Requests waiting', 'req'], [live.length, 'Live listings', 'events'], [S ? S.visitors : null, 'Visitors · ' + ADM.days + ' days', 'aud'], [ADM.members.length, 'Members', 'people']];
@@ -953,11 +1103,13 @@ function admReq() {
   const done = EV.filter((e) => e.user && e.reviewed).sort((a, b) => ((a.upd || '') < (b.upd || '') ? 1 : -1)).slice(0, 8);
   const mem = {}; ADM.members.forEach((m) => { mem[m.id] = m; });
   const pc = ADM.claims.filter((c) => c.status === 'pending' && byId[c.event_id]);
+  const chg = admChanges();
+  const chgHtml = chg.length ? '<h3 class="admh3">Changes waiting for approval</h3><p class="admsub" style="margin-top:6px">Organisers can edit their listing freely, except the name, dates, official website and press links: those wait for you, so nobody can redirect visitors to a fake page.</p><div class="admlist" style="margin-top:12px">' + chg.map((e) => '<article class="adm-card"><div class="admcm"><div class="admtop"><span class="as n">Change request</span></div><h3><a class="ul" href="/event/' + e.id + '">' + esc(e.n) + '</a></h3><table class="atable chg"><thead><tr><th>Field</th><th>Now</th><th>Asked</th></tr></thead><tbody>' + Object.keys(e.pend).map((k) => '<tr><td>' + esc(CHG_L[k] || k) + '</td><td class="admmut">' + esc(String(e[CHG_K[k]] == null ? '–' : e[CHG_K[k]])) + '</td><td><b>' + esc(String(e.pend[k] == null ? '(empty)' : e.pend[k])) + '</b></td></tr>').join('') + '</tbody></table>' + (e.pend.website ? trustHtml('x@' + hostOf(e.pend.website), e.site).replace('Email matches the official website', 'Same domain as before') : '') + '</div><div class="admca"><button class="abtn pri" data-act="admchg" data-v="1" data-id="' + e.id + '">Apply</button><button class="abtn warn" data-act="admchg" data-v="0" data-id="' + e.id + '">Refuse</button></div></article>').join('') + '</div>' : '';
   const claimsHtml = pc.length ? '<h3 class="admh3">Organisers asking to manage a listing</h3><div class="admlist" style="margin-top:12px">' + pc.map((c) => { const m = mem[c.user_id] || {}; const e = byId[c.event_id]; const role = (ROLES.find((r) => r[0] === m.role) || [, ''])[1];
-    return '<article class="adm-card"><div class="admcm"><div class="admtop"><span class="as n">Manage request</span><span class="admmut">' + range(c.created_at.slice(0, 10), c.created_at.slice(0, 10)) + '</span>' + (role ? '<span class="as u">' + esc(role) + '</span>' : '') + '</div><h3>' + esc([m.first_name, m.last_name].filter(Boolean).join(' ') || m.email || 'A member') + '</h3><p class="admmut" style="margin:6px 0 0">' + (m.email ? '<a class="ul" href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a> · ' : '') + 'wants to manage <a class="ul" href="/event/' + e.id + '">' + esc(e.n) + '</a> (' + esc(e.org || 'organiser not listed') + ')</p>' + (c.message ? '<p style="margin:12px 0 0">“' + esc(c.message) + '”</p>' : '') + '<p class="admwarn" style="background:#F3F1EC;color:var(--muted)">Check that the email domain matches the organiser before approving. Once approved, this person can edit the listing and its photos.</p></div>'
+    return '<article class="adm-card"><div class="admcm"><div class="admtop"><span class="as n">Manage request</span><span class="admmut">' + range(c.created_at.slice(0, 10), c.created_at.slice(0, 10)) + '</span>' + (role ? '<span class="as u">' + esc(role) + '</span>' : '') + '</div><h3>' + esc([m.first_name, m.last_name].filter(Boolean).join(' ') || m.email || 'A member') + '</h3><p class="admmut" style="margin:6px 0 0">' + (m.email ? '<a class="ul" href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a> · ' : '') + 'wants to manage <a class="ul" href="/event/' + e.id + '">' + esc(e.n) + '</a> (' + esc(e.org || 'organiser not listed') + ')</p>' + (c.message ? '<p style="margin:12px 0 0">“' + esc(c.message) + '”</p>' : '') + trustHtml(m.email, e.site, '✓ Email verified at sign-in') + '<p class="admwarn" style="background:#F3F1EC;color:var(--muted)">Once approved, this person can edit the listing and its photos. Changes to the name, dates, website or press links still come back to you for approval.</p></div>'
       + '<div class="admca"><button class="abtn pri" data-act="admclaim" data-v="1" data-id="' + c.id + '">Approve</button><button class="abtn warn" data-act="admclaim" data-v="0" data-id="' + c.id + '">Refuse</button></div></article>'; }).join('') + '</div>' : '';
   return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Requests</h2><p class="admsub">' + (mod ? 'Events submitted through “Add your event”. <strong>Nothing is public until you approve it.</strong>' : 'Moderation is off: new events go live immediately. Check them here.') + '</p></div></div>'
-    + '<div class="admlist">' + (pend.length ? pend.map(admCard).join('') : '<div class="admempty"><b>' + (pc.length ? 'No new event.' : 'All clear.') + '</b><span>New requests will appear here as soon as someone submits an event.</span></div>') + '</div>' + claimsHtml
+    + '<div class="admlist">' + (pend.length ? pend.map(admCard).join('') : '<div class="admempty"><b>' + (pc.length || chg.length ? 'No new event.' : 'All clear.') + '</b><span>New requests will appear here as soon as someone submits an event.</span></div>') + '</div>' + claimsHtml + chgHtml
     + (done.length ? '<h3 class="admh3">Recently handled</h3><div class="ascroll"><table class="atable"><tbody>' + done.map((e) => '<tr class="' + (e.hidden ? 'hid' : '') + '"><td><a class="ul" href="/event/' + e.id + '" style="font-weight:600">' + esc(e.n) + '</a><div class="admmut">' + esc(place(e)) + ' · ' + range(e.s, e.e) + '</div></td><td>' + (e.hidden ? '<span class="as h">Rejected</span>' : e.ver ? '<span class="as v">Published · verified</span>' : '<span class="as n">Published</span>') + '</td><td style="text-align:right"><button class="abtn" data-act="admundo" data-id="' + e.id + '">Undo</button></td></tr>').join('') + '</tbody></table></div>' : '');
 }
 function admCard(e) {
@@ -971,7 +1123,7 @@ function admCard(e) {
     + '<dt>Organiser</dt><dd>' + esc(e.org || '–') + '</dd>'
     + '<dt>Contact</dt><dd>' + (c ? '<a class="ul" href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + (c.exhibitor_email ? '<br><span class="admmut">Exhibitors:</span> <a class="ul" href="mailto:' + esc(c.exhibitor_email) + '">' + esc(c.exhibitor_email) + '</a>' : '') : '<span class="admmut">No email given</span>') + '</dd>'
     + '<dt>Website</dt><dd>' + (site ? '<a class="ul" href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(site.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '–') + '</dd>'
-    + (e.desc ? '<dt>Description</dt><dd>' + esc(e.desc) + '</dd>' : '') + '</dl>'
+    + (e.desc ? '<dt>Description</dt><dd>' + esc(e.desc) + '</dd>' : '') + '</dl>' + (c ? trustHtml(c.email, site) : '<div class="tbs"><span class="tb warn">! No contact email</span></div>')
     + (miss.length ? '<p class="admwarn">Missing: ' + miss.join(', ') + '. You can complete it with “Edit”.</p>' : '') + '</div>'
     + '<div class="admca"><button class="abtn pri" data-act="admok" data-id="' + e.id + '">Approve</button><button class="abtn gold" data-act="admokv" data-id="' + e.id + '">Approve &amp; verify</button><button class="abtn" data-act="admedit" data-id="' + e.id + '">Edit</button><a class="abtn" href="/event/' + e.id + '">Preview</a>' + (mail ? '<a class="abtn" href="' + mail + '">Email organiser</a>' : '') + '<button class="abtn warn" data-act="admno" data-id="' + e.id + '">Reject</button></div></article>';
 }
@@ -1094,11 +1246,12 @@ function admMembersCsv() {
 }
 /* Settings */
 function admSettings() {
-  const sw = (key, title, text) => { const on = PUB[key] !== false; return '<div class="aset"><div><b>' + title + '</b><p>' + text + '</p></div><button class="aswitch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-act="admset" data-v="' + key + '"><i></i><span class="sr">' + title + '</span></button></div>'; };
+  const sw = (key, title, text, def) => { const on = def === false ? PUB[key] === true : PUB[key] !== false; return '<div class="aset"><div><b>' + title + '</b><p>' + text + '</p></div><button class="aswitch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-act="admset" data-v="' + key + '"><i></i><span class="sr">' + title + '</span></button></div>'; };
   return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Settings</h2><p class="admsub">Signed in as ' + esc(AUTH.email === ADMIN_LOGIN ? 'the desk' : AUTH.email) + '.</p></div></div>'
     + '<section class="apanel" style="margin-top:28px">'
     + sw('moderation', 'Approve new events before they go live', 'When this is on, events added by visitors wait in Requests until you approve them. When it is off, they are published straight away, like Wikipedia.')
     + sw('ask_role', 'Ask visitors who they are', 'A small, optional question on the site (“What brings you here?”: brand, retailer, journalist, content creator, organiser, collector). Answers are anonymous and feed the Audience tab.')
+    + sw('require_account', 'Only signed-in members can add an event', 'Stronger protection against impersonation: the person adding an event must first confirm their email address. Leave it off to keep adding an event as easy as possible.', false)
     + '</section>'
     + '<section class="apanel"><h3>Access code</h3><p class="admmut" style="margin:6px 0 0">The code used to open this desk. Choose at least 8 characters and keep it for the team only.</p>'
     + '<form id="admcode" class="admlog" style="margin-top:16px"><label><span class="sr">New code</span><input class="field" type="password" name="c1" placeholder="New code" minlength="8" autocomplete="new-password" required></label><label><span class="sr">Repeat the new code</span><input class="field" type="password" name="c2" placeholder="Repeat it" minlength="8" autocomplete="new-password" required></label><button class="abtn pri" type="submit">Change the code</button></form><p class="err" id="admcerr" role="alert" style="margin:10px 0 0"></p></section>'
@@ -1114,12 +1267,30 @@ function admEdit(id) {
     + '<div class="frow" style="gap:16px">' + fld('venue', 'Venue') + fld('city', 'City') + '</div><div class="frow" style="gap:16px">' + fld('org', 'Organiser') + fld('exh', 'Exhibitors') + '</div>'
     + '<div class="frow" style="gap:16px">' + fld('site', 'Official website', 'url') + '</div><div class="frow" style="gap:16px">' + fld('purl', 'Press accreditation page', 'url') + fld('pmail', 'Press contact email', 'email') + '</div>'
     + '<div class="frow" style="gap:16px;align-items:flex-end">' + fld('lat', 'Latitude (map)', 'number', ' step="any"') + fld('lon', 'Longitude (map)', 'number', ' step="any"') + '<button type="button" class="abtn" data-act="admgeo" style="margin-bottom:4px">Find from city</button></div>'
-    + '<label class="lbl2">Description<textarea class="field" name="desc" rows="3" maxlength="300">' + esc(e.desc || '') + '</textarea></label>'
+    + '<div class="frow" style="gap:16px">' + fld('addr', 'Address') + '</div>'
+    + '<div class="frow" style="gap:16px"><label class="lbl2" style="flex:1 1 160px">Domain<select class="field" name="dom">' + [['', '—'], ['watches', 'Watches'], ['jewellery', 'Jewellery'], ['both', 'Watches & jewellery']].map(([v, l]) => '<option value="' + v + '"' + ((e.dom || '') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label><label class="lbl2" style="flex:1 1 120px">Public admission<input class="field" name="fee" type="number" min="0" step="any" placeholder="Free" value="' + (e.fee != null ? e.fee : '') + '"></label><label class="lbl2" style="flex:0 1 110px">Currency<select class="field" name="cur">' + CURRENCIES.map((c) => '<option' + ((e.cur || 'CHF') === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label></div>'
+    + '<label class="lbl2">How to get press accreditation<textarea class="field" name="pinfo" rows="2" maxlength="600">' + esc(e.pinfo || '') + '</textarea></label>'
+    + '<label class="lbl2">Exhibiting brands <span style="font-weight:400;color:var(--muted)">(one per line)</span><textarea class="field" name="brands" rows="4" maxlength="6000">' + esc((e.brands || []).join('\n')) + '</textarea></label>'
+    + '<label class="lbl2">Description<textarea class="field" name="desc" rows="3" maxlength="1500">' + esc(e.desc || '') + '</textarea></label>'
     + '<div style="display:flex;flex-wrap:wrap;gap:10px">' + ck('tbc', 'Dates to be confirmed') + ck('free', 'Free entry') + ck('closed', 'Trade only') + '</div>'
-    + '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px"><button type="button" class="abtn" data-act="admclose">Cancel</button><button type="submit" class="abtn pri">Save changes</button></div></form>';
+    + '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px"><button type="button" class="abtn" data-act="admclose">Cancel</button><button type="submit" class="abtn pri">Save changes</button></div>'
+    + '<section class="ahist"><h3>History</h3><div id="admhist" class="admmut">Loading…</div></section></form>';
   document.body.appendChild(o); o.addEventListener('click', (x) => { if (x.target === o) o.remove(); });
   setTimeout(() => o.querySelector('input').focus(), 30);
+  admHist(id);
 }
+async function admHist(id) {
+  const box = document.getElementById('admhist'); if (!box) return;
+  let rows = []; try { rows = await api.changes(id); } catch (x) { box.textContent = 'History not available.'; return; }
+  ADM.hist = rows || [];
+  if (!ADM.hist.length) { box.textContent = 'No change recorded yet.'; return; }
+  const mem = {}; ADM.members.forEach((m) => { mem[m.id] = m; });
+  const val = (v) => { const s = v == null ? '–' : typeof v === 'object' ? JSON.stringify(v) : String(v); return esc(s.length > 60 ? s.slice(0, 60) + '…' : s); };
+  box.innerHTML = ADM.hist.map((h, i) => { const who = h.by_admin ? 'The team' : (mem[h.user_id] ? (mem[h.user_id].email || 'Organiser') : 'Organiser');
+    const f = h.fields.filter((k) => !/^(gallery|pending_change)$/.test(k));
+    return '<div class="ahrow"><div><b>' + esc(who) + '</b> <span>' + new Date(h.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span><ul>' + (f.length ? f : h.fields).slice(0, 6).map((k) => '<li>' + esc(k.replace(/_/g, ' ')) + ': <s>' + val(h.before[k]) + '</s> → ' + val(h.after[k]) + '</li>').join('') + '</ul></div><button type="button" class="abtn" data-act="admrevert" data-i="' + i + '" data-id="' + id + '">Revert</button></div>'; }).join('');
+}
+
 async function admLoad() {
   const s = await api.session(); AUTH.checked = true;
   if (!s) { Object.assign(AUTH, { ok: false, email: '', contacts: {} }); return; }
@@ -1149,7 +1320,7 @@ function openFeedback(kind) {
   o.innerHTML = '<div class="tcard acard"><button class="tx" data-act="fbclose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="abody" style="text-align:left">'
     + '<div class="tstep">Feedback</div><h2 id="fbt">Help us make it <em>better.</em></h2><p>The Watch Calendar is built together. Tell us what to improve, what is wrong or what is missing: every message is read by the team.</p>'
     + '<div class="alab">It is about…</div><div class="achips">' + FBK.map(([k, l]) => '<button class="achip' + (FBKIND === k ? ' on' : '') + '" data-act="fbkind" data-v="' + k + '" aria-pressed="' + (FBKIND === k) + '">' + l + '</button>').join('') + '</div>'
-    + '<label class="alab" for="fb-msg">Your message</label><textarea class="ain eta" id="fb-msg" rows="5" maxlength="2000" placeholder="' + ({ idea: 'What would make the calendar more useful for you?', problem: 'What happened, and on which page?', missing: 'Name of the event, dates and city, with a link if you have one', other: 'Tell us anything' })[FBKIND] + '"></textarea>'
+    + '<label class="alab" for="fb-msg">Your message</label><textarea class="ain eta" id="fb-msg" rows="5" maxlength="2000" placeholder="' + ({ idea: 'What would make the calendar more useful for you?', problem: location.pathname.startsWith('/event/') ? 'What is wrong with this listing? Wrong dates, a fake organiser, a broken link…' : 'What happened, and on which page?', missing: 'Name of the event, dates and city, with a link if you have one', other: 'Tell us anything' })[FBKIND] + '"></textarea>'
     + '<label class="alab" for="fb-mail">Your email <span style="text-transform:none;letter-spacing:0;color:var(--muted)">(optional, if you would like an answer)</span></label><input class="ain" id="fb-mail" type="email" autocomplete="email" placeholder="name@company.com" value="' + esc(USER ? USER.email : '') + '">'
     + '<p class="aerr" id="fberr" role="alert"></p><button class="abtn anv" data-act="fbsend">Send</button></div></div>';
   setTimeout(() => { const i = document.getElementById('fb-msg'); if (i) i.focus(); }, 60);
@@ -1345,15 +1516,16 @@ function route() {
   if (p.startsWith('/event/')) { const id = decodeURIComponent(p.slice(7)); const e = byId[id]; app.innerHTML = pageEvent(id); setMeta((e ? e.n + ' · ' : 'Event not found · ') + H, e ? e.n + ': ' + range(e.s, e.e) + ', ' + place(e) + '. ' + (e.desc || 'Dates, venue and official website.') : ''); if (e) eventJsonLd(e); tickCountdown(); }
   else if (p === '/agenda') { app.innerHTML = pageAgenda(); renderAgenda(); setMeta('Agenda · ' + H, 'Month-by-month agenda of watch fairs, collector shows, auctions and watch weeks worldwide.'); }
   else if (p === '/map') { if (GLM.api) { GLM.api.destroy(); GLM.api = null; } app.innerHTML = pageMap(); updateMap(); setMeta('World map · ' + H, 'Explore watch fairs and events around the world on an interactive map.'); }
-  else if (p === '/add') { app.innerHTML = pageAdd(); window.__addT = Date.now(); setMeta('Add your event · ' + H, 'Organisers: list your watch fair or event for free in a few minutes.'); const f = document.getElementById('addf'); if (USER && f && f.email) f.email.value = USER.email; }
+  else if (p === '/add') { app.innerHTML = pageAdd(); addAdapt(); window.__addT = Date.now(); setMeta('Add your event · ' + H, 'Organisers: list your watch fair or event for free in a few minutes.'); const f = document.getElementById('addf'); if (USER && f && f.email) f.email.value = USER.email; }
   else if (p.startsWith('/account/event/')) { app.innerHTML = pageEditor(decodeURIComponent(p.slice(15))); setMeta('Manage your event · ' + H, ''); }
   else if (p === '/account') { app.innerHTML = pageAccount(); setMeta('Your account · ' + H, 'Your account on The Watch Calendar: saved events and profile.'); }
   else if (p === '/past') { app.innerHTML = pagePast(); renderPast(); setMeta('Past events · ' + H, 'The watch fairs, auctions and events of the last eighteen months, with their dates and official links.'); }
   else if (p === '/guide') { app.innerHTML = pageGuideBody(header, footer); setMeta('How it works · ' + H, 'A two-minute guide to The Watch Calendar: the world map, the calendar, the agenda, event pages and adding your own event.'); }
-  else if (p === '/about') { app.innerHTML = pageAbout(); setMeta('About · ' + H, 'An open-source, collaborative calendar for the watch world. An initiative of 289 Consulting.'); }
+  else if (p === '/brands') { app.innerHTML = pageBrands(); renderBrands(); setMeta('Brands · ' + H, 'Find every watch fair and watch week where your favourite brand exhibits.'); }
+  else if (p === '/about') { app.innerHTML = pageAbout(); setMeta('About · ' + H, 'A curated, community-built calendar for the watch world. An initiative of 289 Consulting.'); }
   else if (p === '/legal') { app.innerHTML = pageLegal(); setMeta('Legal & privacy · ' + H, 'Legal notice, terms of publication and privacy policy of The Watch Calendar.'); }
   else if (p === '/admin') { if (!AUTH.checked) { AUTH.checked = true; admLoad().then(() => { if (AUTH.ok) route(); }); } app.innerHTML = pageAdmin(); renderAdmRows(); setMeta('Admin · ' + H); }
-  else if (p === '/') { app.innerHTML = pageHome(); heroStart(); renderList(); setMeta(H + ' · The international watch fair calendar', 'The open-source, collaborative calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.'); countUp(); }
+  else if (p === '/') { app.innerHTML = pageHome(); heroStart(); renderList(); setMeta(H + ' · The international watch fair calendar', 'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.'); countUp(); }
   else { app.innerHTML = pageNotFound(); setMeta('Page not found · ' + H); }
   if (!firstLoad) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   tickClock(); tickHeroCD(); observe(); parallax();
@@ -1383,7 +1555,7 @@ document.addEventListener('click', (ev) => {
   if (a === 'search') { openSearch(); return; }
   if (a === 'zoom') { const e = byId[t.dataset.id], gl = [{ src: e.img, alt: e.alt }].concat(e.gal || []), g = gl[+t.dataset.i + (t.dataset.cover ? 0 : 1)]; const o = document.createElement('div'); o.className = 'lbx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', g.alt); o.innerHTML = '<img src="' + g.src + '" alt="' + esc(g.alt) + '"><p>Photo ' + esc(e.credit || '') + ' · click to close</p>'; o.addEventListener('click', () => o.remove()); document.body.appendChild(o); return; }
   if (a === 'admf') { ADMF.f = v; document.querySelectorAll('[data-act=admf]').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); }); renderAdmRows(); return; }
-  if (a === 'fb') { ev.preventDefault(); openFeedback(); return; }
+  if (a === 'fb') { ev.preventDefault(); openFeedback(t.dataset.v); return; }
   if (a === 'fbbg') { if (ev.target === t) closeFeedback(); return; }
   if (a === 'fbclose') { closeFeedback(); return; }
   if (a === 'fbkind') { FBKIND = v; document.querySelectorAll('[data-act=fbkind]').forEach((b) => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); const m = document.getElementById('fb-msg'); if (m) m.placeholder = ({ idea: 'What would make the calendar more useful for you?', problem: 'What happened, and on which page?', missing: 'Name of the event, dates and city, with a link if you have one', other: 'Tell us anything' })[v]; return; }
@@ -1391,6 +1563,8 @@ document.addEventListener('click', (ev) => {
   if (a === 'admfbf') { ADM.fbf = v; admRefresh(); return; }
   if (a === 'admfbdone') { const f = ADM.fb.find((x) => String(x.id) === t.dataset.id); const st = f.status === 'done' ? 'new' : 'done'; api.setFeedback(f.id, { status: st }).then(() => { f.status = st; toast(st === 'done' ? 'Marked as done' : 'Reopened'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
   if (a === 'admfbdel') { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Click again to delete'; return; } const id = +t.dataset.id; api.delFeedback(id).then(() => { ADM.fb = ADM.fb.filter((x) => x.id !== id); admRefresh(); }); return; }
+  if (a === 'admchg') { const e = byId[t.dataset.id]; if (!e || !e.pend) return; const yes = v === '1'; const patch = yes ? Object.assign({}, e.pend, { pending_change: null, updated_on: today() }) : { pending_change: null }; api.updateEvent(e.id, patch).then(() => loadEvents()).then(() => { toast(yes ? 'Change applied' : 'Change refused'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
+  if (a === 'admrevert') { const h = (ADM.hist || [])[+t.dataset.i]; if (!h) return; const patch = {}; h.fields.forEach((k) => { patch[k] = h.before[k]; }); api.updateEvent(t.dataset.id, patch).then(() => loadEvents()).then(() => { toast('Change reverted'); admHist(t.dataset.id); }, (x) => toast('Could not revert: ' + ((x && x.message) || 'error'))); return; }
   if (a === 'admclaim') { const c = ADM.claims.find((x) => String(x.id) === t.dataset.id); const yes = v === '1'; api.decideClaim(c, yes).then(() => { c.status = yes ? 'approved' : 'rejected'; toast(yes ? 'Approved: the organiser can now edit the listing' : 'Request refused'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
   if (a === 'admmcsv') { admMembersCsv(); return; }
   if (a === 'admtab') { ADM.tab = v; if (v === 'aud' && !ADM.stats) admLoadStats(); admRefresh(); return; }
@@ -1399,7 +1573,7 @@ document.addEventListener('click', (ev) => {
   if (a === 'admundo') { admSet(t.dataset.id, { hid: true, rev: false, ver: false }).then(() => { toast('Back in Requests'); admRefresh(); }, () => {}); return; }
   if (a === 'admdays') { ADM.days = +v; ADM.stats = null; admLoadStats(); admRefresh(); return; }
   if (a === 'admprole') { ADM.prole = v; admRefresh(); return; }
-  if (a === 'admset') { const k = v, nv = PUB[k] === false; api.setSetting(k, nv).then(() => { PUB[k] = nv; toast(nv ? 'Turned on' : 'Turned off'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
+  if (a === 'admset') { const k = v, nv = k === 'require_account' ? PUB[k] !== true : PUB[k] === false; api.setSetting(k, nv).then(() => { PUB[k] = nv; toast(nv ? 'Turned on' : 'Turned off'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
   if (a === 'admcsv') { admCsv(); return; }
   if (a === 'admcopy') { const m = [...new Set(admPeopleRows().map((p) => p.email))].join(', '); if (navigator.clipboard) navigator.clipboard.writeText(m).then(() => toast(m ? 'Emails copied' : 'No email yet')); return; }
   if (a === 'admmode') { ADM.emailLogin = !ADM.emailLogin; route(); return; }
@@ -1440,9 +1614,13 @@ document.addEventListener('click', (ev) => {
   if (a === 'gjump') { ev.preventDefault(); const c = document.getElementById(v); if (c) { c.scrollIntoView({ behavior: 'smooth' }); history.replaceState({}, '', '#' + v); } return; }
   if (a === 'scroll') { ev.preventDefault(); const c = document.getElementById('calendar'); if (c) c.scrollIntoView({ behavior: 'smooth' }); return; }
   if (a === 'type') { F.type = v; F.autoMonth = true; renderList(); return; }
+  if (a === 'addphdel') { ADD.photos.splice(+t.dataset.i, 1); const ph = document.getElementById('addph'); if (ph) ph.innerHTML = addPhotosHtml(); return; }
+  if (a === 'what') { F.what = v; renderList(); return; }
+  if (a === 'region') { F.region = v; F.country = ''; renderList(); return; }
+  if (a === 'month') { F.month = v; renderList(); return; }
   if (a === 'mtab') { F.month = v; F.autoMonth = false; renderList(); if (t.dataset.top) { const w = document.querySelector('.mtabs-wrap'); if (w) window.scrollTo({ top: w.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' }); } return; }
   if (a === 'tog') { F[v] = !F[v]; F.autoMonth = true; renderList(); return; }
-  if (a === 'reset') { Object.assign(F, { q: '', country: '', month: '', size: '', type: 'all', open: false, free: false, mine: false, autoMonth: true }); route(); return; }
+  if (a === 'reset') { Object.assign(F, { q: '', country: '', month: '', region: '', what: 'all', size: '', type: 'all', open: false, free: false, mine: false, autoMonth: true }); renderList(); return; }
   if (a === 'star') { const id = t.dataset.id; if (saved[id]) delete saved[id]; else { saved[id] = 1; track('save', { event_id: id }); } store.set(saved); toast(saved[id] ? 'Saved' : 'Removed'); if (document.getElementById('list')) renderList(); else route(); return; }
   if (a === 'copy') { try { navigator.clipboard.writeText(location.href).then(() => toast('Link copied'), () => toast('Copy the address from your browser bar')); } catch (x) { toast('Copy the address from your browser bar'); } return; }
   if (a === 'icsall') { const l = mySaved(); if (!l.length) return; downloadIcs(l, 'my-watch-agenda.ics'); return; }
@@ -1466,9 +1644,17 @@ document.addEventListener('input', (ev) => {
   const f = ev.target.dataset && ev.target.dataset.f;
   if (f) { F[f] = ev.target.value; F.autoMonth = true; renderList(); }
   if (ev.target.id === 'sq') { renderSearch(ev.target.value); clearTimeout(window.__sqT); const qv = ev.target.value.trim(); if (qv.length >= 3) window.__sqT = setTimeout(() => track('search', { q: qv.slice(0, 80) }), 1500); return; }
+  if (ev.target.id === 'brq') { BR.q = ev.target.value; if (location.search) history.replaceState({}, '', '/brands'); renderBrands(); return; }
   if (ev.target.id === 'admpq') { ADM.pq = ev.target.value; const y = window.scrollY; route(); window.scrollTo(0, y); const i = document.getElementById('admpq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
   if (ev.target.id === 'admq') { ADMF.q = ev.target.value; renderAdmRows(); return; }
+  if (ev.target.form && ev.target.form.id === 'addf' && ev.target.name === 'addr') ev.target.dataset.touched = '1';
   if (ev.target.name === 'desc') { const c = document.getElementById('cc'); if (c) c.textContent = ev.target.value.length + ' / 300'; }
+});
+document.addEventListener('change', async (ev) => {
+  const t = ev.target;
+  if (t.form && t.form.id === 'addf' && /^(ty|aud|adm|dom)$/.test(t.name)) addAdapt();
+  if (t.form && t.form.id === 'addf' && /^(venue|city|country)$/.test(t.name)) addGeo();
+  if (t.id === 'addfiles') { const list = [...t.files].filter((x) => /^image\//.test(x.type) && x.size < 15e6).slice(0, 4 - ADD.photos.length); for (const x of list) ADD.photos.push(await readImage(x)); const ph = document.getElementById('addph'); if (ph) ph.innerHTML = addPhotosHtml(); }
 });
 document.addEventListener('change', (ev) => { const f = ev.target.dataset && ev.target.dataset.f; if (f) { F[f] = ev.target.value; F.autoMonth = true; renderList(); } });
 document.addEventListener('submit', (ev) => {
@@ -1476,7 +1662,7 @@ document.addEventListener('submit', (ev) => {
   if (ev.target.id === 'nlf') { const i = ev.target.querySelector('input'); if (!i.value || !i.checkValidity()) { i.focus(); toast('Please enter a valid email'); return; } const nf = ev.target; api.subscribe(i.value.trim()).then(() => { nf.innerHTML = '<div style="display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:4px;background:var(--surface)"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle class="ck-c" cx="32" cy="32" r="28" stroke="#B8975A" stroke-width="2"/><path class="ck-p" d="M21 33l7.5 7.5L44 25" stroke="#0F1B2D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div style="font-size:16px;font-weight:600">You’re on the list.</div><div style="margin-top:4px;font-size:14px;color:var(--muted)">We’ll send you the next monthly overview.</div></div></div>'; }).catch(() => toast('Sorry, please try again later')); return; }
   if (ev.target.id === 'admlog') { const f = ev.target; document.getElementById('admerr').textContent = ''; const em = ADM.emailLogin && f.email ? f.email.value.trim() : (DEMO ? 'demo@thewatchcalendar.test' : ADMIN_LOGIN); api.signIn(em, f.pw.value).then(admLoad).then(() => { if (!AUTH.ok) { api.signOut(); document.getElementById('admerr').textContent = 'This account is not on the team list.'; } else { USER = null; renderMe(); ADM.tab = admPending().length ? 'req' : ADM.tab; route(); } }, () => { document.getElementById('admerr').textContent = ADM.emailLogin ? 'Wrong email or password.' : 'Wrong code.'; f.pw.select(); }); return; }
   if (ev.target.id === 'admcode') { const f = ev.target, e = document.getElementById('admcerr'); e.textContent = ''; if (f.c1.value !== f.c2.value) { e.textContent = 'The two codes are different.'; return; } api.setCode(f.c1.value).then(() => { f.reset(); toast('New code saved'); }, (x) => { e.textContent = 'Could not change the code (' + ((x && x.message) || 'error') + ').'; }); return; }
-  if (ev.target.id === 'admef') { const f = ev.target, id = f.dataset.id, ed = {}; ['n', 's', 'e', 'venue', 'city', 'org', 'exh', 'site', 'purl', 'pmail', 'desc'].forEach((k) => { ed[k] = f[k].value.trim(); }); ed.lat = f.lat.value === '' ? null : +f.lat.value; ed.lon = f.lon.value === '' ? null : +f.lon.value; ['tbc', 'free', 'closed'].forEach((k) => { ed[k] = f[k].checked; }); if (!ed.n || !ed.s || !ed.e || ed.e < ed.s) { toast('Check the name and dates'); return; } ed.cityLabel = ed.city; admSet(id, { edit: ed, rev: true }).then(() => { const o = document.getElementById('admedit'); if (o) o.remove(); toast('Listing updated'); admRefresh(); }, () => {}); return; }
+  if (ev.target.id === 'admef') { const f = ev.target, id = f.dataset.id, ed = {}; ['n', 's', 'e', 'venue', 'city', 'org', 'exh', 'site', 'purl', 'pmail', 'desc', 'addr', 'pinfo', 'dom', 'cur'].forEach((k) => { ed[k] = f[k].value.trim(); }); ed.fee = f.fee.value === '' ? null : Math.max(0, +f.fee.value); ed.brands = [...new Set(f.brands.value.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean))].slice(0, 400); ed.lat = f.lat.value === '' ? null : +f.lat.value; ed.lon = f.lon.value === '' ? null : +f.lon.value; ['tbc', 'free', 'closed'].forEach((k) => { ed[k] = f[k].checked; }); if (!ed.n || !ed.s || !ed.e || ed.e < ed.s) { toast('Check the name and dates'); return; } ed.cityLabel = ed.city; admSet(id, { edit: ed, rev: true }).then(() => { const o = document.getElementById('admedit'); if (o) o.remove(); toast('Listing updated'); admRefresh(); }, () => {}); return; }
   if (ev.target.id === 'addf') { const f = ev.target; const bad = [...f.querySelectorAll('[required]')].find((x) => x.type === 'checkbox' ? !x.checked : !x.value || !x.checkValidity()); if (bad) { document.getElementById('adderr').textContent = 'Please complete the required fields (*) and confirm you represent the organiser.'; bad.focus(); return; } if (f.end.value < f.start.value) { document.getElementById('adderr').textContent = 'The end date must be after the start date.'; f.end.focus(); return; } if (f.website2.value || Date.now() - (window.__addT || 0) < 4000) { addDone({ n: f.name.value, id: '' }); return; } // bots: honeypot filled or form sent too fast
     const btn = document.getElementById('addbtn'); btn.disabled = true; btn.style.opacity = .6; document.getElementById('adderr').textContent = '';
     saveSub(f).then(addDone).catch((x) => { btn.disabled = false; btn.style.opacity = 1; document.getElementById('adderr').textContent = 'Sorry, the event could not be published (' + (x && x.message ? x.message : 'network error') + '). Please check the dates and website, then try again.'; }); }

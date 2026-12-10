@@ -73,6 +73,12 @@ function supabaseApi() {
     async saveProfile(p) { const { data } = await sb.auth.getUser(); ok(await sb.from('profiles').upsert(Object.assign({ id: data.user.id, updated_at: new Date().toISOString() }, p))); },
     async setSaved(event_id, on) { const { data } = await sb.auth.getUser(); const uid = data.user.id; if (on) { const r = await sb.from('saved_events').insert({ user_id: uid, event_id }); if (r.error && r.error.code !== '23505') throw r.error; } else ok(await sb.from('saved_events').delete().eq('user_id', uid).eq('event_id', event_id)); },
     async claim(event_id, message) { const { data } = await sb.auth.getUser(); ok(await sb.from('event_claims').insert({ user_id: data.user.id, event_id, message: message || null })); },
+    async uploadPending(dataUrl) {
+      const blob = await (await fetch(dataUrl)).blob(); const path = 'pending/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.jpg';
+      ok(await sb.storage.from('event-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
+      return sb.storage.from('event-photos').getPublicUrl(path).data.publicUrl;
+    },
+    async changes(event_id) { return ok(await sb.from('event_changes').select('*').eq('event_id', event_id).order('at', { ascending: false }).limit(30)); },
     async uploadPhoto(event_id, dataUrl) {
       const blob = await (await fetch(dataUrl)).blob(); const path = event_id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg';
       ok(await sb.storage.from('event-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
@@ -132,6 +138,8 @@ function demoApi() {
     async setSaved(id, on) { const s = state(); s.me.saved = s.me.saved.filter((x) => x !== id).concat(on ? [id] : []); save(s); },
     async claim(id) { const s = state(); s.me.claims[id] = 'pending'; s.claims = (s.claims || []).concat({ id: Date.now(), user_id: 'demo-member', event_id: id, status: 'pending', created_at: new Date().toISOString() }); save(s); },
     async uploadPhoto(id, dataUrl) { return dataUrl; },
+    async uploadPending(dataUrl) { return dataUrl; },
+    async changes() { return []; },
     async deleteMe() { const s = state(); delete s.me; save(s); },
     async sendFeedback(row) { const s = state(); s.fb = (s.fb || []).concat(Object.assign({ id: Date.now(), at: new Date().toISOString(), status: 'new' }, row)); save(s); },
     async feedback() { return (state().fb || []).slice().reverse(); },
