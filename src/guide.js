@@ -66,16 +66,16 @@ export function guideArt(kind) {
 
 /* ---------- home block: three ways to explore ---------- */
 const CARDS = [
-  ['map', '/map', '01', 'The map', 'Spin around the watch world.', ['Click a gold country to fly in', 'Pick a city to see what is on', 'Scroll to zoom, drag to explore'], 'Try the map'],
-  ['ag', '/agenda', '02', 'The agenda', 'The whole year, like your own diary.', ['Each bar is an event, its length is its duration', 'Spot the busy weeks ⚡ at a glance', 'Click a bar, add it to your calendar'], 'Try the agenda'],
-  ['cal', '/#calendar', '03', 'The list', 'Every event in one list, filtered your way.', ['Search a fair, a city, an organiser', 'Filter by type, country or size', 'Open any event for every detail'], 'Try the list']
+  ['cal', '/events', '01', 'What?', 'Watches, jewellery, or both.', ['Choose watches or jewellery', 'Narrow it down by region or country', 'Search a fair, a city or a brand'], 'Find events'],
+  ['map', '/map', '02', 'Where?', 'Spin around the watch world.', ['Click a gold country to fly in', 'Pick a city to see what is on', 'Scroll to zoom, drag to explore'], 'Open the map'],
+  ['ag', '/agenda', '03', 'When?', 'The whole year, like your own diary.', ['Each bar is an event, its length is its duration', 'Spot the busy weeks ⚡ at a glance', 'Click a bar, add it to your calendar'], 'Open the agenda']
 ];
 export function homeGuide() {
-  return '<section class="gband" id="guide"><div class="wrap gd">'
-    + '<div class="eyebrow reveal">Three ways to explore</div>'
-    + '<div class="reveal" style="margin-top:4px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px"><h2 class="sec">One calendar, <em class="g">three ways to see it.</em></h2>'
-    + '<p style="margin:0;max-width:340px;color:var(--muted);font-size:16px;line-height:1.6">Click around, zoom in, filter, save. Nothing can break, so go ahead and play.</p></div>'
-    + '<div class="ways">' + CARDS.map(([k, href, n, t, d, steps, cta], i) => '<a href="' + href + '" class="way reveal" data-w="' + k + '" style="--d:' + (i * 120) + 'ms"' + (href === '/#calendar' ? ' data-act="scroll"' : '') + '>'
+  return '<section class="gband" id="calendar" style="scroll-margin-top:20px"><div class="wrap gd">'
+    + '<div class="eyebrow reveal">Three questions to explore</div>'
+    + '<div class="reveal" style="margin-top:4px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px"><h2 class="sec">What, where, <em class="g">when?</em></h2>'
+    + '<p style="margin:0;max-width:340px;color:var(--muted);font-size:16px;line-height:1.6">Start with what you are looking for, then find it on the map or in the agenda.</p></div>'
+    + '<div class="ways">' + CARDS.map(([k, href, n, t, d, steps, cta], i) => '<a href="' + href + '" class="way reveal" data-w="' + k + '" style="--d:' + (i * 120) + 'ms"' + '' + '>'
       + '<div class="wart">' + guideArt(k) + '</div>'
       + '<div class="wbody"><div class="wn">' + n + '</div><h3>' + t + '</h3><p>' + d + '</p>'
       + '<ol>' + steps.map((x) => '<li>' + x + '</li>').join('') + '</ol>'
@@ -94,7 +94,7 @@ function extra(icon, t, d) {
 
 /* ---------- guided tour (header "?" button) ---------- */
 const TOUR = [
-  ['cal', 'Three questions', 'What are you looking for: watches, jewellery or both? Where: a region or the whole world? When: pick one of the next twelve months. The matching events appear right away.', '/#calendar', 'Start exploring'],
+  ['cal', 'Three questions', 'What are you looking for: watches, jewellery or both? Where: a region or the whole world? When: pick one of the next twelve months. The matching events appear right away.', '/events', 'Start exploring'],
   ['map', 'The map', 'Fly around the watch world. Gold countries have events: click one, pick a city, and every fair there is right in front of you. Scroll to zoom, drag to move.', '/map', 'Try the map'],
   ['brands', 'Follow a brand', 'Looking for a maison? Search it on the Brands page to see every fair where it exhibits.', '/brands', 'Open Brands'],
   ['event', 'Keep and share', 'Add any event to Google, Apple or Outlook in one click, or share it with a friend on LinkedIn or WhatsApp.', null, null],
@@ -126,7 +126,7 @@ const SECTIONS = [
     ['What?', 'Watches, jewellery, or both. Fairs, watch weeks and awards are all included.'],
     ['Where?', 'Choose a region (Europe, Middle East, Asia-Pacific, Americas) or keep the whole world.'],
     ['When?', 'Pick one of the next twelve months, or keep them all. The results update straight away.']
-  ], ['Prefer to type? Press <kbd>/</kbd> from any page to search a fair, a city or an organiser.'], ['/#calendar', 'Start exploring']],
+  ], ['Prefer to type? Press <kbd>/</kbd> from any page to search a fair, a city or an organiser.'], ['/events', 'Find events']],
   ['brands', 'Brands', 'Where to see your maison.', 'brands', [
     ['Search a brand', 'Type its name on the Brands page: you see every upcoming fair where it exhibits.'],
     ['From an event', 'On an event page, the exhibiting brands are listed. Click one to see its other fairs.']
