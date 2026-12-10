@@ -45,4 +45,3 @@ supabase/seed.sql       initial listings for the database
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon public key (safe to expose) |
 | `VITE_SITE_URL` | Public address, e.g. `https://www.example.com` |
 | `VITE_CONTACT_EMAIL` | Contact email shown on About and Legal |
-| `VITE_REPO_URL` | Link to this repository (footer "Open source") |
