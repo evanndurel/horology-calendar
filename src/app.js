@@ -4,6 +4,9 @@ import MAP from './map.json';
 import { geoNaturalEarth1 } from 'd3-geo';
 import { homeGuide, pageGuideBody, tourHTML, TOUR_LEN } from './guide.js';
 
+// Experiment: ?theme=edition switches to the Edition look (kept for this browser); ?theme=classic switches back.
+(() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'edition' ? 'edition' : ''); if (localStorage.getItem('twc-theme') === 'edition') document.documentElement.dataset.theme = 'edition'; } catch (x) {} })();
+
 const D = { map: { base: Object.values(MAP.c).join(''), hi: MAP.c }, box: MAP.box };
 const BASE_PATHS = Object.values(MAP.c).map((d) => '<path d="' + d + '"/>').join('');
 const PROJ = geoNaturalEarth1().fitExtent([[10, 10], [990, 490]], { type: 'Sphere' });
