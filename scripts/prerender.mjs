@@ -1,0 +1,45 @@
+// After the build: one small HTML file per event page, with its own title,
+// description, share preview (Open Graph) and schema.org Event data, so links
+// shared on WhatsApp, LinkedIn or Google show the event and not the home page.
+// The page still loads the normal app, which takes over in the browser.
+import fs from 'fs';
+import { site, loadEvents } from './site.mjs';
+const base = fs.readFileSync('dist/index.html', 'utf8');
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const abs = (u) => !u ? site + '/og.png' : /^https?:/.test(u) ? u : site + (u.startsWith('/') ? '' : '/') + u;
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const when = (s, e) => { const a = new Date(s + 'T12:00:00Z'), b = new Date((e || s) + 'T12:00:00Z');
+  return a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear()
+    ? (a.getUTCDate() === b.getUTCDate() ? '' : a.getUTCDate() + '–') + b.getUTCDate() + ' ' + MON[b.getUTCMonth()] + ' ' + b.getUTCFullYear()
+    : a.getUTCDate() + ' ' + MON[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()] + ' ' + b.getUTCFullYear(); };
+function page(path, title, desc, image, ld) {
+  let h = base;
+  const set = (re, val) => { h = h.replace(re, val); };
+  set(/<title>[^<]*<\/title>/, '<title>' + esc(title) + '</title>');
+  set(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">');
+  set(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(title) + '">');
+  set(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(desc) + '">');
+  set(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + esc(abs(image)) + '">\n<meta property="og:url" content="' + esc(site + path) + '">\n<link rel="canonical" href="' + esc(site + path) + '">'
+    + (ld ? '\n<script type="application/ld+json" id="ldjson">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>' : ''));
+  return h;
+}
+const events = await loadEvents('id,name,start_date,end_date,venue,city,country,address,description,website,organiser,image_url,trade_only,free_entry,dates_tbc');
+let n = 0;
+for (const e of events) {
+  if (!/^[a-z0-9-]+$/.test(e.id)) continue;
+  const place = [e.venue, e.city].filter(Boolean).join(', ');
+  const desc = (when(e.start_date, e.end_date) + (place ? ' · ' + place : '') + '. ' + (e.description || 'Dates, venue and access, checked by our team and linked to the official website.')).slice(0, 300);
+  const ld = { '@context': 'https://schema.org', '@type': 'Event', name: e.name, startDate: e.start_date, endDate: e.end_date || e.start_date,
+    eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: e.venue || e.city, address: { '@type': 'PostalAddress', streetAddress: e.address || undefined, addressLocality: e.city, addressCountry: e.country || undefined } },
+    image: [abs(e.image_url)], description: e.description || undefined, url: site + '/event/' + e.id,
+    organizer: e.organiser ? { '@type': 'Organization', name: e.organiser, url: e.website || undefined } : undefined };
+  fs.mkdirSync('dist/event/' + e.id, { recursive: true });
+  fs.writeFileSync('dist/event/' + e.id + '/index.html', page('/event/' + e.id, e.name + ' · The Watch Calendar', desc, e.image_url, ld));
+  n++;
+}
+// The home page: absolute share image and address.
+fs.writeFileSync('dist/index.html', page('/', 'The Watch Calendar · The international watch fair calendar',
+  'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.', '/og.png',
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'The Watch Calendar', url: site + '/' }));
+console.log('prerender:', n, 'event pages for', site);

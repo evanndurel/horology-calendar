@@ -3,7 +3,6 @@
 // Supabase database. Without them the site runs in "demo mode" from the bundled
 // seed data, and changes are kept in the visitor's own browser only.
 import { createClient } from '@supabase/supabase-js';
-import SEED from './seed.json';
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -111,6 +110,7 @@ function demoApi() {
   return {
     async listEvents() {
       const s = state();
+      const SEED = (await import('./seed.json')).default;
       return SEED.concat(s.added).map((r) => Object.assign({}, r, s.patch[r.id] || {}))
         .filter((r) => (signed || !r.hidden) && r.end_date >= since()).sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
     },

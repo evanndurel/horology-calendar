@@ -3,11 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "The international watch fair calendar. Free and open source. An initiative of 289 Consulting.",
+  "description": "The Watch Calendar: the curated, community-built calendar of watch fairs and events worldwide. An initiative of 289 Consulting.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/sitemap.mjs && vite build",
+    "build": "node scripts/sitemap.mjs && vite build && node scripts/prerender.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
