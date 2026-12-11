@@ -327,7 +327,14 @@ function tickCountdown() {
 const A = { mi: 0, sel: '', hidden: {} };
 function agMonths() { return [...new Set(upcoming().map((e) => e.s.slice(0, 7)))].sort(); }
 function pageAgenda() {
-  return '<section class="dark">' + header('agenda') + '<div class="wrap-l" style="padding-top:72px;padding-bottom:56px"><div class="eyebrow in">Agenda</div><h1 class="big in d1">Every fair, <em class="g">at a glance.</em></h1><div id="aghead"></div></div></section><main class="wrap-l" style="padding-top:48px;padding-bottom:120px" id="agbody"></main>' + footer(false);
+  return '<section class="dark">' + header('agenda') + '<div class="wrap-l" style="padding-top:72px;padding-bottom:56px"><div class="eyebrow in">Agenda</div><h1 class="big in d1">Every fair, <em class="g">at a glance.</em></h1><div id="aghead"></div></div></section><main class="wrap-l" style="padding-top:48px;padding-bottom:120px" id="agbody"></main>' + subscribeBand() + footer(false);
+}
+// Live feed: subscribe once, new and changed fairs appear in the person's own calendar app.
+function subscribeBand() {
+  const feed = location.host + '/calendar.ics';
+  const opt = (v, l) => '<a class="act" data-act="sub" data-v="' + v + '" href="' + (v === 'google' ? 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent('webcal://' + feed) : 'webcal://' + feed) + '"' + (v === 'google' ? ' target="_blank" rel="noopener"' : '') + '>' + l + '</a>';
+  return '<section style="border-top:1px solid var(--line)"><div class="wrap-l reveal subb"><div><div class="k">Live calendar</div><h2 class="sec" style="margin-top:14px">Every fair, <em class="g">in your own calendar.</em></h2><p style="margin:18px 0 0;font-size:16px;line-height:1.7;color:var(--muted);max-width:520px">Subscribe once. New fairs and date changes appear on their own, on your phone and computer.</p></div>'
+    + '<div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' + opt('apple', 'Apple') + opt('google', 'Google') + opt('outlook', 'Outlook') + '</div><button class="lnk" data-act="subcopy" data-v="https://' + feed + '" style="margin-top:14px;font-size:13px">Copy the feed address</button></div></div></section>';
 }
 function renderAgenda() {
   const months = agMonths(); A.mi = Math.max(0, Math.min(months.length - 1, A.mi));
@@ -1625,6 +1632,8 @@ document.addEventListener('click', (ev) => {
   if (a === 'reset') { Object.assign(F, { q: '', country: '', month: '', region: '', what: 'all', size: '', type: 'all', open: false, free: false, mine: false, autoMonth: true }); renderList(); return; }
   if (a === 'star') { const id = t.dataset.id; if (saved[id]) delete saved[id]; else { saved[id] = 1; track('save', { event_id: id }); } store.set(saved); toast(saved[id] ? 'Saved' : 'Removed'); if (document.getElementById('list')) renderList(); else route(); return; }
   if (a === 'copy') { try { navigator.clipboard.writeText(location.href).then(() => toast('Link copied'), () => toast('Copy the address from your browser bar')); } catch (x) { toast('Copy the address from your browser bar'); } return; }
+  if (a === 'sub') { track('ics', { q: 'feed:' + v }); return; }
+  if (a === 'subcopy') { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Feed address copied'), () => toast(v)); return; }
   if (a === 'icsall') { const l = mySaved(); if (!l.length) return; downloadIcs(l, 'my-watch-agenda.ics'); return; }
   if (a === 'ics') { track('ics', { event_id: t.dataset.id }); const e = byId[t.dataset.id]; const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Watch Calendar//EN', 'BEGIN:VEVENT', 'UID:' + e.id + '@thewatchcalendar', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + e.s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ISO(T(e.e) + DAY).replace(/-/g, ''), 'SUMMARY:' + e.n.replace(/,/g, '\\,'), 'LOCATION:' + place(e).replace(/,/g, '\\,'), 'URL:' + (e.site || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); const l = document.createElement('a'); l.href = url; l.download = e.id + '.ics'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); return; }
   if (a === 'agprev') { A.mi--; A.sel = ''; renderAgenda(); return; }
