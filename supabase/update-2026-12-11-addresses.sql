@@ -1,0 +1,23 @@
+update public.events set address='Route François-Peyrot 30, 1218 Le Grand-Saconnex' where venue='Palexpo' and address is null and end_date >= current_date;
+update public.events set address='1 Place de la Porte de Versailles, 75015 Paris' where venue='Paris Expo Porte de Versailles' and address is null and end_date >= current_date;
+update public.events set address='Messegelände, 81823 München' where venue='Messe München' and address is null and end_date >= current_date;
+update public.events set address='1 Expo Drive, Wan Chai, Hong Kong' where venue='Hong Kong Convention and Exhibition Centre' and address is null and end_date >= current_date;
+update public.events set address='Via dell''Oreficeria 16, 36100 Vicenza' where venue='Fiera di Vicenza' and address is null and end_date >= current_date;
+update public.events set address='Messeplatz 10, 4058 Basel' where venue='Messe Basel, Hall 2' and address is null and end_date >= current_date;
+update public.events set address='2-1 Nakase, Mihama-ku, Chiba 261-8550' where venue='Makuhari Messe' and address is null and end_date >= current_date;
+update public.events set address='3-11-1 Ariake, Koto-ku, Tokyo 135-0063' where venue='Tokyo Big Sight' and address is null and end_date >= current_date;
+update public.events set address='60 Ratchadaphisek Road, Khlong Toei, Bangkok 10110' where venue='Queen Sirikit National Convention Center' and address is null and end_date >= current_date;
+update public.events set address='10 Bayfront Avenue, Singapore 018956' where venue='Sands Expo & Convention Centre' and address is null and end_date >= current_date;
+update public.events set address='201 Sands Avenue, Las Vegas, NV 89169' where venue='The Venetian Expo' and address is null and end_date >= current_date;
+update public.events set address='3131 Las Vegas Blvd S, Las Vegas, NV 89109' where venue='Wynn Las Vegas' and address is null and end_date >= current_date;
+update public.events set address='3667 Las Vegas Blvd S, Las Vegas, NV 89109' where venue='Planet Hollywood' and address is null and end_date >= current_date;
+update public.events set address='Elverton Street, Westminster, London SW1P 2QW' where venue='Lindley Hall' and address is null and end_date >= current_date;
+update public.events set address='Shoreditch, London EC2A 3EY' where venue='Protein Studios' and address is null and end_date >= current_date;
+update public.events set address='Avenida del Partenón 5, 28042 Madrid' where venue='IFEMA Madrid' and address is null and end_date >= current_date;
+update public.events set address='Athens International Airport El. Venizelos, 190 19 Spata' where venue='Athens Metropolitan Expo' and address is null and end_date >= current_date;
+update public.events set address='Burj Park, The Dubai Mall, Downtown Dubai' where venue='Burj Park, Dubai Mall' and address is null and end_date >= current_date;
+update public.events set address='Joseph-Beuys-Ufer 33, 40479 Düsseldorf' where venue='Rheinterrasse Düsseldorf' and address is null and end_date >= current_date;
+update public.events set address='1901 Convention Center Drive, Miami Beach, FL 33139' where venue='Miami Beach Convention Center' and address is null and end_date >= current_date;
+update public.events set address='AsiaWorld-Expo (Hong Kong International Airport, Lantau) and HKCEC (1 Expo Drive, Wan Chai)' where venue='AsiaWorld-Expo + HKCEC' and address is null and end_date >= current_date;
+-- Dates confirmed on official sources (11 Dec 2026)
+update public.events set dates_tbc=false, updated_on=current_date where id in ('british-watchmakers-day-2027-2027-03','athens-international-jewellery-show-2027-02','iwjg-new-york-2027-04','iwjg-las-vegas-2027-05');
