@@ -135,6 +135,7 @@ function miniMap() {
   return '<svg viewBox="150 50 720 250" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="' + D.map.base + '" fill="#152338" stroke="#26364E" stroke-width="0.6" vector-effect="non-scaling-stroke"/>' + hi + pins + '</svg>' + (pulses ? '<svg viewBox="150 50 720 250" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">' + pulses + '</svg>' : '');
 }
 function pageHome() {
+  if (isEdition()) return pageHomeEdition();
   const up = upcoming(); const next = up[0];
   const countries = new Set(up.map((e) => e.country)).size;
   const hl = ['watches-and-wonders-geneva-2027-2027-04', 'time-on-show-paris-2027-2027-02', 'inhorgenta-munich-2027-2027-02'].map((id) => byId[id]).filter(Boolean);
@@ -331,6 +332,31 @@ function tickCountdown() {
 /* ---------------- AGENDA ---------------- */
 const A = { mi: 0, sel: '', hidden: {} };
 function agMonths() { return [...new Set(upcoming().map((e) => e.s.slice(0, 7)))].sort(); }
+// Edition home: a full-width serif title with a swinging pocket watch (after July 01), a big numbered
+// what / where / when list and a scrolling invitation band (after geex-arts).
+function pageHomeEdition() {
+  const up = upcoming(); const next = up[0];
+  const countries = new Set(up.map((e) => e.country)).size;
+  const hl = ['watches-and-wonders-geneva-2027-2027-04', 'time-on-show-paris-2027-2027-02', 'inhorgenta-munich-2027-2027-02'].map((id) => byId[id]).filter(Boolean);
+  const w = (t, i, cls) => '<span class="ehw' + (cls ? ' ' + cls : '') + '"><span style="--i:' + i + '">' + t + '</span></span>';
+  const row = (n, href, word, txt) => '<a class="eli" href="' + href + '"><span class="elnum">' + n + '</span><span class="elw">' + word + '</span><span class="elarr" aria-hidden="true">→</span><span class="eld">' + txt + '</span></a>';
+  const mq = '<span>Every watch fair</span><i></i><span><em>in one place</em></span><i></i><span>Checked by our team</span><i></i>';
+  return '<section class="dark ehero">' + header('home')
+    + '<div class="ehwrap"><div class="ehpend" aria-hidden="true"><img src="/images/pocket-watch.jpg" alt="" width="600" height="750" fetchpriority="high"></div>'
+    + '<div class="eyebrow in ehey">The international watch fair calendar</div>'
+    + '<h1 class="ehtitle"><span class="ehl">' + w('Every', 0) + ' ' + w('watch', 1) + ' ' + w('fair,', 2) + '</span><span class="ehl ehl2">' + w('<em>in one place.</em>', 3) + '</span></h1>'
+    + '<div class="ehfoot"><p class="lead in d2">Fairs, shows, watch weeks and awards around the world. Every listing is checked by our team and linked to its official source.</p>'
+    + '<div class="in d3 ehbtns"><a href="/events" class="btn btn-gold">Browse the calendar ' + ARR + '</a><a href="/add" class="btn btn-ghost">Add your event</a></div>'
+    + (next ? '<a class="nextup in d4" href="/event/' + next.id + '"><span class="dot"></span><span>Next up · <b>' + esc(next.n) + '</b> · ' + whenOf(next).replace('Starts in', 'in').toLowerCase() + '</span></a>' : '') + '</div></div>'
+    + '<div class="ehstats"><div><b>' + up.length + '</b>upcoming events</div><div><b>' + countries + '</b>countries</div><div><b>100%</b>linked to official sources</div><div><b>48 h</b>to check every new listing</div></div></section>'
+    + '<section class="elist" id="calendar"><div class="wrap-l"><div class="eyebrow reveal">Three questions to explore</div><div class="ellist reveal">'
+    + row(1, '/events', 'What?', 'Watches, jewellery or both') + row(2, '/map', 'Where?', 'Spin the globe, pick a country') + row(3, '/agenda', 'When?', 'The whole year, month by month')
+    + '</div></div></section>'
+    + '<section class="wrap hl" style="padding-top:40px;padding-bottom:120px"><div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px"><div><div class="eyebrow reveal">Highlights</div><h2 class="sec reveal">Key dates</h2></div><a href="/events" class="ul" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase">Explore all events</a></div>'
+    + '<div class="cards">' + hl.map((e, i) => { const x = dm(e.s, e.e); return '<a href="/event/' + e.id + '" class="card reveal" style="--d:' + i * 140 + 'ms"><div class="k">' + esc(e.tl) + ' · ' + esc(e.city) + '</div><div class="serif" style="margin-top:28px;font-size:56px;line-height:1">' + x.days + '</div><div class="k" style="margin-top:6px;font-size:14px">' + ML[+e.s.slice(5, 7) - 1] + ' ' + e.s.slice(0, 4) + '</div><div style="margin-top:auto;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:16px"><span style="font-size:17px;font-weight:600;line-height:1.3">' + esc(e.n) + '</span>' + ARR + '</div></a>'; }).join('') + '</div></section>'
+    + '<section class="emq" aria-label="Organising a watch event? Add it, it is free."><div class="emqt" aria-hidden="true"><div>' + mq + mq + '</div></div><a href="/add" class="emqc"><span>Add your<br>event</span></a><p>Organising a watch event? It’s free, and online within 48 hours.</p></section>'
+    + footer(false);
+}
 function pageAgenda() {
   return '<section class="dark">' + header('agenda') + '<div class="wrap-l" style="padding-top:72px;padding-bottom:56px"><div class="eyebrow in">Agenda</div><h1 class="big in d1">Every fair, <em class="g">at a glance.</em></h1><div id="aghead"></div></div></section><main class="wrap-l" style="padding-top:48px;padding-bottom:120px" id="agbody"></main>' + footer(false);
 }
@@ -1558,7 +1584,7 @@ document.addEventListener('click', (ev) => {
   if (out && !out.href.startsWith(location.origin)) { const host = out.closest('[data-id]'); const eid = location.pathname.startsWith('/event/') ? decodeURIComponent(location.pathname.slice(7)) : host ? host.dataset.id : null; if (eid && byId[eid]) track('out', { event_id: eid }); }
   const t = ev.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v;
-  if (a === 'theme') { const on = !isEdition(); if (on) document.documentElement.dataset.theme = 'edition'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('twc-theme', on ? 'edition' : ''); } catch (x) {} document.querySelectorAll('.themeb').forEach((b) => { b.setAttribute('aria-label', 'Switch colours: ' + (on ? 'navy and gold' : 'black and red')); b.title = on ? 'Navy and gold' : 'Black and red'; }); return; }
+  if (a === 'theme') { const on = !isEdition(); if (on) document.documentElement.dataset.theme = 'edition'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('twc-theme', on ? 'edition' : ''); } catch (x) {} document.querySelectorAll('.themeb').forEach((b) => { b.setAttribute('aria-label', 'Switch colours: ' + (on ? 'navy and gold' : 'black and red')); b.title = on ? 'Navy and gold' : 'Black and red'; }); if (location.pathname === '/') route(); return; }
   if (a === 'search') { openSearch(); return; }
   if (a === 'zoom') { const e = byId[t.dataset.id], gl = [{ src: e.img, alt: e.alt }].concat(e.gal || []), g = gl[+t.dataset.i + (t.dataset.cover ? 0 : 1)]; const o = document.createElement('div'); o.className = 'lbx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', g.alt); o.innerHTML = '<img src="' + g.src + '" alt="' + esc(g.alt) + '"><p>Photo ' + esc(e.credit || '') + ' · click to close</p>'; o.addEventListener('click', () => o.remove()); document.body.appendChild(o); return; }
   if (a === 'admf') { ADMF.f = v; document.querySelectorAll('[data-act=admf]').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); }); renderAdmRows(); return; }
