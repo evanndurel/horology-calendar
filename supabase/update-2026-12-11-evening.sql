@@ -16,7 +16,6 @@ from (values
   ('intersect-new-york-2027-2027-02', '641 W 42nd St, New York, NY 10036'),
   ('district-time-2027-2027-03', '1099 14th St NW, Washington, DC 20005'),
   ('istanbul-jewelry-show-2027-03', 'Yeşilköy, 34149 Bakırköy, Istanbul'),
-  ('time-to-watches-2027-2027-04', 'Parc Sarasin, 1218 Le Grand-Saconnex (next to Palexpo)'),
   ('chronopolis-2027-04', 'Place de l''Île 1, 1204 Genève'),
   ('antikuhrenb-rse-eisenbach-2027-04', 'Bei der Kirche 6, 79871 Eisenbach (Hochschwarzwald)'),
   ('nawcc-southern-ohio-regional-2027-2027-04', '123 Gano Road, Wilmington, OH 45177'),
