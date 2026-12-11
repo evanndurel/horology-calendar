@@ -906,3 +906,20 @@ html.intro .fbbtn{opacity:0}
 .ahrow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink,#0F1B2D)}
 .ahrow span{color:var(--muted)}.ahrow ul{margin:6px 0 0;padding-left:16px;color:var(--muted)}.ahrow s{opacity:.7}
 .edpend{margin:4px 0 0;padding:12px 14px;background:#FBF0D9;border-radius:4px;font-size:13px;color:#7A4D00}
+/* explorer: compact on phones so the results show sooner */
+@media (max-width:700px){
+.xpl{padding-top:32px!important;padding-bottom:72px}
+.xsteps{gap:10px;margin-top:8px}
+.xstep{padding:16px}
+.xn{font-size:22px}
+.xwhat{flex-direction:row;gap:6px;margin-top:12px}
+.xw{flex:1 1 0;grid-template-columns:1fr;text-align:center;padding:10px 6px;gap:2px}
+.xw b{font-size:14px}.xw span{display:none}.xw i{grid-row:auto;grid-column:1;font-size:12px}
+.xchips{gap:6px;margin-top:12px}.xc{padding:7px 11px;font-size:13px}
+.xmonths{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:12px}
+.xm{padding:6px 2px;font-size:12px}.xm em{display:none}
+.xres{margin-top:32px}.xcount{font-size:32px}
+}
+.mfb{display:none;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;padding:0}
+@media (max-width:700px){.fbbtn{display:none!important}.mfb{display:block}}
+.bchips.clip{max-height:156px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
