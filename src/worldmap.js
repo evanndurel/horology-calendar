@@ -5,7 +5,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { feature } from 'topojson-client';
 
 const WORLD = [[-168, -50], [190, 74]];
-const C = { sea: '#0E1A2E', land: '#152338', line: '#26364E', has: '#4A4130', hasLine: '#8A7448', dimHas: '#2A2E2C', dimLine: '#4A4636', on: '#5C4E2E', onLine: '#E4CF9F', gold: '#E4CF9F' };
+const CLASSIC = { sea: '#0E1A2E', land: '#152338', line: '#26364E', has: '#4A4130', hasLine: '#8A7448', dimHas: '#2A2E2C', dimLine: '#4A4636', on: '#5C4E2E', onLine: '#E4CF9F', gold: '#E4CF9F', ring: '#0A1322' };
+const EDITION = { sea: '#0B0B0B', land: '#1A1A1A', line: '#2E2E2E', has: '#4A1F14', hasLine: '#C2381A', dimHas: '#24130F', dimLine: '#4E2A20', on: '#7A2A16', onLine: '#FF5B2E', gold: '#FF5B2E', ring: '#000000' };
+let C = CLASSIC;
 
 export function webglOK() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (x) { return false; }
@@ -40,6 +42,7 @@ function mainBox(f) {
 }
 
 export async function createWorldMap(el, { onCountry, onCity, onReady, onMove }) {
+  C = document.documentElement.dataset.theme === 'edition' ? EDITION : CLASSIC;
   const fc = await loadCountries();
   const boxes = {}; fc.features.forEach((f, i) => { f.id = i + 1; const cc = f.properties.cc; if (cc && !boxes[cc]) boxes[cc] = mainBox(f); });
   const map = new maplibregl.Map({
@@ -62,7 +65,7 @@ export async function createWorldMap(el, { onCountry, onCity, onReady, onMove })
   map.addLayer({ id: 'borders', type: 'line', source: 'countries', paint: { 'line-color': caseState(C.onLine, C.hasLine, C.dimLine, C.line), 'line-width': ['case', ['boolean', ['feature-state', 'on'], false], 1.6, 0.7] } });
   map.addLayer({ id: 'pin-hit', type: 'circle', source: 'pins', paint: { 'circle-radius': ['+', ['get', 'r'], 9], 'circle-opacity': 0 } });
   map.addLayer({ id: 'pins', type: 'circle', source: 'pins', paint: {
-    'circle-radius': ['get', 'r'], 'circle-color': ['case', ['get', 'act'], '#FFFFFF', C.gold], 'circle-stroke-color': '#0A1322', 'circle-stroke-width': 1.2,
+    'circle-radius': ['get', 'r'], 'circle-color': ['case', ['get', 'act'], '#FFFFFF', C.gold], 'circle-stroke-color': C.ring, 'circle-stroke-width': 1.2,
     'circle-opacity': ['case', ['get', 'dim'], 0.2, 1], 'circle-stroke-opacity': ['case', ['get', 'dim'], 0.2, 1],
     'circle-radius-transition': { duration: 400 }, 'circle-opacity-transition': { duration: 400 } } });
 
