@@ -4,8 +4,9 @@ import MAP from './map.json';
 import { geoNaturalEarth1 } from 'd3-geo';
 import { homeGuide, pageGuideBody, tourHTML, TOUR_LEN } from './guide.js';
 
-// Experiment: ?theme=edition switches to the Edition look (kept for this browser); ?theme=classic switches back.
+// Two looks: navy and gold (default) or black and red ("edition"). The header switch or ?theme=edition / ?theme=classic picks one, kept for this browser.
 (() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'edition' ? 'edition' : ''); if (localStorage.getItem('twc-theme') === 'edition') document.documentElement.dataset.theme = 'edition'; } catch (x) {} })();
+const isEdition = () => document.documentElement.dataset.theme === 'edition';
 
 const D = { map: { base: Object.values(MAP.c).join(''), hi: MAP.c }, box: MAP.box };
 const BASE_PATHS = Object.values(MAP.c).map((d) => '<path d="' + d + '"/>').join('');
@@ -107,6 +108,7 @@ function header(active) {
     + '<button class="sbtn meb" id="meb" data-act="me" aria-label="' + (USER ? 'Your account' : 'Sign in') + '" title="' + (USER ? 'Your account' : 'Sign in') + '">' + meInner() + '</button>'
     + '<button class="sbtn tourb" data-act="tour" aria-label="Take the tour of the site" title="Take the tour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button>'
     + '<button class="sbtn" data-act="search" aria-label="Search events (shortcut /)" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>'
+    + '<button class="sbtn themeb" data-act="theme" aria-label="Switch colours: ' + (isEdition() ? 'navy and gold' : 'black and red') + '" title="' + (isEdition() ? 'Navy and gold' : 'Black and red') + '"><span class="thdot" aria-hidden="true"></span></button>'
     + '<button class="menu" data-act="menu" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
     + '<nav class="nav" id="nav" aria-label="Main"><span class="clock" id="clock">Geneva --:--</span>' + l('/#calendar', 'Explore', 'home') + l('/map', 'Map', 'map') + l('/brands', 'Brands', 'brands') + l('/about', 'About', 'about') + '<button class="nl ul mfb" data-act="fb">Send feedback</button>'
     + '<a href="/add" class="pill' + (active === 'add' ? ' on' : '') + '">Add your event</a></nav></div></div></header>';
@@ -1535,7 +1537,7 @@ function route() {
   tickClock(); tickHeroCD(); observe(); parallax();
   firstLoad = false;
   fbButton();
-  if (p !== '/admin') { track('view', { event_id: p.startsWith('/event/') && byId[decodeURIComponent(p.slice(7))] ? decodeURIComponent(p.slice(7)).slice(0, 160) : null }); maybeAskRole(); }
+  if (p !== '/admin') { track('view', { event_id: p.startsWith('/event/') && byId[decodeURIComponent(p.slice(7))] ? decodeURIComponent(p.slice(7)).slice(0, 160) : null }); }
   if (location.hash === '#calendar' || location.hash === '#open-source') { const c = document.getElementById(location.hash.slice(1)); if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth' }), 60); }
 }
 let firstLoad = true;
@@ -1556,6 +1558,7 @@ document.addEventListener('click', (ev) => {
   if (out && !out.href.startsWith(location.origin)) { const host = out.closest('[data-id]'); const eid = location.pathname.startsWith('/event/') ? decodeURIComponent(location.pathname.slice(7)) : host ? host.dataset.id : null; if (eid && byId[eid]) track('out', { event_id: eid }); }
   const t = ev.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v;
+  if (a === 'theme') { const on = !isEdition(); if (on) document.documentElement.dataset.theme = 'edition'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('twc-theme', on ? 'edition' : ''); } catch (x) {} document.querySelectorAll('.themeb').forEach((b) => { b.setAttribute('aria-label', 'Switch colours: ' + (on ? 'navy and gold' : 'black and red')); b.title = on ? 'Navy and gold' : 'Black and red'; }); return; }
   if (a === 'search') { openSearch(); return; }
   if (a === 'zoom') { const e = byId[t.dataset.id], gl = [{ src: e.img, alt: e.alt }].concat(e.gal || []), g = gl[+t.dataset.i + (t.dataset.cover ? 0 : 1)]; const o = document.createElement('div'); o.className = 'lbx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', g.alt); o.innerHTML = '<img src="' + g.src + '" alt="' + esc(g.alt) + '"><p>Photo ' + esc(e.credit || '') + ' · click to close</p>'; o.addEventListener('click', () => o.remove()); document.body.appendChild(o); return; }
   if (a === 'admf') { ADMF.f = v; document.querySelectorAll('[data-act=admf]').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); }); renderAdmRows(); return; }

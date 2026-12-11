@@ -958,3 +958,8 @@ html[data-theme=edition] [style*="color:#8A6A2E" i]{color:var(--gold-ink)!import
 html[data-theme=edition] #app.home section:not(.dark) em.g,html[data-theme=edition] .abody h2 em{color:var(--gold2)}
 html[data-theme=edition] .amail,html[data-theme=edition] .dropi{color:var(--gold-ink)}
 html[data-theme=edition] h1.big{font-size:clamp(50px,6.3vw,100px)}
+/* colour switch: the dot shows the other look */
+.thdot{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#FF5B2E 50%,#0B0B0B 50%);box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+html[data-theme=edition] .thdot{background:linear-gradient(135deg,#E4CF9F 50%,#0F1B2D 50%)}
+@media (max-width:420px){.hdr{gap:8px}.hdr .sbtn,.hdr .menu{width:40px;height:40px}}
+@media (max-width:400px){.hdr{gap:5px}.hdr .sbtn,.hdr .menu{width:36px;height:36px}}
