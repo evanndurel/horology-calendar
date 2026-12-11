@@ -342,7 +342,7 @@ function pageHomeEdition() {
   const row = (n, href, word, txt) => '<a class="eli" href="' + href + '"><span class="elnum">' + n + '</span><span class="elw">' + word + '</span><span class="elarr" aria-hidden="true">→</span><span class="eld">' + txt + '</span></a>';
   const mq = '<span>Every watch fair</span><i></i><span><em>in one place</em></span><i></i><span>Checked by our team</span><i></i>';
   return '<section class="dark ehero">' + header('home')
-    + '<div class="ehwrap"><div class="ehpend" aria-hidden="true"><img src="/images/pocket-watch.jpg" alt="" width="600" height="750" fetchpriority="high"></div>'
+    + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + dialSVG('hero') + '</div>'
     + '<div class="eyebrow in ehey">The international watch fair calendar</div>'
     + '<h1 class="ehtitle"><span class="ehl">' + w('Every', 0) + ' ' + w('watch', 1) + ' ' + w('fair,', 2) + '</span><span class="ehl ehl2">' + w('<em>in one place.</em>', 3) + '</span></h1>'
     + '<div class="ehfoot"><p class="lead in d2">Fairs, shows, watch weeks and awards around the world. Every listing is checked by our team and linked to its official source.</p>'
@@ -352,11 +352,35 @@ function pageHomeEdition() {
     + '<section class="elist" id="calendar"><div class="wrap-l"><div class="eyebrow reveal">Three questions to explore</div><div class="ellist reveal">'
     + row(1, '/events', 'What?', 'Watches, jewellery or both') + row(2, '/map', 'Where?', 'Spin the globe, pick a country') + row(3, '/agenda', 'When?', 'The whole year, month by month')
     + '</div></div></section>'
+    + '<section class="dark espin"><div class="wrap-l espg"><div class="reveal"><div class="eyebrow">How we work</div><h2 class="sec" style="margin-top:20px">Checked like <em class="g">a movement.</em></h2><p class="lead">Every listing is taken apart before it goes live: dates, venue, official source, who sent it. If one part is wrong, it doesn’t tick.</p><a href="/about" class="btn btn-ghost" style="margin-top:36px">How it works ' + ARR + '</a></div>'
+    + '<div class="spin" aria-hidden="true"><div class="spini"><div class="spf">' + dialSVG('spin') + '</div><div class="spb"><img src="/images/movement-sketch.webp" alt="" width="800" height="800" loading="lazy"></div></div><div class="spsh"></div></div></div>'
+    + '<p class="espc">Movement drawing: H. C. Brearley, 1919 · public domain</p></section>'
     + '<section class="wrap hl" style="padding-top:40px;padding-bottom:120px"><div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px"><div><div class="eyebrow reveal">Highlights</div><h2 class="sec reveal">Key dates</h2></div><a href="/events" class="ul" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase">Explore all events</a></div>'
     + '<div class="cards">' + hl.map((e, i) => { const x = dm(e.s, e.e); return '<a href="/event/' + e.id + '" class="card reveal" style="--d:' + i * 140 + 'ms"><div class="k">' + esc(e.tl) + ' · ' + esc(e.city) + '</div><div class="serif" style="margin-top:28px;font-size:56px;line-height:1">' + x.days + '</div><div class="k" style="margin-top:6px;font-size:14px">' + ML[+e.s.slice(5, 7) - 1] + ' ' + e.s.slice(0, 4) + '</div><div style="margin-top:auto;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:16px"><span style="font-size:17px;font-weight:600;line-height:1.3">' + esc(e.n) + '</span>' + ARR + '</div></a>'; }).join('') + '</div></section>'
     + '<section class="emq" aria-label="Organising a watch event? Add it, it is free."><div class="emqt" aria-hidden="true"><div>' + mq + mq + '</div></div><a href="/add" class="emqc"><span>Add your<br>event</span></a><p>Organising a watch event? It’s free, and online within 48 hours.</p></section>'
     + footer(false);
 }
+// A watch dial drawn in code: roman numerals, minute track, small seconds; the hands follow Geneva time.
+function dialSVG(k) {
+  const R = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+  let t = '';
+  for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, r1 = 182, r2 = i % 5 ? 174 : 166; t += '<line x1="' + (200 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (200 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (200 + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (200 - r2 * Math.cos(a)).toFixed(1) + '" stroke-width="' + (i % 5 ? .8 : 1.6) + '"/>'; }
+  const num = R.map((n, i) => { if (i === 6) return ''; const a = i * 30 * Math.PI / 180; return '<text x="' + (200 + 138 * Math.sin(a)).toFixed(1) + '" y="' + (200 - 138 * Math.cos(a) + 10).toFixed(1) + '" text-anchor="middle" transform="rotate(' + i * 30 + ' ' + (200 + 138 * Math.sin(a)).toFixed(1) + ' ' + (200 - 138 * Math.cos(a)).toFixed(1) + ')">' + n + '</text>'; }).join('');
+  return '<svg class="dial-' + k + '" viewBox="0 0 400 400" fill="none" stroke="currentColor"><circle cx="200" cy="200" r="196" stroke-width="1"/><circle cx="200" cy="200" r="188" stroke-width="2.5"/><circle cx="200" cy="200" r="160" stroke-width=".6" stroke-dasharray="2 5"/>' + t
+    + '<g fill="currentColor" stroke="none" font-family="Instrument Serif,Georgia,serif" font-size="30">' + num + '</g>'
+    + '<text x="200" y="128" text-anchor="middle" fill="currentColor" stroke="none" font-family="Instrument Serif,Georgia,serif" font-style="italic" font-size="17">The Watch Calendar</text><text x="200" y="146" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" letter-spacing="3" opacity=".7">GENÈVE</text>'
+    + '<circle cx="200" cy="278" r="34" stroke-width="1"/><circle cx="200" cy="278" r="26" stroke-width=".6" stroke-dasharray="1 4"/><line class="dh-s" x1="200" y1="284" x2="200" y2="250" stroke="var(--gold)" stroke-width="1.4" style="transform-origin:200px 278px"/><circle cx="200" cy="278" r="2.5" fill="var(--gold)" stroke="none"/>'
+    + '<path class="dh-h" d="M200 214 L194 200 L200 112 L206 200 Z" fill="currentColor" stroke="none" style="transform-origin:200px 200px"/><path class="dh-m" d="M200 218 L196 200 L200 52 L204 200 Z" fill="currentColor" stroke="none" style="transform-origin:200px 200px"/><circle cx="200" cy="200" r="6" fill="var(--gold)" stroke="none"/></svg>';
+}
+function tickDials() {
+  const d = document.querySelectorAll('.dh-h'); if (!d.length) return;
+  const P = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false }).formatToParts(new Date()).forEach((x) => { P[x.type] = +x.value; }); } catch (x) { const n = new Date(); P.hour = n.getHours(); P.minute = n.getMinutes(); P.second = n.getSeconds(); }
+  const h = (P.hour % 12) * 30 + P.minute * .5, m = P.minute * 6 + P.second * .1, sc = P.second * 6;
+  document.querySelectorAll('.dh-h').forEach((e) => { e.style.transform = 'rotate(' + h + 'deg)'; });
+  document.querySelectorAll('.dh-m').forEach((e) => { e.style.transform = 'rotate(' + m + 'deg)'; });
+  document.querySelectorAll('.dh-s').forEach((e) => { e.style.transform = 'rotate(' + sc + 'deg)'; });
+}
+setInterval(tickDials, 1000);
 function pageAgenda() {
   return '<section class="dark">' + header('agenda') + '<div class="wrap-l" style="padding-top:72px;padding-bottom:56px"><div class="eyebrow in">Agenda</div><h1 class="big in d1">Every fair, <em class="g">at a glance.</em></h1><div id="aghead"></div></div></section><main class="wrap-l" style="padding-top:48px;padding-bottom:120px" id="agbody"></main>' + footer(false);
 }
@@ -1562,6 +1586,7 @@ function route() {
   if (!firstLoad) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   tickClock(); tickHeroCD(); observe(); parallax();
   firstLoad = false;
+  tickDials();
   fbButton();
   if (p !== '/admin') { track('view', { event_id: p.startsWith('/event/') && byId[decodeURIComponent(p.slice(7))] ? decodeURIComponent(p.slice(7)).slice(0, 160) : null }); }
   if (location.hash === '#calendar' || location.hash === '#open-source') { const c = document.getElementById(location.hash.slice(1)); if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth' }), 60); }
