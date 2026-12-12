@@ -127,7 +127,10 @@ function header(active) {
     + '<a href="/add" class="pill' + (active === 'add' ? ' on' : '') + '">Add your event</a></nav></div></div></header>';
 }
 function footer(with289) {
-  return '<footer class="ft"><div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">The Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The curated calendar of watch fairs and events worldwide, built with the community.</p></div>'
+  const mq = '<span>Every watch fair</span><i></i><span><em>in one place</em></span><i></i><span>Built with the community</span><i></i>';
+  const big = isEdition() && location.pathname !== '/' ? '<div class="ftmq" aria-hidden="true"><div>' + mq + mq + '</div></div>' : '';
+  const word = isEdition() ? '<a href="/" class="ftword" aria-label="The Watch Calendar, home"><span>The Watch</span><span><em>Calendar</em><i></i></span></a>' : '';
+  return big + '<footer class="ft">' + word + '<div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">The Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The curated calendar of watch fairs and events worldwide, built with the community.</p></div>'
     + '<nav aria-label="Explore"><span class="k" style="font-size:11px">Explore</span><a class="ul" href="/">Events</a><a class="ul" href="/agenda">Agenda</a><a class="ul" href="/map">World map</a><a class="ul" href="/past">Past events</a><a class="ul" href="/guide">How it works</a><a class="ul" href="/add">Add your event</a></nav>'
     + '<nav aria-label="Information"><span class="k" style="font-size:11px">Information</span><a class="ul" href="/about">About</a><a class="ul" href="/legal">Legal &amp; privacy</a><a class="ul" href="#feedback" data-act="fb">Send feedback</a><a class="ul" href="/#open-source">Our promise</a></nav></div>'
     + '<div class="wrap ftb"><span>© ' + new Date().getFullYear() + ' The Watch Calendar · Built with the community · <a href="/admin" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Admin</a></span>' + (with289 ? '<span style="font-size:12px">An initiative of 289 Consulting</span>' : '') + '</div></footer>';
@@ -390,6 +393,13 @@ function dialSVG(k) {
     + '<text x="200" y="128" text-anchor="middle" fill="currentColor" stroke="none" font-family="Instrument Serif,Georgia,serif" font-style="italic" font-size="17">The Watch Calendar</text><text x="200" y="146" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" letter-spacing="3" opacity=".7">GENÈVE</text>'
     + '<circle cx="200" cy="278" r="34" stroke-width="1"/><circle cx="200" cy="278" r="26" stroke-width=".6" stroke-dasharray="1 4"/><line class="dh-s" x1="200" y1="284" x2="200" y2="250" stroke="var(--gold)" stroke-width="1.4" style="transform-origin:200px 278px"/><circle cx="200" cy="278" r="2.5" fill="var(--gold)" stroke="none"/>'
     + '<path class="dh-h" d="M200 214 L194 200 L200 112 L206 200 Z" fill="currentColor" stroke="none" style="transform-origin:200px 200px"/><path class="dh-m" d="M200 218 L196 200 L200 52 L204 200 Z" fill="currentColor" stroke="none" style="transform-origin:200px 200px"/><circle cx="200" cy="200" r="6" fill="var(--gold)" stroke="none"/></svg>';
+}
+// Black and red look: a slowly turning dial behind the title of every inner page.
+function edDecor() {
+  if (!isEdition() || location.pathname === '/') return;
+  const sec = document.querySelector('#app section.dark'); if (!sec || sec.querySelector('.hwm')) return;
+  sec.classList.add('edh');
+  sec.insertAdjacentHTML('beforeend', '<div class="hwm" aria-hidden="true">' + dialSVG('wm') + '</div>');
 }
 function tickDials() {
   const d = document.querySelectorAll('.dh-h'); if (!d.length) return;
@@ -1605,6 +1615,7 @@ function route() {
   if (!firstLoad) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   tickClock(); tickHeroCD(); observe(); parallax();
   firstLoad = false;
+  edDecor();
   tickDials();
   fbButton();
   if (p !== '/admin') { track('view', { event_id: p.startsWith('/event/') && byId[decodeURIComponent(p.slice(7))] ? decodeURIComponent(p.slice(7)).slice(0, 160) : null }); }
