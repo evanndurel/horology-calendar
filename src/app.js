@@ -7,6 +7,19 @@ import { homeGuide, pageGuideBody, tourHTML, TOUR_LEN } from './guide.js';
 // Two looks: navy and gold (default) or black and red ("edition"). The header switch or ?theme=edition / ?theme=classic picks one, kept for this browser.
 (() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'edition' ? 'edition' : ''); if (localStorage.getItem('twc-theme') === 'edition') document.documentElement.dataset.theme = 'edition'; } catch (x) {} })();
 const isEdition = () => document.documentElement.dataset.theme === 'edition';
+// Black and red look: colours written into the page by the code (inline styles, drawings) are
+// repainted as they appear. The same table makes src/edition-auto.css (scripts/edition-colours.json).
+const ED_HEX = {"0F1B2D":"0B0B0B","0A1322":"000000","152338":"1A1A1A","16243A":"161616","1B2C47":"1E1E1E","1F2E45":"2A2A2A","22324A":"262626","26364E":"2E2E2E","2A3A52":"333333","3A414D":"444444","4A5A72":"5C5C5C","5A6170":"666666","8A909A":"8E8E8E","8C9AB0":"9A9A9A","B8C0CC":"C4C4C4","C5CCD6":"CFCFCF","C9D1DC":"D4D4D4","E4CF9F":"FF5B2E","D9C79F":"FF7A52","D4B77E":"FF7A52","C9A86A":"FF8A66","B8975A":"F04A1D","8A7448":"C2381A","8A6A2E":"C2381A","7A5A1E":"A8301A","4A4130":"4A1F14","E9DFC6":"F6D9CF","EADFC6":"F6D9CF","F3E6C4":"FAD9CC","FBF0D9":"FFEDE6","FBF6EA":"FFF3EE","CFC6B4":"D8C8C0","0D1829":"1B1B1B","0E1116":"121212","0E1A2E":"1E1E1E","16263D":"2A2A2A","1B2A42":"2F2F2F","1B2A44":"303030","2C3D5C":"444444","2C5D8F":"5E5E5E","3A4B63":"4E4E4E","3E5070":"575757","4A6785":"686868","8792A3":"959595","E6E9EE":"EAEAEA","E7F0FA":"F0F0F0","6B5320":"8A2A14","7A5B1E":"A8301A","86672A":"C2381A","8A7446":"C2381A","5C4E2E":"5A2619","6B5A33":"6E2C1C","6B5A3A":"6E2C1C","4A3F28":"4A1F14","F0DDB3":"FAD3C6","F1E3C0":"FAD9CC","FBF4E4":"FFF1EC","F6EFE0":"FDEDE7"};
+const ED_RGB = {"15,27,45":"11,11,11","10,19,34":"0,0,0","228,207,159":"255,91,46","184,151,90":"240,74,29","201,168,106":"255,138,102","42,58,82":"51,51,51","74,90,114":"92,92,92","34,50,74":"38,38,38","212,183,126":"255,122,82"};
+const edCol = (v) => v.replace(/#([0-9a-f]{6})\b/gi, (x, h) => (ED_HEX[h.toUpperCase()] ? '#' + ED_HEX[h.toUpperCase()] : x)).replace(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/gi, (x, r, g, b) => { const k = r + ',' + g + ',' + b; return ED_RGB[k] ? x.split('(')[0] + '(' + ED_RGB[k] : x; });
+const ED_ATTR = ['style', 'fill', 'stroke', 'stop-color', 'color'];
+function edFix(root) {
+  if (!isEdition() || !root || root.nodeType !== 1) return;
+  const list = [root, ...root.querySelectorAll('[style],[fill],[stroke],[stop-color]')];
+  for (const el of list) for (const a of ED_ATTR) { const v = el.getAttribute(a); if (v && /#|rgb/i.test(v)) { const n = edCol(v); if (n !== v) el.setAttribute(a, n); } }
+}
+try { new MutationObserver((ms) => { if (!isEdition()) return; for (const m of ms) { if (m.type === 'attributes') edFix(m.target); else m.addedNodes.forEach(edFix); } }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ED_ATTR }); } catch (x) {}
+
 
 const D = { map: { base: Object.values(MAP.c).join(''), hi: MAP.c }, box: MAP.box };
 const BASE_PATHS = Object.values(MAP.c).map((d) => '<path d="' + d + '"/>').join('');
@@ -1607,7 +1620,7 @@ document.addEventListener('click', (ev) => {
     if (!/\.(xml|txt|png|jpg|ics|csv)$/.test(href)) {
       ev.preventDefault(); const n = document.getElementById('nav'); if (n) n.classList.remove('open');
       if ((href === '/#calendar' || href === '/#open-source') && location.pathname === '/') { history.replaceState({}, '', href); const c = document.getElementById(href.slice(2)); if (c) c.scrollIntoView({ behavior: 'smooth' }); return; }
-      if (ln.dataset.act === 'reload') { route(); return; }
+      if (ln.dataset.act === 'reload') { route(); if (on) edFix(document.body); return; }
       go(href); return;
     }
   }
