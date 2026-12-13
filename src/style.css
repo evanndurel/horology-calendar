@@ -1190,3 +1190,17 @@ html[data-theme=edition] .espin.grow{clip-path:inset(0 calc((1 - var(--g,1)) * 5
 html[data-theme=edition] .gchip rect{animation-name:gchipE}html[data-theme=edition] .gchip text{animation-name:gchiptE}
 @keyframes gchipE{0%,30%{fill:#fff;stroke:#DAD8D2}38%,92%{fill:#FF5B2E;stroke:#F04A1D}100%{fill:#fff}}
 @keyframes gchiptE{0%,30%{fill:#0E1116}38%,92%{fill:#0B0B0B}}
+
+/* ===== Type in the black and red look: Schibsted Grotesk for text, Fragment Mono for labels and figures ===== */
+html[data-theme=edition]{--sans:"Schibsted Grotesk",Inter,system-ui,sans-serif;--mono:"Fragment Mono",ui-monospace,Menlo,monospace}
+html[data-theme=edition] body{font-feature-settings:"ss01"}
+html[data-theme=edition] .eyebrow,html[data-theme=edition] .k,html[data-theme=edition] .tag,html[data-theme=edition] .date .m,html[data-theme=edition] .cd span,html[data-theme=edition] .clock,html[data-theme=edition] .ehstats div,html[data-theme=edition] .espc,html[data-theme=edition] .elnum,html[data-theme=edition] .eld,html[data-theme=edition] kbd,html[data-theme=edition] .elpt .k,html[data-theme=edition] .ft h4,html[data-theme=edition] .ftg .k{font-family:var(--mono);font-weight:400;letter-spacing:.06em}
+html[data-theme=edition] .eyebrow{font-size:12px}
+html[data-theme=edition] .ehstats div{font-size:11px}
+html[data-theme=edition] .clock{font-size:12px}
+html[data-theme=edition] .elnum{font-size:clamp(15px,1.4vw,19px)}
+html[data-theme=edition] .eld{font-size:13px;letter-spacing:.02em}
+html[data-theme=edition] .nextup{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+html[data-theme=edition] .nextup b{font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:0}
+html[data-theme=edition] .btn{letter-spacing:.01em;font-weight:500}
+html[data-theme=edition] .nl{font-weight:500}
