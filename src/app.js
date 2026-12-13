@@ -415,7 +415,7 @@ function edMotion() {
   st.forEach((el, i) => {
     const h = el.offsetHeight; el.style.top = Math.min(0, H - h) + 'px'; el.style.zIndex = 2 + i;
     const nx = st[i + 1]; let c = 0;
-    if (nx) { const t = nx.getBoundingClientRect().top; c = Math.max(0, Math.min(1, 1 - t / H)); }
+    if (nx) { const t = nx.getBoundingClientRect().top; c = Math.max(0, Math.min(1, (H * .6 - t) / (H * .6))); }
     el.style.setProperty('--c', c.toFixed(3));
   });
   document.querySelectorAll('#app .edbig').forEach((el) => {

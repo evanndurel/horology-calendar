@@ -1163,3 +1163,7 @@ html[data-theme=edition] h1.big[data-sp]{animation:none}
 @keyframes pend{0%,100%{rotate:0deg}25%{rotate:3.5deg}75%{rotate:-3.5deg}}
 html[data-theme=edition] .hlw,html[data-theme=edition] #app.home .emq{position:relative;z-index:10}
 html[data-theme=edition] .espin.stk{position:relative;transform:none;filter:none}
+/* What / Where / When stays in the page flow, so all three stay reachable; the black section only
+   rises over its bottom edge and the list eases back a little as it arrives */
+html[data-theme=edition] .elist.stk{position:relative;z-index:2;transform:scale(calc(1 - var(--c,0) * .035));filter:brightness(calc(1 - var(--c,0) * .2));padding-bottom:110px}
+html[data-theme=edition] .espin.stk{z-index:3;margin-top:-36px}
