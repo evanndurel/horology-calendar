@@ -1114,3 +1114,22 @@ html[data-theme=edition] .ft{padding-top:0}
 @media (prefers-reduced-motion:reduce){.hwm,.ftmq>div{animation:none}html[data-theme=edition] h1.big{animation:none}}
 html[data-theme=edition] .ft .ftg>div:first-child>.serif{display:none}
 html[data-theme=edition] .ft{background:#F7F5F0}
+
+/* ===== Motion, after geex-arts (black and red look) ===== */
+/* home: panels slide over each other, the one underneath sinks back */
+html[data-theme=edition] .stk{position:sticky;border-radius:36px 36px 0 0;box-shadow:0 -40px 80px -40px rgba(0,0,0,.35);transform-origin:50% 0;transform:scale(calc(1 - var(--c,0) * .07));filter:brightness(calc(1 - var(--c,0) * .45));will-change:transform}
+html[data-theme=edition] .elist.stk{margin-top:-36px}
+html[data-theme=edition] .hlw{background:#F7F5F0}
+html[data-theme=edition] .emq.stk{padding-bottom:110px}
+html[data-theme=edition] #app.home .ft{position:relative;z-index:30}
+/* inner pages: a huge outlined word drifts sideways behind the title */
+.edbig{position:absolute;z-index:0;left:0;bottom:-.2em;white-space:nowrap;pointer-events:none;font-family:var(--serif);font-size:clamp(120px,19vw,300px);line-height:1;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.13);transform:translateX(calc((var(--k,.5) - .5) * 38% - 8%))}
+html:not([data-theme=edition]) .edbig,html:not([data-theme=edition]) .hwm{display:none}
+/* event page: the photo opens up as it reaches the middle of the screen */
+html[data-theme=edition] .cover-wrap .pwin{clip-path:inset(0 calc((1 - var(--o,1)) * 9%) round calc(6px + (1 - var(--o,1)) * 40px));transition:clip-path .08s linear}
+/* events and agenda: month titles stay pinned while their events scroll by */
+html[data-theme=edition] .mhead{position:sticky;top:0;z-index:5;background:rgba(247,245,240,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html[data-theme=edition] .mhead h3,html[data-theme=edition] .mhead h2{font-size:44px!important;letter-spacing:-.02em}
+@media (max-width:760px){html[data-theme=edition] .stk{border-radius:24px 24px 0 0}html[data-theme=edition] .elist.stk{margin-top:-24px}.edbig{font-size:34vw}}
+@media (prefers-reduced-motion:reduce){html[data-theme=edition] .stk{position:relative;transform:none;filter:none}.edbig{transform:none}html[data-theme=edition] .cover-wrap .pwin{clip-path:none}}
+html[data-theme=edition] .ehstats{padding-bottom:36px}
