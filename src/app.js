@@ -426,6 +426,35 @@ let edRaf = 0;
 const edTick = () => { if (!edRaf) edRaf = requestAnimationFrame(() => { edRaf = 0; edMotion(); }); };
 window.addEventListener('scroll', edTick, { passive: true });
 window.addEventListener('resize', edTick);
+// Black and red look, after danilodemarco.com: a curtain crosses the screen between pages,
+// link labels roll up on hover, and page titles arrive letter by letter.
+const ED_NAMES = { '/': 'Home', '/events': 'Events', '/agenda': 'Agenda', '/map': 'World map', '/brands': 'Brands', '/about': 'About', '/add': 'Add your event', '/past': 'Archive', '/guide': 'How it works', '/account': 'Account', '/admin': 'Admin', '/legal': 'Legal' };
+function edCurtain(href) {
+  let c = document.getElementById('edcur');
+  if (!c) { document.body.insertAdjacentHTML('beforeend', '<div id="edcur" aria-hidden="true"><div class="edcw"></div><i></i></div>'); c = document.getElementById('edcur'); }
+  const path = href.split('#')[0].split('?')[0], ev = path.startsWith('/event/') && byId[decodeURIComponent(path.slice(7))];
+  c.querySelector('.edcw').textContent = ev ? ev.n : (ED_NAMES[path] || 'The Watch Calendar');
+  c.className = 'in';
+  setTimeout(() => { go(href); scrollTo(0, 0); c.className = 'out'; setTimeout(() => { c.className = ''; }, 700); }, 560);
+}
+function edRoll(root) {
+  root.querySelectorAll('.nl, .btn, .ft nav a, .elarr').forEach((a) => {
+    if (a.dataset.rl || a.classList.contains('elarr')) return; a.dataset.rl = '1';
+    const tn = [...a.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!tn) return;
+    const t = tn.textContent.trim(); const sp = document.createElement('span'); sp.className = 'rlx';
+    sp.innerHTML = '<span>' + esc(t) + '</span><span aria-hidden="true">' + esc(t) + '</span>'; a.replaceChild(sp, tn); if (/\s$/.test(tn.textContent)) sp.after(' ');
+  });
+}
+function edSplit(root) {
+  root.querySelectorAll('h1.big, h2.sec').forEach((h) => {
+    if (h.dataset.sp) return; h.dataset.sp = '1'; let i = 0;
+    const walk = (n) => { [...n.childNodes].forEach((c) => {
+      if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach((w) => { if (!w) return; if (/^\s+$/.test(w)) { f.append(w); return; } const ws = document.createElement('span'); ws.className = 'spw'; [...w].forEach((ch) => { const cs = document.createElement('span'); cs.className = 'spc'; cs.style.setProperty('--ci', i++); cs.textContent = ch; ws.append(cs); }); f.append(ws); }); c.replaceWith(f); }
+      else if (c.nodeType === 1 && !c.matches('svg')) walk(c);
+    }); };
+    walk(h); h.setAttribute('aria-label', h.textContent);
+  });
+}
 function tickDials() {
   const d = document.querySelectorAll('.dh-h'); if (!d.length) return;
   const P = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false }).formatToParts(new Date()).forEach((x) => { P[x.type] = +x.value; }); } catch (x) { const n = new Date(); P.hour = n.getHours(); P.minute = n.getMinutes(); P.second = n.getSeconds(); }
@@ -1641,6 +1670,7 @@ function route() {
   tickClock(); tickHeroCD(); observe(); parallax();
   firstLoad = false;
   edDecor();
+  if (isEdition()) { edRoll(document); edSplit(document.getElementById('app')); }
   edMotion(); setTimeout(edMotion, 400);
   tickDials();
   fbButton();
@@ -1657,7 +1687,8 @@ document.addEventListener('click', (ev) => {
     if (!/\.(xml|txt|png|jpg|ics|csv)$/.test(href)) {
       ev.preventDefault(); const n = document.getElementById('nav'); if (n) n.classList.remove('open');
       if ((href === '/#calendar' || href === '/#open-source') && location.pathname === '/') { history.replaceState({}, '', href); const c = document.getElementById(href.slice(2)); if (c) c.scrollIntoView({ behavior: 'smooth' }); return; }
-      if (ln.dataset.act === 'reload') { route(); if (on) edFix(document.body); return; }
+      if (ln.dataset.act === 'reload') { route(); return; }
+      if (isEdition() && !matchMedia('(prefers-reduced-motion: reduce)').matches && href.split('#')[0] !== location.pathname) { edCurtain(href); return; }
       go(href); return;
     }
   }
@@ -1665,7 +1696,7 @@ document.addEventListener('click', (ev) => {
   if (out && !out.href.startsWith(location.origin)) { const host = out.closest('[data-id]'); const eid = location.pathname.startsWith('/event/') ? decodeURIComponent(location.pathname.slice(7)) : host ? host.dataset.id : null; if (eid && byId[eid]) track('out', { event_id: eid }); }
   const t = ev.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v;
-  if (a === 'theme') { const on = !isEdition(); if (on) document.documentElement.dataset.theme = 'edition'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('twc-theme', on ? 'edition' : ''); } catch (x) {} document.querySelectorAll('.themeb').forEach((b) => { b.setAttribute('aria-label', 'Switch colours: ' + (on ? 'navy and gold' : 'black and red')); b.title = on ? 'Navy and gold' : 'Black and red'; }); route(); return; }
+  if (a === 'theme') { const on = !isEdition(); if (on) document.documentElement.dataset.theme = 'edition'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('twc-theme', on ? 'edition' : ''); } catch (x) {} document.querySelectorAll('.themeb').forEach((b) => { b.setAttribute('aria-label', 'Switch colours: ' + (on ? 'navy and gold' : 'black and red')); b.title = on ? 'Navy and gold' : 'Black and red'; }); route(); if (on) edFix(document.body); return; }
   if (a === 'search') { openSearch(); return; }
   if (a === 'zoom') { const e = byId[t.dataset.id], gl = [{ src: e.img, alt: e.alt }].concat(e.gal || []), g = gl[+t.dataset.i + (t.dataset.cover ? 0 : 1)]; const o = document.createElement('div'); o.className = 'lbx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', g.alt); o.innerHTML = '<img src="' + g.src + '" alt="' + esc(g.alt) + '"><p>Photo ' + esc(e.credit || '') + ' · click to close</p>'; o.addEventListener('click', () => o.remove()); document.body.appendChild(o); return; }
   if (a === 'admf') { ADMF.f = v; document.querySelectorAll('[data-act=admf]').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); }); renderAdmRows(); return; }

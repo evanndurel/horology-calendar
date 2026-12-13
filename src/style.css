@@ -1133,3 +1133,28 @@ html[data-theme=edition] .mhead h3,html[data-theme=edition] .mhead h2{font-size:
 @media (max-width:760px){html[data-theme=edition] .stk{border-radius:24px 24px 0 0}html[data-theme=edition] .elist.stk{margin-top:-24px}.edbig{font-size:34vw}}
 @media (prefers-reduced-motion:reduce){html[data-theme=edition] .stk{position:relative;transform:none;filter:none}.edbig{transform:none}html[data-theme=edition] .cover-wrap .pwin{clip-path:none}}
 html[data-theme=edition] .ehstats{padding-bottom:36px}
+
+/* ===== After danilodemarco.com (black and red look) ===== */
+/* curtain between pages */
+#edcur{position:fixed;inset:0;z-index:9999;pointer-events:none;background:#0B0B0B;color:#fff;display:flex;align-items:center;justify-content:center;transform:translateY(100%)}
+#edcur i{position:absolute;left:0;right:0;top:0;height:6px;background:var(--gold2)}
+#edcur .edcw{font-family:var(--serif);font-size:clamp(48px,8vw,128px);letter-spacing:-.03em;line-height:1;padding:0 6vw;text-align:center;opacity:0;transform:translateY(30px)}
+#edcur.in{pointer-events:auto;animation:curIn .56s cubic-bezier(.76,0,.24,1) forwards}
+#edcur.in .edcw{animation:curW .5s .15s cubic-bezier(.2,.75,.15,1) forwards}
+#edcur.out{transform:none;animation:curOut .7s cubic-bezier(.76,0,.24,1) forwards}
+#edcur.out .edcw{opacity:1;transform:none;animation:curWo .35s ease forwards}
+@keyframes curIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes curOut{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+@keyframes curW{to{opacity:1;transform:none}}
+@keyframes curWo{to{opacity:0;transform:translateY(-30px)}}
+/* labels roll up on hover */
+.rlx{display:inline-block;vertical-align:top;height:1.2em;line-height:1.2;overflow:hidden}
+.rlx>span{display:block;height:1.2em;transition:transform .45s cubic-bezier(.65,0,.35,1)}
+a:hover>.rlx>span,button:hover>.rlx>span{transform:translateY(-100%)}
+/* titles arrive letter by letter */
+html[data-theme=edition] h1.big[data-sp]{animation:none}
+.spw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.spc{display:inline-block;transform:translateY(110%);animation:spUp .9s cubic-bezier(.2,.75,.15,1) both;animation-delay:calc(.1s + var(--ci) * 22ms)}
+.js .reveal:not(.vis) .spc{animation:none}
+@keyframes spUp{to{transform:none}}
+@media (prefers-reduced-motion:reduce){.spc{transform:none;animation:none}#edcur{display:none}}
