@@ -986,18 +986,20 @@ html[data-theme=edition] .thdot{background:linear-gradient(135deg,#E4CF9F 50%,#0
 .ehstats b{display:block;margin-bottom:10px;font-family:var(--serif);font-weight:400;font-size:44px;line-height:1;letter-spacing:0;text-transform:none;color:#fff}
 /* numbered list, after geex-arts */
 .elist{background:#F7F5F0;padding:120px 0 64px;scroll-margin-top:20px}
-.ellist{margin-top:40px;display:flex;flex-direction:column;align-items:center}
+.ellist{display:flex;flex-direction:column;align-items:flex-start}
 .eli{display:grid;grid-template-columns:auto auto auto;align-items:center;column-gap:clamp(16px,2.4vw,36px);text-decoration:none;color:#BDBDBD;transition:color .45s ease}
-.ellist .eli:nth-child(2){color:#8E8E8E}
-.ellist .eli:first-child,.ellist:hover .eli:hover{color:#0B0B0B}
-.ellist:hover .eli:not(:hover){color:#C9C9C9}
+.ellist .eli.on{color:#0B0B0B}
 .elnum{width:clamp(44px,5vw,72px);height:clamp(44px,5vw,72px);border:1px solid currentColor;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:clamp(20px,2.2vw,30px);transition:background .45s,color .45s}
-.eli:hover .elnum,.ellist:not(:hover) .eli:first-child .elnum{background:var(--gold2);border-color:var(--gold2);color:#0B0B0B}
-.elw{font-family:var(--serif);font-size:clamp(64px,11vw,168px);line-height:.98;letter-spacing:-.03em}
+.eli.on .elnum{background:var(--gold2);border-color:var(--gold2);color:#0B0B0B}
+.elw{font-family:var(--serif);font-size:clamp(56px,7.4vw,124px);line-height:1;letter-spacing:-.03em;display:block;height:1.14em;overflow:hidden}
+.elwi{display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.65,0,.35,1)}
+.elwi>span{display:block;height:1.14em;line-height:1.14}
+.elwi em{font-style:italic;color:var(--gold2)}
+.eli.on .elwi{transform:translateY(-50%)}
 .elarr{font-size:clamp(32px,4vw,60px);font-weight:200;transition:transform .45s ease}
-.eli:hover .elarr{transform:translateX(14px)}
+.eli.on .elarr{transform:translateX(14px)}
 .eld{grid-column:2/4;margin:-4px 0 18px;font-size:15px;letter-spacing:.02em;color:var(--muted);max-height:0;opacity:0;overflow:hidden;transition:max-height .45s ease,opacity .45s ease}
-.eli:hover .eld,.ellist:not(:hover) .eli:first-child .eld{max-height:30px;opacity:1}
+.eli.on .eld{max-height:30px;opacity:1}
 /* scrolling invitation, after geex-arts */
 .emq{position:relative;background:#F7F5F0;padding:72px 0 96px;overflow:hidden;text-align:center}
 .emqt{overflow:hidden;white-space:nowrap}
@@ -1167,3 +1169,24 @@ html[data-theme=edition] .espin.stk{position:relative;transform:none;filter:none
    rises over its bottom edge and the list eases back a little as it arrives */
 html[data-theme=edition] .elist.stk{position:relative;z-index:2;transform:scale(calc(1 - var(--c,0) * .035));filter:brightness(calc(1 - var(--c,0) * .2));padding-bottom:110px}
 html[data-theme=edition] .espin.stk{z-index:3;margin-top:-36px}
+
+/* What / Where / When: the chosen question flips to red italics and its preview shows on the side */
+.elgrid{margin-top:40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
+.eli{color:#C4C4C4;padding:6px 0}
+.elprev{position:relative;aspect-ratio:5/4;border-radius:28px;background:#0B0B0B;overflow:hidden;box-shadow:0 40px 80px -40px rgba(0,0,0,.45)}
+.elp{position:absolute;inset:0;display:flex;flex-direction:column;padding:26px;gap:20px;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.75,.15,1);pointer-events:none}
+.elp.on{opacity:1;transform:none;pointer-events:auto}
+.elpa{flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#151515;display:flex;align-items:center;justify-content:center}
+.elpa svg{width:100%;height:100%;display:block}
+.elpt{display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:end;color:#fff}
+.elpt .k{grid-column:1/-1;color:var(--gold)}
+.elpt ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.7;color:#BDBDBD}
+.elpt li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold2);margin-right:10px;vertical-align:2px}
+.elpt .btn{white-space:nowrap}
+/* the black section opens up as it arrives, nothing slides over anything */
+html[data-theme=edition] .espin.grow{clip-path:inset(0 calc((1 - var(--g,1)) * 5%) round calc((1 - var(--g,1)) * 56px));margin-top:0}
+@media (max-width:900px){.elgrid{grid-template-columns:1fr;gap:28px}.elprev{aspect-ratio:auto;height:auto}.elp{position:relative;display:none;padding:18px}.elp.on{display:flex}.elpa{aspect-ratio:16/10}.elpt{grid-template-columns:1fr}.elw{font-size:clamp(52px,15vw,96px)}}
+@media (prefers-reduced-motion:reduce){html[data-theme=edition] .espin.grow{clip-path:none}.elwi{transition:none}}
+html[data-theme=edition] .gchip rect{animation-name:gchipE}html[data-theme=edition] .gchip text{animation-name:gchiptE}
+@keyframes gchipE{0%,30%{fill:#fff;stroke:#DAD8D2}38%,92%{fill:#FF5B2E;stroke:#F04A1D}100%{fill:#fff}}
+@keyframes gchiptE{0%,30%{fill:#0E1116}38%,92%{fill:#0B0B0B}}

@@ -2,7 +2,7 @@ document.documentElement.classList.add('js');
 import { api, DEMO } from './api.js';
 import MAP from './map.json';
 import { geoNaturalEarth1 } from 'd3-geo';
-import { homeGuide, pageGuideBody, tourHTML, TOUR_LEN } from './guide.js';
+import { homeGuide, pageGuideBody, tourHTML, TOUR_LEN, guideArt } from './guide.js';
 
 // Two looks: navy and gold (default) or black and red ("edition"). The header switch or ?theme=edition / ?theme=classic picks one, kept for this browser.
 (() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'edition' ? 'edition' : ''); if (localStorage.getItem('twc-theme') === 'edition') document.documentElement.dataset.theme = 'edition'; } catch (x) {} })();
@@ -355,7 +355,8 @@ function pageHomeEdition() {
   const countries = new Set(up.map((e) => e.country)).size;
   const hl = ['watches-and-wonders-geneva-2027-2027-04', 'time-on-show-paris-2027-2027-02', 'inhorgenta-munich-2027-2027-02'].map((id) => byId[id]).filter(Boolean);
   const w = (t, i, cls) => '<span class="ehw' + (cls ? ' ' + cls : '') + '"><span style="--i:' + i + '">' + t + '</span></span>';
-  const row = (n, href, word, txt) => '<a class="eli" href="' + href + '"><span class="elnum">' + n + '</span><span class="elw">' + word + '</span><span class="elarr" aria-hidden="true">→</span><span class="eld">' + txt + '</span></a>';
+  const row = (n, href, word, txt) => '<a class="eli' + (n === 1 ? ' on' : '') + '" href="' + href + '" data-i="' + (n - 1) + '"><span class="elnum">' + n + '</span><span class="elw"><span class="elwi"><span>' + word + '</span><span aria-hidden="true"><em>' + word + '</em></span></span></span><span class="elarr" aria-hidden="true">→</span><span class="eld">' + txt + '</span></a>';
+  const prev = (i, art, title, pts, cta, href) => '<div class="elp' + (i === 0 ? ' on' : '') + '" data-i="' + i + '"><div class="elpa">' + guideArt(art) + '</div><div class="elpt"><div class="k">' + title + '</div><ul>' + pts.map((t) => '<li>' + t + '</li>').join('') + '</ul><a href="' + href + '" class="btn btn-gold" tabindex="-1">' + cta + ' ' + ARR + '</a></div></div>';
   const mq = '<span>Every watch fair</span><i></i><span><em>in one place</em></span><i></i><span>Checked by our team</span><i></i>';
   return '<section class="dark ehero">' + header('home')
     + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + dialSVG('hero') + '</div>'
@@ -365,10 +366,14 @@ function pageHomeEdition() {
     + '<div class="in d3 ehbtns"><a href="/events" class="btn btn-gold">Browse the calendar ' + ARR + '</a><a href="/add" class="btn btn-ghost">Add your event</a></div>'
     + (next ? '<a class="nextup in d4" href="/event/' + next.id + '"><span class="dot"></span><span>Next up · <b>' + esc(next.n) + '</b> · ' + whenOf(next).replace('Starts in', 'in').toLowerCase() + '</span></a>' : '') + '</div></div>'
     + '<div class="ehstats"><div><b>' + up.length + '</b>upcoming events</div><div><b>' + countries + '</b>countries</div><div><b>100%</b>linked to official sources</div><div><b>48 h</b>to check every new listing</div></div></section>'
-    + '<section class="elist stk" id="calendar"><div class="wrap-l"><div class="eyebrow reveal">Three questions to explore</div><div class="ellist reveal">'
+    + '<section class="elist" id="calendar"><div class="wrap-l"><div class="eyebrow reveal">Three questions to explore</div><div class="elgrid"><div class="ellist reveal">'
     + row(1, '/events', 'What?', 'Watches, jewellery or both') + row(2, '/map', 'Where?', 'Spin the globe, pick a country') + row(3, '/agenda', 'When?', 'The whole year, month by month')
-    + '</div></div></section>'
-    + '<section class="dark espin stk"><div class="wrap-l espg"><div class="reveal"><div class="eyebrow">How we work</div><h2 class="sec" style="margin-top:20px">Checked like <em class="g">a movement.</em></h2><p class="lead">Every listing is taken apart before it goes live: dates, venue, official source, who sent it. If one part is wrong, it doesn’t tick.</p><a href="/about" class="btn btn-ghost" style="margin-top:36px">How it works ' + ARR + '</a></div>'
+    + '</div><div class="elprev reveal" aria-hidden="true">'
+    + prev(0, 'cal', 'The list', ['Choose watches, jewellery or both', 'Narrow it down by region or month', 'Search a fair, a city or a brand'], 'Find events', '/events')
+    + prev(1, 'map', 'The world map', ['Click a red country to fly in', 'Pick a city to see what is on', 'Drag and zoom around the watch world'], 'Open the map', '/map')
+    + prev(2, 'ag', 'The agenda', ['Each bar is an event, its length its duration', 'Spot the busy weeks at a glance', 'Add any fair to your own calendar'], 'Open the agenda', '/agenda')
+    + '</div></div></div></section>'
+    + '<section class="dark espin grow"><div class="wrap-l espg"><div class="reveal"><div class="eyebrow">How we work</div><h2 class="sec" style="margin-top:20px">Checked like <em class="g">a movement.</em></h2><p class="lead">Every listing is taken apart before it goes live: dates, venue, official source, who sent it. If one part is wrong, it doesn’t tick.</p><a href="/about" class="btn btn-ghost" style="margin-top:36px">How it works ' + ARR + '</a></div>'
     + '<div class="spin" aria-hidden="true"><div class="spini"><div class="spf">' + dialSVG('spin') + '</div><div class="spb"><img src="/images/movement-sketch.webp" alt="" width="800" height="800" loading="lazy"></div></div><div class="spsh"></div></div></div>'
     + '<p class="espc">Movement drawing: H. C. Brearley, 1919 · public domain</p></section>'
     + '<div class="hlw"><section class="wrap hl" style="padding-top:40px;padding-bottom:120px"><div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px"><div><div class="eyebrow reveal">Highlights</div><h2 class="sec reveal">Key dates</h2></div><a href="/events" class="ul" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase">Explore all events</a></div>'
@@ -421,6 +426,7 @@ function edMotion() {
   document.querySelectorAll('#app .edbig').forEach((el) => {
     const r = el.getBoundingClientRect(); const k = (r.top + r.height / 2) / H; el.style.setProperty('--k', k.toFixed(3));
   });
+  document.querySelectorAll('#app .grow').forEach((el) => { const r = el.getBoundingClientRect(); const g = Math.max(0, Math.min(1, (H - r.top) / (H * .7))); el.style.setProperty('--g', g.toFixed(3)); });
   const cv = document.querySelector('#app .cover-wrap');
   if (cv) { const r = cv.getBoundingClientRect(); const k = Math.max(0, Math.min(1, 1 - (r.top - H * .15) / (H * .6))); cv.style.setProperty('--o', k.toFixed(3)); }
 }
@@ -456,6 +462,18 @@ function edSplit(root) {
     }); };
     walk(h); h.setAttribute('aria-label', h.textContent);
   });
+}
+let elTimer = 0;
+function elSet(i) {
+  document.querySelectorAll('#app .eli').forEach((a) => a.classList.toggle('on', +a.dataset.i === i));
+  document.querySelectorAll('#app .elp').forEach((p) => p.classList.toggle('on', +p.dataset.i === i));
+}
+function elInit() {
+  clearInterval(elTimer); const box = document.querySelector('#app .ellist'); if (!box) return;
+  let hold = false;
+  box.querySelectorAll('.eli').forEach((a) => { const f = () => { hold = true; elSet(+a.dataset.i); }; a.addEventListener('mouseenter', f); a.addEventListener('focus', f); });
+  box.addEventListener('mouseleave', () => { hold = false; });
+  elTimer = setInterval(() => { if (hold || !document.body.contains(box)) return; const r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const cur = +(box.querySelector('.eli.on') || { dataset: { i: 0 } }).dataset.i; elSet((cur + 1) % 3); }, 4200);
 }
 function tickDials() {
   const d = document.querySelectorAll('.dh-h'); if (!d.length) return;
@@ -1672,6 +1690,7 @@ function route() {
   tickClock(); tickHeroCD(); observe(); parallax();
   firstLoad = false;
   edDecor();
+  elInit();
   if (isEdition()) { edRoll(document); edSplit(document.getElementById('app')); }
   edMotion(); setTimeout(edMotion, 400);
   tickDials();
