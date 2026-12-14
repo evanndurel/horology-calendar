@@ -1,0 +1,2 @@
+-- Visitor information link and email, asked by organisers who open their event to the public (already applied).
+alter table public.events add column if not exists visitor_url text check (visitor_url is null or (length(visitor_url) <= 500 and visitor_url ~* '^https?://')), add column if not exists visitor_email text check (visitor_email is null or (length(visitor_email) <= 200 and visitor_email like '%@%'));

@@ -130,7 +130,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 .nl{color:#C5CCD6}
 .nl:hover,.nl.on{color:#fff}
 .pill{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--gold2);color:var(--gold);text-decoration:none;transition:background .25s;white-space:nowrap}
-@media (min-width:861px) and (max-width:1200px){.nav .clock{display:none}}
+@media (min-width:861px) and (max-width:1300px){.nav .clock{display:none}}
 .pill:hover,.pill.on{background:var(--gold);color:var(--navy)}
 .clock{color:var(--muted-d2);font-variant-numeric:tabular-nums}
 .menu{display:none;width:48px;height:48px;border-radius:50%;border:1px solid #4A5A72;background:transparent;color:#fff;cursor:pointer;align-items:center;justify-content:center}
@@ -1204,3 +1204,9 @@ html[data-theme=edition] .nextup{font-family:var(--mono);font-size:12.5px;letter
 html[data-theme=edition] .nextup b{font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:0}
 html[data-theme=edition] .btn{letter-spacing:.01em;font-weight:500}
 html[data-theme=edition] .nl{font-weight:500}
+/* "Starts in" in front of the countdown (Derek, Dec 2026) */
+.cd{align-items:flex-end}
+.cd .cdl{margin:0 26px 0 0;align-self:center;font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--gold);font-style:italic}
+.cd .cdl+div{padding-left:0}
+.cdcard .cd .cdl{display:none}
+@media (max-width:760px){.cd{flex-wrap:wrap}.cd .cdl{flex:1 0 100%;margin:0 0 14px;font-size:24px}}
