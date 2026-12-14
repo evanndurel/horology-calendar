@@ -98,7 +98,7 @@ const TOUR = [
   ['map', 'The map', 'Fly around the watch world. Gold countries have events: click one, pick a city, and every fair there is right in front of you. Scroll to zoom, drag to move.', '/map', 'Try the map'],
   ['brands', 'Follow a brand', 'Looking for a maison? Search it on the Brands page to see every fair where it exhibits.', '/brands', 'Open Brands'],
   ['event', 'Keep and share', 'Add any event to Google, Apple or Outlook in one click, or share it with a friend on LinkedIn or WhatsApp.', null, null],
-  ['add', 'Organising an event?', 'List it for free in a few minutes. Our team checks it within 48 hours, then it appears in the calendar and on the map.', '/add', 'Add your event']
+  ['add', 'Organising an event?', 'List it for free in a few minutes. Our team checks it within 48 hours, then it appears in the calendar and on the map.', '/add', 'Submit Event']
 ];
 export const TOUR_LEN = TOUR.length;
 export function tourHTML(i) {
@@ -140,7 +140,7 @@ const SECTIONS = [
     ['Fill in the form', 'Name, dates, domain, type, venue, photos, press details and the official website. The form adapts to your event.'],
     ['Checked within 48 hours', 'Our team checks every listing before it goes live: that is how we guarantee its quality.'],
     ['Stay in control', 'Create a free account to edit your listing and its photos. The contact email you give is never published.']
-  ], ['Each organiser is responsible for the information they publish.'], ['/add', 'Add your event']]
+  ], ['Each organiser is responsible for the information they publish.'], ['/add', 'Submit Event']]
 ];
 const FAQ = [
   ['Is it free?', 'Yes, for everyone: visitors and organisers.'],
@@ -171,7 +171,7 @@ function eventMock() {
     + '<div class="emb">Visit official website</div><div class="emrow"><span>Google</span><span>Apple</span><span>Outlook</span></div></div>';
 }
 function addMock() {
-  return '<div class="emock"><div class="k" style="font-size:10px">Add your event</div>'
+  return '<div class="emock"><div class="k" style="font-size:10px">Submit Event</div>'
     + ['Event name', 'Dates', 'City & venue', 'Official website'].map((l, i) => '<div class="amf" style="animation-delay:' + (i * 0.35) + 's"><span>' + l + '</span><i></i></div>').join('')
     + '<div class="emb" style="margin-top:16px">Publish my event</div></div>';
 }
