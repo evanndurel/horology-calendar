@@ -166,9 +166,9 @@ function pageHome() {
   const months = [...new Set(up.map((e) => e.s.slice(0, 7)))];
   const ctys = [...new Set(up.map((e) => e.country))].sort();
   return '<section class="dark">' + header('home')
-    + '<div class="wrap herogrid"><div class="herotext"><div class="eyebrow in">The international watch fair calendar</div>'
-    + '<h1 class="big in d1">Every watch fair,<br><em class="g">in one place.</em></h1>'
-    + '<p class="lead in d2">Fairs, shows, watch weeks and awards around the world. Every listing is checked by our team and linked to its official source.</p>'
+    + '<div class="wrap herogrid"><div class="herotext"><div class="eyebrow in">The international watch events calendar</div>'
+    + '<h1 class="big in d1">Watch fairs, shows <span style="white-space:nowrap">and more.</span><br><em class="g">All in one place.</em></h1>'
+    + '<p class="lead in d2">Plan which events to attend with dates, venues and direct links to organisers’ websites.</p>'
     + '<div class="in d3" style="margin-top:40px;display:flex;flex-wrap:wrap;gap:14px"><a href="/#calendar" class="btn btn-gold" data-act="scroll">Browse the calendar ' + ARR + '</a><a href="/add" class="btn btn-ghost">Add your event</a></div>'
     + (next ? '<div class="in d4"><a class="nextup" href="/event/' + next.id + '"><span class="dot"></span><span>Next up · <b>' + esc(next.n) + '</b> · ' + whenOf(next).replace('Starts in', 'in').toLowerCase() + '</span></a></div>' : '')
     + '</div><div class="dial in d2 big">' + heroArt() + '</div></div>'
@@ -368,9 +368,9 @@ function pageHomeEdition() {
   const mq = '<span>Every watch fair</span><i></i><span><em>in one place</em></span><i></i><span>Checked by our team</span><i></i>';
   return '<section class="dark ehero">' + header('home')
     + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + dialSVG('hero') + '</div>'
-    + '<div class="eyebrow in ehey">The international watch fair calendar</div>'
-    + '<h1 class="ehtitle"><span class="ehl">' + w('Every', 0) + ' ' + w('watch', 1) + ' ' + w('fair,', 2) + '</span><span class="ehl ehl2">' + w('<em>in one place.</em>', 3) + '</span></h1>'
-    + '<div class="ehfoot"><p class="lead in d2">Fairs, shows, watch weeks and awards around the world. Every listing is checked by our team and linked to its official source.</p>'
+    + '<div class="eyebrow in ehey">The international watch events calendar</div>'
+    + '<h1 class="ehtitle"><span class="ehl">' + w('Watch', 0) + ' ' + w('fairs,', 1) + ' ' + w('shows', 2) + ' <span style="white-space:nowrap">' + w('and', 3) + ' ' + w('more.', 4) + '</span></span><span class="ehl ehl2">' + w('<em>All in one place.</em>', 5) + '</span></h1>'
+    + '<div class="ehfoot"><p class="lead in d2">Plan which events to attend with dates, venues and direct links to organisers’ websites.</p>'
     + '<div class="in d3 ehbtns"><a href="/events" class="btn btn-gold">Browse the calendar ' + ARR + '</a><a href="/add" class="btn btn-ghost">Add your event</a></div>'
     + (next ? '<a class="nextup in d4" href="/event/' + next.id + '"><span class="dot"></span><span>Next up · <b>' + esc(next.n) + '</b> · ' + whenOf(next).replace('Starts in', 'in').toLowerCase() + '</span></a>' : '') + '</div></div>'
     + '<div class="ehstats"><div><b>' + up.length + '</b>upcoming events</div><div><b>' + countries + '</b>countries</div><div><b>100%</b>linked to official sources</div><div><b>48 h</b>to check every new listing</div></div></section>'
@@ -1692,7 +1692,7 @@ function route() {
   else if (p === '/about') { app.innerHTML = pageAbout(); setMeta('About · ' + H, 'A curated, community-built calendar for the watch world. An initiative of 289 Consulting.'); }
   else if (p === '/legal') { app.innerHTML = pageLegal(); setMeta('Legal & privacy · ' + H, 'Legal notice, terms of publication and privacy policy of The Watch Calendar.'); }
   else if (p === '/admin') { if (!AUTH.checked) { AUTH.checked = true; admLoad().then(() => { if (AUTH.ok) route(); }); } app.innerHTML = pageAdmin(); renderAdmRows(); setMeta('Admin · ' + H); }
-  else if (p === '/') { app.innerHTML = pageHome(); heroStart(); renderList(); setMeta(H + ' · The international watch fair calendar', 'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.'); countUp(); }
+  else if (p === '/') { app.innerHTML = pageHome(); heroStart(); renderList(); setMeta(H + ' · The international watch events calendar', 'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.'); countUp(); }
   else { app.innerHTML = pageNotFound(); setMeta('Page not found · ' + H); }
   if (!firstLoad) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   tickClock(); tickHeroCD(); observe(); parallax();
@@ -1853,7 +1853,7 @@ async function boot() {
   if (intro) {
     const word = 'The Watch Calendar'.split('').map((c, i) => c === ' ' ? '<span>&#160;</span>' : '<span class="ch" style="animation-delay:' + (150 + i * 60) + 'ms">' + c + '</span>').join('');
     l = document.createElement('div'); l.className = 'ld'; l.setAttribute('role', 'status'); l.setAttribute('aria-label', 'Loading The Watch Calendar');
-    l.innerHTML = '<div class="bar"></div><div class="ldin" style="padding:0 16px"><div class="word" aria-hidden="true">' + word + '</div><div class="sub">The international watch fair calendar</div></div>';
+    l.innerHTML = '<div class="bar"></div><div class="ldin" style="padding:0 16px"><div class="word" aria-hidden="true">' + word + '</div><div class="sub">The international watch events calendar</div></div>';
     introDone = false; document.documentElement.classList.add('intro'); document.body.appendChild(l);
   }
   try { await loadEvents(); } catch (x) { if (l) l.remove(); document.documentElement.classList.remove('intro'); document.getElementById('app').innerHTML = '<div style="padding:120px 24px;text-align:center;font-family:Inter,sans-serif"><h1 style="font-weight:500">The Watch Calendar</h1><p>The calendar could not be loaded. Please refresh the page in a moment.</p></div>'; return; }
