@@ -135,7 +135,7 @@ function header(active) {
     + '<a href="/add" class="pill' + (active === 'add' ? ' on' : '') + '">Add your event</a></nav></div></div></header>';
 }
 function footer(with289) {
-  const mq = '<span>Every watch fair</span><i></i><span><em>in one place</em></span><i></i><span>Built with the community</span><i></i>';
+  const mq = '<span>Watch fairs, shows and more</span><i></i><span><em>All in one place</em></span><i></i><span>Built with the community</span><i></i>';
   const big = isEdition() && location.pathname !== '/' ? '<div class="ftmq" aria-hidden="true"><div>' + mq + mq + '</div></div>' : '';
   const word = isEdition() ? '<a href="/" class="ftword" aria-label="The Watch Calendar, home"><span>The Watch</span><span><em>Calendar</em><i></i></span></a>' : '';
   return big + '<footer class="ft">' + word + '<div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">The Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The curated calendar of watch fairs and events worldwide, built with the community.</p></div>'
@@ -365,7 +365,7 @@ function pageHomeEdition() {
   const w = (t, i, cls) => '<span class="ehw' + (cls ? ' ' + cls : '') + '"><span style="--i:' + i + '">' + t + '</span></span>';
   const row = (n, href, word, txt) => '<a class="eli' + (n === 1 ? ' on' : '') + '" href="' + href + '" data-i="' + (n - 1) + '"><span class="elnum">' + n + '</span><span class="elw"><span class="elwi"><span>' + word + '</span><span aria-hidden="true"><em>' + word + '</em></span></span></span><span class="elarr" aria-hidden="true">→</span><span class="eld">' + txt + '</span></a>';
   const prev = (i, art, title, pts, cta, href) => '<div class="elp' + (i === 0 ? ' on' : '') + '" data-i="' + i + '"><div class="elpa">' + guideArt(art) + '</div><div class="elpt"><div class="k">' + title + '</div><ul>' + pts.map((t) => '<li>' + t + '</li>').join('') + '</ul><a href="' + href + '" class="btn btn-gold" tabindex="-1">' + cta + ' ' + ARR + '</a></div></div>';
-  const mq = '<span>Every watch fair</span><i></i><span><em>in one place</em></span><i></i><span>Checked by our team</span><i></i>';
+  const mq = '<span>Watch fairs, shows and more</span><i></i><span><em>All in one place</em></span><i></i><span>Checked by our team</span><i></i>';
   return '<section class="dark ehero">' + header('home')
     + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + dialSVG('hero') + '</div>'
     + '<div class="eyebrow in ehey">The international watch events calendar</div>'
