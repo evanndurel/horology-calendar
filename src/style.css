@@ -991,7 +991,7 @@ html[data-theme=edition] .thdot{background:linear-gradient(135deg,#E4CF9F 50%,#0
 .ellist .eli.on{color:#0B0B0B}
 .elnum{width:clamp(44px,5vw,72px);height:clamp(44px,5vw,72px);border:1px solid currentColor;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:clamp(20px,2.2vw,30px);transition:background .45s,color .45s}
 .eli.on .elnum{background:var(--gold2);border-color:var(--gold2);color:#0B0B0B}
-.elw{font-family:var(--serif);font-size:clamp(56px,7.4vw,124px);line-height:1;letter-spacing:-.03em;display:block;height:1.14em;overflow:hidden}
+.elw{font-family:var(--serif);font-size:clamp(56px,7.4vw,124px);line-height:1;letter-spacing:-.03em;display:block;height:1.14em;overflow:visible;clip-path:inset(0 -.4em)}
 .elwi{display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.65,0,.35,1)}
 .elwi>span{display:block;height:1.14em;line-height:1.14}
 .elwi em{font-style:italic;color:var(--gold2)}
