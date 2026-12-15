@@ -47,9 +47,9 @@ const ISO = (t) => new Date(t).toISOString().slice(0,10);
 const today = () => ISO(Date.now());
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TY = {
-  fairs: ['Fairs and shows','#0F1B2D','#FFFFFF','none'],
-  jewel: ['Jewellery & watches','#4A6785','#FFFFFF','none'],
-  award: ['Watch awards','#C9A86A','#0F1B2D','none']
+  fairs: ['Fairs and Shows','#0F1B2D','#FFFFFF','none'],
+  jewel: ['Jewellery & Watches','#4A6785','#FFFFFF','none'],
+  award: ['Watch Awards','#C9A86A','#0F1B2D','none']
 };
 // Categories agreed with 289 Consulting (Nov 2026): trade, public and collectors fairs are one family; auctions are not listed,
 // except the GPHG which moves to "Watch awards". Older rows are normalised here so the site is right even before the database is migrated.
@@ -246,7 +246,7 @@ function rowHtml(e, i) {
   const x = dm(e.s, e.e);
   return '<div class="row reveal" style="--d:' + Math.min(i, 8) * 60 + 'ms"><a class="rowa" href="/event/' + e.id + '"><div class="date"><div class="d">' + (e.tbc ? 'TBA' : x.days) + '</div><div class="m">' + x.mon + '</div></div>'
     + '<div class="rn" style="flex:999 1 300px;min-width:0"><div style="font-size:18px;font-weight:600">' + esc(e.n) + '</div><div style="margin-top:6px;font-size:14px;color:var(--muted)">' + esc(place(e)) + '</div></div>'
-    + '<div class="rt" style="flex:1 1 190px;display:flex;flex-direction:column;gap:6px"><span class="tag" style="color:#3A414D">' + esc(e.tl) + (/jewel/i.test(e.tl) ? '' : domOf(e) === 'both' ? ' · watches & jewellery' : domOf(e) === 'jewellery' ? ' · jewellery' : '') + '</span>'
+    + '<div class="rt" style="flex:1 1 190px;display:flex;flex-direction:column;gap:6px"><span class="tag" style="color:#3A414D">' + esc(e.tl) + (/jewel/i.test(e.tl) ? '' : domOf(e) === 'both' ? ' · Watches & Jewellery' : domOf(e) === 'jewellery' ? ' · Jewellery' : '') + '</span>'
     + (e.tbc ? '<span class="tag" style="color:#8A3F06">Dates to be announced</span>' : '')
     + (live(e) ? '<span class="tag" style="display:inline-flex;align-items:center;gap:8px;color:#7A5A1E"><span class="dot" style="width:7px;height:7px;background:#B8975A"></span>Happening now</span>' : '')
     + (e.free ? '<span class="tag" style="color:#2F6B4F">Free entry</span>' : '') + (e.closed ? '<span class="tag" style="color:var(--muted)">B2B · professionals only</span>' : e.press && e.pub ? '<span class="tag" style="color:#3A414D" title="Professional days: ' + esc(e.press) + ' · Public days: ' + esc(e.pub) + '">B2B, then B2C public days</span>' : '') + '</div>'
@@ -1102,7 +1102,7 @@ function pageEditor(id) {
   const e = byId[id];
   if (!USER || !e || !isOwner(id)) return '<section class="dark">' + header('account') + '<div class="wrap" style="padding:96px 24px"><h1 class="big">This listing is not <em class="g">yours yet.</em></h1><p class="lead">Sign in and claim it from your account.</p><a class="btn btn-gold" href="/account" style="margin-top:28px">Go to my account</a></div></section>' + footer(false);
   ED = { id, img: e.img, alt: e.alt, credit: e.credit, gal: (e.gal || []).map((g) => Object.assign({}, g)) };
-  const types = [['fairs', 'Fairs and shows'], ['jewel', 'Jewellery & watches'], ['award', 'Watch awards']];
+  const types = [['fairs', 'Fairs and Shows'], ['jewel', 'Jewellery & Watches'], ['award', 'Watch Awards']];
   const f = (lab, idd, val, attrs) => '<label class="alab" for="' + idd + '">' + lab + '</label><input class="ain" id="' + idd + '" value="' + esc(val || '') + '"' + (attrs || '') + '>';
   const c = completion(e);
   return '<section class="dark">' + header('account') + '<div class="wrap" style="padding-top:56px;padding-bottom:56px"><a href="/account#myevents" class="crumb in" style="text-decoration:none">← My events</a>'
@@ -1438,7 +1438,7 @@ function admEdit(id) {
     + '<div class="frow" style="gap:16px">' + fld('site', 'Official website', 'url') + '</div><div class="frow" style="gap:16px">' + fld('purl', 'Press accreditation page', 'url') + fld('pmail', 'Press contact email', 'email') + '</div>'
     + '<div class="frow" style="gap:16px;align-items:flex-end">' + fld('lat', 'Latitude (map)', 'number', ' step="any"') + fld('lon', 'Longitude (map)', 'number', ' step="any"') + '<button type="button" class="abtn" data-act="admgeo" style="margin-bottom:4px">Find from city</button></div>'
     + '<div class="frow" style="gap:16px">' + fld('addr', 'Address') + '</div>'
-    + '<div class="frow" style="gap:16px"><label class="lbl2" style="flex:1 1 160px">Domain<select class="field" name="dom">' + [['', '—'], ['watches', 'Watches'], ['jewellery', 'Jewellery'], ['both', 'Watches & jewellery']].map(([v, l]) => '<option value="' + v + '"' + ((e.dom || '') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label><label class="lbl2" style="flex:1 1 120px">Public admission<input class="field" name="fee" type="number" min="0" step="any" placeholder="Free" value="' + (e.fee != null ? e.fee : '') + '"></label><label class="lbl2" style="flex:0 1 110px">Currency<select class="field" name="cur">' + CURRENCIES.map((c) => '<option' + ((e.cur || 'CHF') === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label></div>'
+    + '<div class="frow" style="gap:16px"><label class="lbl2" style="flex:1 1 160px">Domain<select class="field" name="dom">' + [['', '—'], ['watches', 'Watches'], ['jewellery', 'Jewellery'], ['both', 'Watches & Jewellery']].map(([v, l]) => '<option value="' + v + '"' + ((e.dom || '') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label><label class="lbl2" style="flex:1 1 120px">Public admission<input class="field" name="fee" type="number" min="0" step="any" placeholder="Free" value="' + (e.fee != null ? e.fee : '') + '"></label><label class="lbl2" style="flex:0 1 110px">Currency<select class="field" name="cur">' + CURRENCIES.map((c) => '<option' + ((e.cur || 'CHF') === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label></div>'
     + '<label class="lbl2">How to get press accreditation<textarea class="field" name="pinfo" rows="2" maxlength="600">' + esc(e.pinfo || '') + '</textarea></label>'
     + '<label class="lbl2">Exhibiting brands <span style="font-weight:400;color:var(--muted)">(one per line)</span><textarea class="field" name="brands" rows="4" maxlength="6000">' + esc((e.brands || []).join('\n')) + '</textarea></label>'
     + '<label class="lbl2">Description<textarea class="field" name="desc" rows="3" maxlength="1500">' + esc(e.desc || '') + '</textarea></label>'
