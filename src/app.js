@@ -64,7 +64,7 @@ const CN = Object.assign({}, MAP.names, { US: 'United States', GB: 'United Kingd
 const COUNTRY_LIST = Object.entries(CN).sort((a, b) => a[1].localeCompare(b[1]));
 // Database row -> object used by the pages
 // Type names are shown in title case (Derek, Dec 2026); the database keeps its own labels.
-const TCASE = { 'Fair or show': 'Fair or Show', 'Watch week': 'Watch Week', 'Watch awards': 'Watch Awards', 'Jewellery & watches': 'Jewellery & Watches', 'Watch event': 'Watch Event', 'Awards ceremony': 'Awards Ceremony' };
+const TCASE = { 'Public fair': 'Public Fair', 'Trade fair': 'Trade Fair', 'Fair or show': 'Fair or Show', 'Watch week': 'Watch Week', 'Watch awards': 'Watch Awards', 'Jewellery & watches': 'Jewellery & Watches', 'Watch event': 'Watch Event', 'Awards ceremony': 'Awards Ceremony' };
 function fromRow(r) {
   return { id: r.id, n: r.name, s: r.start_date, e: r.end_date, venue: r.venue || '', city: r.city, cityLabel: r.city_label || r.city, cc: r.country_code || '', country: r.country,
     t: r.type, tl: TCASE[r.type_label] || r.type_label, exh: r.exhibitors || '', tbc: !!r.dates_tbc, closed: !!r.trade_only, free: !!r.free_entry, site: r.website || '', org: r.organiser || '',
@@ -244,10 +244,10 @@ function renderList() {
 }
 function rowHtml(e, i) {
   const x = dm(e.s, e.e);
-  return '<div class="row reveal" style="--d:' + Math.min(i, 8) * 60 + 'ms"><a class="rowa" href="/event/' + e.id + '"><div class="date"><div class="d">' + x.days + '</div><div class="m">' + x.mon + '</div></div>'
+  return '<div class="row reveal" style="--d:' + Math.min(i, 8) * 60 + 'ms"><a class="rowa" href="/event/' + e.id + '"><div class="date"><div class="d">' + (e.tbc ? 'TBA' : x.days) + '</div><div class="m">' + x.mon + '</div></div>'
     + '<div class="rn" style="flex:999 1 300px;min-width:0"><div style="font-size:18px;font-weight:600">' + esc(e.n) + '</div><div style="margin-top:6px;font-size:14px;color:var(--muted)">' + esc(place(e)) + '</div></div>'
     + '<div class="rt" style="flex:1 1 190px;display:flex;flex-direction:column;gap:6px"><span class="tag" style="color:#3A414D">' + esc(e.tl) + (/jewel/i.test(e.tl) ? '' : domOf(e) === 'both' ? ' · watches & jewellery' : domOf(e) === 'jewellery' ? ' · jewellery' : '') + '</span>'
-    + (e.tbc ? '<span class="tag" style="color:#8A3F06">Dates to be confirmed</span>' : '')
+    + (e.tbc ? '<span class="tag" style="color:#8A3F06">Dates to be announced</span>' : '')
     + (live(e) ? '<span class="tag" style="display:inline-flex;align-items:center;gap:8px;color:#7A5A1E"><span class="dot" style="width:7px;height:7px;background:#B8975A"></span>Happening now</span>' : '')
     + (e.free ? '<span class="tag" style="color:#2F6B4F">Free entry</span>' : '') + (e.closed ? '<span class="tag" style="color:var(--muted)">B2B · professionals only</span>' : e.press && e.pub ? '<span class="tag" style="color:#3A414D" title="Professional days: ' + esc(e.press) + ' · Public days: ' + esc(e.pub) + '">B2B, then B2C public days</span>' : '') + '</div>'
     + '<div class="rex' + (e.exh ? '' : ' none') + '" style="flex:0 0 140px;font-size:14px;color:var(--muted)">' + esc(e.exh || '—') + '</div>' + ARR + '</a>'
@@ -300,10 +300,10 @@ function pageEvent(id) {
     + '<a href="/" class="in" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-d);text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to calendar</a>'
     + '<div class="eyebrow in d1" style="margin-top:40px">' + esc(e.tl) + ' · ' + esc(e.city) + ' · ' + esc(e.country) + '</div>'
     + '<h1 class="big in d2" style="max-width:920px">' + esc(e.n) + '</h1>'
-    + (() => { const x = dm(e.s, e.e); return '<p class="evdate in d3"><span class="evd">' + x.days + '</span><span class="evm">' + ML[+e.s.slice(5, 7) - 1] + ' ' + e.s.slice(0, 4) + (e.venue ? '<em>' + esc(e.venue) + '</em>' : '') + '</span></p>'; })()
-    + (e.tbc ? '<p class="in d3 tag" style="margin:12px 0 0;color:#E8A15C">Dates to be confirmed</p>' : '')
+    + (() => { const x = dm(e.s, e.e); return '<p class="evdate in d3"><span class="evd">' + (e.tbc ? 'TBA' : x.days) + '</span><span class="evm">' + (e.tbc ? 'Expected ' : '') + ML[+e.s.slice(5, 7) - 1] + ' ' + e.s.slice(0, 4) + (e.venue ? '<em>' + esc(e.venue) + '</em>' : '') + '</span></p>'; })()
+    + (e.tbc ? '<p class="in d3 tag" style="margin:12px 0 0;color:#E8A15C">Dates not yet announced · coming soon</p>' : '')
     + '<div class="in d3" style="margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:13px;color:var(--muted-d2)">' + (e.ver ? '<span style="display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 12px;border-radius:999px;background:rgba(201,168,106,.14);border:1px solid var(--gold2);color:var(--gold)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Verified listing</span>' : '') + (e.site ? '<a class="ul" href="' + esc(e.site) + '" target="_blank" rel="noopener" style="color:var(--gold)">Official website ↗</a>' : '') + (e.upd ? '<span>Last updated ' + range(e.upd, e.upd) + '</span>' : '') + '</div>'
-    + '<div class="in d4" style="margin-top:52px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:32px"><div class="cd" id="cd" data-start="' + e.s + '" data-when="' + esc(whenOf(e)) + '" role="timer" aria-label="Time until the event opens"></div></div></div></section>'
+    + '<div class="in d4" style="margin-top:52px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:32px"><div class="cd" id="cd" data-start="' + (e.tbc ? '' : e.s) + '" data-when="' + esc(whenOf(e)) + '" role="timer" aria-label="Time until the event opens"></div></div></div></section>'
     + (e.img ? '<div class="wrap cover-wrap"><figure class="cover reveal z"><div class="pwin"><img data-act="zoom" data-cover="1" data-id="' + e.id + '" data-i="0" style="cursor:zoom-in" src="' + e.img + '" alt="' + esc(e.alt || e.n) + '" fetchpriority="high" decoding="async"></div><figcaption>Photo ' + esc(e.credit || '') + '</figcaption></figure>' + (e.gal && e.gal.length ? '<div class="gal">' + e.gal.map((g, i) => '<button class="galb reveal" style="--d:' + i * 120 + 'ms" data-act="zoom" data-id="' + e.id + '" data-i="' + i + '" aria-label="Enlarge photo: ' + esc(g.alt) + '"><img src="' + g.src + '" alt="' + esc(g.alt) + '" loading="lazy"></button>').join('') + '</div>' : '') + '</div>' : '')
     + '<main class="wrap" style="padding-top:' + (e.img ? 72 : 96) + 'px;padding-bottom:40px"><div style="display:flex;flex-wrap:wrap;gap:64px;align-items:flex-start">'
     + '<div class="reveal l" style="flex:999 1 520px;min-width:0"><div class="eyebrow">About the event</div><p class="serif" style="margin:26px 0 0;font-size:30px;line-height:1.35">' + esc(desc) + '</p>'
@@ -348,6 +348,7 @@ function tickHeroCD() {
 }
 function tickCountdown() {
   const el = document.getElementById('cd'); if (!el) return;
+  if (!el.dataset.start) { el.innerHTML = ''; return; }
   let t = Math.max(0, Math.floor((T(el.dataset.start) - 2 * 3600e3 + 9 * 3600e3 - Date.now()) / 1000));
   if (t <= 0) { el.innerHTML = el.dataset.when ? '<p class="cdl" style="font-size:28px">' + esc(el.dataset.when) + '</p>' : ''; return; }
   const pad = (x) => (x < 10 ? '0' : '') + x;
@@ -805,7 +806,7 @@ function renderPast() {
   if (!list.length) { el.innerHTML = '<div class="empty">No past event matches “' + esc(PQ) + '”.</div>'; return; }
   const by = {}; list.forEach((e) => { const k = e.s.slice(0, 7); (by[k] = by[k] || []).push(e); });
   el.innerHTML = Object.keys(by).map((k) => '<section class="month"><div class="mhead"><h2 class="serif">' + ML[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + '</h2><span class="k">' + by[k].length + (by[k].length > 1 ? ' events' : ' event') + '</span></div>'
-    + by[k].map((e) => { const x = dm(e.s, e.e); return '<div class="row past"><a class="rowa" href="/event/' + e.id + '"><div class="date"><div class="d">' + x.days + '</div><div class="m">' + x.mon + '</div></div>'
+    + by[k].map((e) => { const x = dm(e.s, e.e); return '<div class="row past"><a class="rowa" href="/event/' + e.id + '"><div class="date"><div class="d">' + (e.tbc ? 'TBA' : x.days) + '</div><div class="m">' + x.mon + '</div></div>'
       + '<div class="rn" style="flex:999 1 300px;min-width:0"><div style="font-size:18px;font-weight:600">' + esc(e.n) + '</div><div style="margin-top:4px;font-size:14px;color:var(--muted)">' + esc(place(e)) + '</div></div>'
       + '<div class="rt" style="flex:1 1 190px;display:flex;flex-direction:column;gap:6px"><span class="tag" style="color:#3A414D">' + esc(e.tl) + '</span><span class="tag" style="color:var(--muted)">Ended</span></div>' + ARR + '</a></div>'; }).join('') + '</section>').join('');
 }
