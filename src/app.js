@@ -196,6 +196,7 @@ const domOf = (e) => e.dom || (e.t === 'jewel' ? 'both' : 'watches');
 function whatOk(e) { const d = domOf(e); return F.what === 'all' || (F.what === 'watches' ? d !== 'jewellery' : d !== 'watches'); }
 function year12() { const out = []; const d = new Date(); let y = d.getFullYear(), m = d.getMonth(); for (let i = 0; i < 12; i++) { out.push(y + '-' + String(m + 1).padStart(2, '0')); m++; if (m > 11) { m = 0; y++; } } return out; }
 const inMonth = (e, k) => e.s.slice(0, 7) <= k && e.e.slice(0, 7) >= k;
+const BRANDHINT = '<a class="brandhint" href="/brands"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Looking for a specific brand? <b>Search by brand</b></span> →</a>';
 function explorer() {
   return '<section class="wrap xpl" id="events" style="padding-top:56px">'
     + '<div class="xsteps reveal" style="--d:120ms">'
@@ -203,6 +204,7 @@ function explorer() {
     + '<div class="xstep"><div class="xn"><b>02</b>Where?</div><div class="xchips" id="xwhere"></div><div class="xwhere2"><label style="flex:1 1 160px"><span class="sr">Country</span><select class="field" data-f="country" id="xcountry"></select></label><a href="/map" class="ul xmap">See on the map ' + ARR + '</a></div></div>'
     + '<div class="xstep"><div class="xn"><b>03</b>When?</div><div class="xmonths" id="xmonths"></div></div>'
     + '</div>'
+    + BRANDHINT.replace('class="brandhint"', 'class="brandhint reveal" style="margin-top:20px"')
     + '<div class="xres"><div class="xreshd"><div><p id="count" class="xcount"></p><p id="xsum" class="xsumm"></p></div><div class="xtools"><label style="position:relative"><span class="sr">Search</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6170" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:14px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" data-f="q" type="search" placeholder="Name, city, brand…" value="' + esc(F.q) + '" style="height:44px;border-radius:999px;padding-left:40px;min-width:220px"></label><button class="btn btn-line" data-act="reset" style="min-height:44px;padding:0 18px;font-size:13px">Reset</button></div></div>'
     + '<div id="list"></div></div></section>';
 }
@@ -379,6 +381,7 @@ function pageHomeEdition() {
     + '<div class="ehstats"><div><b>' + up.length + '</b>upcoming events</div><div><b>' + countries + '</b>countries</div><div><b>100%</b>linked to official sources</div><div><b>48 h</b>to check every new listing</div></div></section>'
     + '<section class="elist" id="calendar"><div class="wrap-l"><div class="eyebrow reveal">Three questions to explore</div><div class="elgrid"><div class="ellist reveal">'
     + row(1, '/events', 'What?', 'Watches, jewellery or both') + row(2, '/map', 'Where?', 'Spin the globe, pick a country') + row(3, '/agenda', 'When?', 'The whole year, month by month')
+    + BRANDHINT
     + '</div><div class="elprev reveal" aria-hidden="true">'
     + prev(0, 'cal', 'The list', ['Choose watches, jewellery or both', 'Narrow it down by region or month', 'Search a fair, a city or a brand'], 'Find events', '/events')
     + prev(1, 'map', 'The world map', ['Click a red country to fly in', 'Pick a city to see what is on', 'Drag and zoom around the watch world'], 'Open the map', '/map')
@@ -673,16 +676,36 @@ const FIELDS_OF_ACTIVITY = ['Brand', 'Retailer', 'Journalist', 'Content creator'
 const EXH_RANGES = ['Fewer than 20', '20 – 50', '50 – 100', '100 – 250', 'More than 250'];
 const CURRENCIES = ['CHF', 'EUR', 'USD', 'GBP', 'AED', 'QAR', 'SAR', 'HKD', 'SGD', 'JPY', 'CNY', 'THB', 'INR', 'AUD', 'CAD'];
 const ADD = { photos: [], geo: null };
+function tipDone(f) {
+  const n = f.tn.value.trim();
+  f.outerHTML = '<div style="margin-top:48px;padding:36px;background:var(--surface);border-radius:4px"><h3 class="serif" style="margin:0;font-size:32px">Thank you!</h3><p style="margin:12px 0 0;font-size:16px;line-height:1.7;color:var(--muted)">We’ve received ' + (n ? '“' + esc(n) + '”' : 'your tip') + '. Our team will check it with the organiser and add it to the calendar if everything is in order.</p><div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px"><a href="/add" class="btn btn-navy">Share another event</a><a href="/events" class="btn btn-line">Back to the calendar ' + ARR + '</a></div></div>';
+}
+function tipHtml() {
+  const opt = (t) => ' <span style="font-weight:400;color:var(--muted)">(' + t + ')</span>';
+  return '<main style="max-width:820px;margin:0 auto;padding:96px 24px 120px" id="tiproot" class="addpane" hidden><div class="eyebrow" style="color:var(--gold-ink)">B · I know of an event</div><h2 class="sec" style="margin-top:18px">Tell us what we’ve <em class="g">missed</em></h2><p style="margin:16px 0 0;font-size:16px;line-height:1.7;color:var(--muted);max-width:620px">A few details are enough. We take every tip in good faith, check it against official sources and contact the organiser before anything goes live.</p>'
+    + '<form id="tipf" novalidate style="display:flex;flex-direction:column;gap:22px;margin-top:48px">'
+    + '<label class="lbl2">Event name *<input class="field" name="tn" required maxlength="140" placeholder="e.g. Watch Week Lisbon 2027"></label>'
+    + '<div class="frow" style="gap:20px"><label class="lbl2" style="flex:1 1 220px">City *<input class="field" name="tc" required maxlength="80"></label><label class="lbl2" style="flex:1 1 220px">Country<input class="field" name="tco" maxlength="80"></label></div>'
+    + '<label class="lbl2">When is it? *<input class="field" name="tw" required maxlength="80" placeholder="Exact dates, or roughly: e.g. early March 2027"></label>'
+    + '<label class="lbl2"><span>Link' + opt('official website, article or social post') + '</span><input class="field" name="tl" type="url" maxlength="300" placeholder="https://"></label>'
+    + '<label class="lbl2"><span>Anything else' + opt('optional') + '</span><textarea class="field" name="tx" rows="4" maxlength="1200" style="height:auto;padding:14px 16px;line-height:1.6" placeholder="Organiser, venue, who it is for…"></textarea></label>'
+    + '<label class="lbl2"><span>Your email' + opt('optional, not shown publicly') + '</span><input class="field" name="te" type="email" maxlength="200" placeholder="So we can thank you when it’s online"></label>'
+    + '<label class="hp" aria-hidden="true">Leave empty<input name="tw2" tabindex="-1" autocomplete="off"></label>'
+    + '<p class="err" id="tiperr" role="alert" style="margin:0"></p><button class="btn btn-navy" type="submit" style="align-self:flex-start;min-height:56px;padding:0 34px">Send the event ' + ARR + '</button></form></main>';
+}
 function pageAdd() {
   ADD.photos = []; ADD.geo = null;
   const L = (t, n) => '<legend class="serif" style="padding:0;margin-bottom:28px;font-size:36px"><span style="font-size:20px;color:var(--gold-ink);margin-right:14px">' + n + '</span>' + t + '</legend>';
   const FS = 'margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:22px';
   const opt = (s) => ' <span style="font-weight:400;color:var(--muted)">(' + s + ')</span>';
   const chips = (name, list, type, req, checked) => '<div style="display:flex;flex-wrap:wrap;gap:10px">' + list.map(([v, l], i) => '<label class="chipr"><input type="' + (type || 'radio') + '" name="' + name + '" value="' + v + '"' + (req ? ' required' : '') + (checked === i ? ' checked' : '') + ' style="accent-color:#0F1B2D;margin:0">' + l + '</label>').join('') + '</div>';
-  return '<section class="dark">' + header('add') + '<div class="wrap" style="padding-top:88px;padding-bottom:80px"><div class="eyebrow in">For organisers</div><h1 class="big in d1">Submit your <em class="g">event</em></h1><p class="lead in d2">Listing is free. Our team checks every event within 48 hours, then it goes live with a link to your official website.</p>'
+  return '<section class="dark">' + header('add') + '<div class="wrap" style="padding-top:88px;padding-bottom:80px"><div class="eyebrow in">Submit Event</div><h1 class="big in d1">Share a watch <em class="g">event</em></h1><p class="lead in d2">Organising a fair, or know of one we haven’t listed yet? Choose your path. It’s free, and our team checks every submission within 48 hours.</p>'
+    + '<div class="pathpick in d3"><button class="apk" data-act="addpath" data-v="org"><span class="apkn serif">A</span><span class="apkt serif">I’m the organiser</span><span class="apkd">List my event with all the details: dates, venue, photos and press accreditation.</span><span class="apkc">Submit my event ' + ARR + '</span></button>'
+    + '<button class="apk" data-act="addpath" data-v="tip"><span class="apkn serif">B</span><span class="apkt serif">I know of an event</span><span class="apkd">Not the organiser? Tell us about a fair, a show or a watch week that’s missing. We’ll check it with the organiser and add it.</span><span class="apkc">Tell us about it ' + ARR + '</span></button></div>'
     + (PUB.require_account && !USER ? '<p class="in d3" style="margin-top:24px;padding:16px 20px;border:1px solid rgba(255,255,255,.25);border-radius:4px;max-width:620px">To protect organisers from impersonation, adding an event requires a free account. <button class="lnk" data-act="me" style="color:#fff">Sign in with your email</button></p>' : '')
-    + '<ol class="in d3 addsteps">' + ['The Event', 'Admission', 'Location', 'Photos', 'Accreditation', 'Contact'].map((t, i) => '<li><span class="serif">0' + (i + 1) + '</span>' + t + '</li>').join('') + '</ol></div></section>'
-    + '<main style="max-width:820px;margin:0 auto;padding:96px 24px 120px" id="addroot"><form id="addf" novalidate style="display:flex;flex-direction:column;gap:72px">'
+    + '</div></section>'
+    + tipHtml()
+    + '<main style="max-width:820px;margin:0 auto;padding:96px 24px 120px" id="addroot" class="addpane" hidden><div class="eyebrow" style="color:var(--gold-ink)">A · I’m the organiser</div><ol class="addsteps addsteps-l">' + ['The Event', 'Admission', 'Location', 'Photos', 'Accreditation', 'Contact'].map((t, i) => '<li><span class="serif">0' + (i + 1) + '</span>' + t + '</li>').join('') + '</ol><form id="addf" novalidate style="display:flex;flex-direction:column;gap:72px;margin-top:64px">'
     // 01 event
     + '<fieldset style="' + FS + '">' + L('The Event', '01')
     + '<label class="lbl2">Event name *<input class="field" name="name" required maxlength="140" placeholder="e.g. Geneva Watch Days 2027"></label>'
@@ -779,7 +802,7 @@ async function saveSub(f) {
     press_url: f.purl.value.trim() || null, press_info: f.pinfo.value.trim() || null, press_email: f.pmail.value.trim() || null, visitor_url: pub && f.vurl.value.trim() ? f.vurl.value.trim() : null, visitor_email: pub && f.vmail.value.trim() ? f.vmail.value.trim() : null, brands,
     image_url: photos[0] || null, image_credit: photos[0] ? (f.credit.value.trim() || null) : null, image_alt: photos[0] ? n : null, gallery: photos.slice(1).map((src) => ({ src, alt: n })),
     lat: pos ? pos.lat : null, lon: pos ? pos.lon : null };
-  await api.addEvent(row, f.email.value.trim(), { exhibitor_email: f.exhemail.value.trim() || null, role: null });
+  await api.addEvent(row, f.email.value.trim(), { exhibitor_email: f.exhemail.value.trim() || null, role: 'Organiser' });
   await loadEvents(); if (USER) await loadMe();
   return byId[row.id] || fromRow(row);
 }
@@ -1286,7 +1309,7 @@ function admCard(e) {
   const c = contactOf(e.id); const site = e.site || '';
   const mail = c ? 'mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent('Your event on The Watch Calendar: ' + e.n) + '&body=' + encodeURIComponent('Hello,\n\nThank you for adding “' + e.n + '” to The Watch Calendar.\n\n' + 'It is now online: ' + SITE + '/event/' + e.id + '\n\nBest regards,\nThe Watch Calendar team') : '';
   const miss = [!e.desc && 'description', !e.venue && 'venue', !mapOK(e) && 'map position', !e.exh && 'exhibitors'].filter(Boolean);
-  return '<article class="adm-card"><div class="admcm"><div class="admtop"><span class="as n">New request</span><span class="admmut">Received ' + (e.sub ? range(e.sub.slice(0, 10), e.sub.slice(0, 10)) : '') + '</span>' + (c && c.role ? '<span class="as u">' + esc(c.role) + '</span>' : '') + '</div>'
+  return '<article class="adm-card"><div class="admcm"><div class="admtop"><span class="as n">New request</span><span class="admmut">Received ' + (e.sub ? range(e.sub.slice(0, 10), e.sub.slice(0, 10)) : '') + '</span>' + (c && c.role ? '<span class="as u">' + esc(c.role === 'Community' ? 'Shared by a visitor' : c.role === 'Organiser' ? 'From the organiser' : c.role) + '</span>' : '') + '</div>'
     + '<h3>' + esc(e.n) + '</h3><p class="admmut" style="margin:6px 0 0">' + range(e.s, e.e) + ' · ' + esc([e.venue, e.city, e.country].filter(Boolean).join(', ')) + '</p>'
     + '<dl><dt>Category</dt><dd>' + esc(e.tl) + (e.exh ? ' · ' + esc(e.exh) : '') + (e.free ? ' · Free entry' : '') + (e.closed ? ' · Professionals only' : '') + '</dd>'
     + (e.press || e.pub ? '<dt>Days</dt><dd>' + [e.press && 'Pro ' + esc(e.press), e.pub && 'Public ' + esc(e.pub)].filter(Boolean).join(' · ') + '</dd>' : '')
@@ -1525,7 +1548,7 @@ function track(kind, o) {
 }
 let roleT = null, viewsSeen = 0;
 function maybeAskRole() {
-  if (PUB.ask_role === false || myRole() || location.pathname.startsWith('/admin') || document.getElementById('rolecard')) return;
+  if (PUB.ask_role === false || myRole() || location.pathname.startsWith('/admin') || location.pathname === '/add' || document.getElementById('rolecard')) return;
   try { if (localStorage.getItem('twc-role-x') || localStorage.getItem('twc-notrack')) return; } catch (x) { return; }
   viewsSeen++; clearTimeout(roleT);
   roleT = setTimeout(() => {
@@ -1738,6 +1761,7 @@ document.addEventListener('click', (ev) => {
   if (a === 'fbclose') { closeFeedback(); return; }
   if (a === 'fbkind') { FBKIND = v; document.querySelectorAll('[data-act=fbkind]').forEach((b) => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); const m = document.getElementById('fb-msg'); if (m) m.placeholder = ({ idea: 'What would make the calendar more useful for you?', problem: 'What happened, and on which page?', missing: 'Name of the event, dates and city, with a link if you have one', other: 'Tell us anything' })[v]; return; }
   if (a === 'fbsend') { sendFeedback(); return; }
+  if (a === 'addpath') { const tip = v === 'tip'; document.querySelectorAll('[data-act=addpath]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); const show = document.getElementById(tip ? 'tiproot' : 'addroot'), hide = document.getElementById(tip ? 'addroot' : 'tiproot'); hide.hidden = true; show.hidden = false; show.querySelectorAll('.reveal').forEach((x) => x.classList.add('vis')); show.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (a === 'admfbf') { ADM.fbf = v; admRefresh(); return; }
   if (a === 'admfbdone') { const f = ADM.fb.find((x) => String(x.id) === t.dataset.id); const st = f.status === 'done' ? 'new' : 'done'; api.setFeedback(f.id, { status: st }).then(() => { f.status = st; toast(st === 'done' ? 'Marked as done' : 'Reopened'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
   if (a === 'admfbdel') { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Click again to delete'; return; } const id = +t.dataset.id; api.delFeedback(id).then(() => { ADM.fb = ADM.fb.filter((x) => x.id !== id); admRefresh(); }); return; }
@@ -1842,7 +1866,11 @@ document.addEventListener('submit', (ev) => {
   if (ev.target.id === 'admlog') { const f = ev.target; document.getElementById('admerr').textContent = ''; const em = ADM.emailLogin && f.email ? f.email.value.trim() : (DEMO ? 'demo@thewatchcalendar.test' : ADMIN_LOGIN); api.signIn(em, f.pw.value).then(admLoad).then(() => { if (!AUTH.ok) { api.signOut(); document.getElementById('admerr').textContent = 'This account is not on the team list.'; } else { USER = null; renderMe(); ADM.tab = admPending().length ? 'req' : ADM.tab; route(); } }, () => { document.getElementById('admerr').textContent = ADM.emailLogin ? 'Wrong email or password.' : 'Wrong code.'; f.pw.select(); }); return; }
   if (ev.target.id === 'admcode') { const f = ev.target, e = document.getElementById('admcerr'); e.textContent = ''; if (f.c1.value !== f.c2.value) { e.textContent = 'The two codes are different.'; return; } api.setCode(f.c1.value).then(() => { f.reset(); toast('New code saved'); }, (x) => { e.textContent = 'Could not change the code (' + ((x && x.message) || 'error') + ').'; }); return; }
   if (ev.target.id === 'admef') { const f = ev.target, id = f.dataset.id, ed = {}; ['n', 's', 'e', 'venue', 'city', 'org', 'exh', 'site', 'purl', 'pmail', 'desc', 'addr', 'pinfo', 'dom', 'cur'].forEach((k) => { ed[k] = f[k].value.trim(); }); ed.fee = f.fee.value === '' ? null : Math.max(0, +f.fee.value); ed.brands = [...new Set(f.brands.value.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean))].slice(0, 400); ed.lat = f.lat.value === '' ? null : +f.lat.value; ed.lon = f.lon.value === '' ? null : +f.lon.value; ['tbc', 'free', 'closed'].forEach((k) => { ed[k] = f[k].checked; }); if (!ed.n || !ed.s || !ed.e || ed.e < ed.s) { toast('Check the name and dates'); return; } ed.cityLabel = ed.city; admSet(id, { edit: ed, rev: true }).then(() => { const o = document.getElementById('admedit'); if (o) o.remove(); toast('Listing updated'); admRefresh(); }, () => {}); return; }
-  if (ev.target.id === 'addf') { const f = ev.target; const bad = [...f.querySelectorAll('[required]')].find((x) => x.type === 'checkbox' ? !x.checked : !x.value || !x.checkValidity()); if (bad) { document.getElementById('adderr').textContent = 'Please complete the required fields (*) and confirm you represent the organiser.'; bad.focus(); return; } if (f.end.value < f.start.value) { document.getElementById('adderr').textContent = 'The end date must be after the start date.'; f.end.focus(); return; } if (f.website2.value || Date.now() - (window.__addT || 0) < 4000) { addDone({ n: f.name.value, id: '' }); return; } // bots: honeypot filled or form sent too fast
+  if (ev.target.id === 'tipf') { ev.preventDefault(); const f = ev.target; const er = document.getElementById('tiperr'); const bad = [...f.querySelectorAll('[required],[type=url],[type=email]')].find((x) => (x.required && !x.value.trim()) || !x.checkValidity()); if (bad) { er.textContent = bad.required && !bad.value.trim() ? 'Please fill in the event name, the city and when it takes place.' : 'Please check this field.'; bad.focus(); return; } if (f.tw2.value) return tipDone(f);
+    const g = (n) => f[n].value.trim(); const msg = ['Event: ' + g('tn'), 'Where: ' + [g('tc'), g('tco')].filter(Boolean).join(', '), 'When: ' + g('tw'), g('tl') && 'Link: ' + g('tl'), g('tx') && 'Notes: ' + g('tx')].filter(Boolean).join('\n');
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; er.textContent = '';
+    api.sendFeedback({ kind: 'missing', message: msg.slice(0, 2000), email: g('te') || null, page: '/add', sid: SID }).then(() => tipDone(f), (x) => { btn.disabled = false; er.textContent = 'Could not send: ' + ((x && x.message) || 'please try again'); }); return; }
+  if (ev.target.id === 'addf') { const f = ev.target; const bad = [...f.querySelectorAll('[required]')].find((x) => x.type === 'checkbox' ? !x.checked : x.type === 'radio' ? !f.querySelector('[name=' + x.name + ']:checked') : !x.value || !x.checkValidity()); if (bad) { document.getElementById('adderr').textContent = 'Please complete the required fields (*) and tick the confirmation box.'; bad.focus(); return; } if (f.end.value < f.start.value) { document.getElementById('adderr').textContent = 'The end date must be after the start date.'; f.end.focus(); return; } if (f.website2.value || Date.now() - (window.__addT || 0) < 4000) { addDone({ n: f.name.value, id: '' }); return; } // bots: honeypot filled or form sent too fast
     const btn = document.getElementById('addbtn'); btn.disabled = true; btn.style.opacity = .6; document.getElementById('adderr').textContent = '';
     saveSub(f).then(addDone).catch((x) => { btn.disabled = false; btn.style.opacity = 1; document.getElementById('adderr').textContent = 'Sorry, the event could not be published (' + (x && x.message ? x.message : 'network error') + '). Please check the dates and website, then try again.'; }); }
 });
