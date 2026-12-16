@@ -22,11 +22,11 @@ export function guideArt(kind) {
       + (MAP.c.CH ? '<path class="gcty" d="' + MAP.c.CH + '" fill="#C9A86A" stroke="#E4CF9F" stroke-width="1"/>' : '')
       + cities.map(([lo, la, live], k) => { const [x, y] = PROJ([lo, la]); return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' + (live ? '<circle class="gpulse" r="9" fill="none" stroke="#E4CF9F" stroke-width="2.4" style="animation-delay:' + k * 0.4 + 's"/>' : '') + '<circle r="7.5" fill="#E4CF9F" stroke="#0A1322" stroke-width="1.6"/></g>'; }).join('')
       + '<g class="gcur"><path transform="scale(2.2)" d="M0 0l0 22 6.4-6.4 4.8 11.2 4.8-1.6-4.8-11.2 9.6 0z" fill="#fff" stroke="#0E1A2E" stroke-width="1.2"/></g>'
-      + '<g transform="translate(' + (G[0] - 160).toFixed(1) + ' ' + (G[1] - 118).toFixed(1) + ')"><g class="gpop"><rect width="320" height="70" rx="35" fill="#fff"/><text x="160" y="46" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="32" fill="#0E1116">Geneva · 3 events</text></g></g>'
+      + '<g transform="translate(' + (G[0] - 160).toFixed(1) + ' ' + (G[1] - 118).toFixed(1) + ')"><g class="gpop"><rect width="320" height="70" rx="35" fill="#fff"/><text x="160" y="46" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="32" fill="#0E1116">Geneva · 7 events</text></g></g>'
       + '</svg>';
   }
   if (kind === 'cal') {
-    const rows = [['APR', '14', 'Watches and Wonders', 'Geneva'], ['MAY', '02', 'Collector show', 'Paris'], ['JUN', '04', 'TimeFest', 'Bordeaux']];
+    const rows = [['APR', '05', 'Watches and Wonders', 'Geneva'], ['APR', '05', 'Time to Watches', 'Geneva'], ['APR', '09', 'Antikuhrenbörse', 'Eisenbach']];
     return '<svg class="gart gcal" viewBox="0 0 320 180" role="img" aria-label="Animated preview of the calendar list">'
       + '<rect width="320" height="180" rx="10" fill="#F6F6F4"/>'
       + '<g font-family="Inter,system-ui,sans-serif" font-size="9">'
@@ -41,7 +41,7 @@ export function guideArt(kind) {
       + '</g></svg>';
   }
   if (kind === 'brands') {
-    const rows = [['APR', '05', 'Watches and Wonders', 'Geneva'], ['SEP', '01', 'Geneva Watch Days', 'Geneva'], ['NOV', '12', 'Dubai Watch Week', 'Dubai']];
+    const rows = [['APR', '05', 'Watches and Wonders', 'Geneva'], ['SEP', '01', 'Geneva Watch Days', 'Geneva'], ['NOV', '17', 'Dubai Watch Week', 'Dubai']];
     return '<svg class="gart gcal" viewBox="0 0 320 180" role="img" aria-label="Preview of the brands search">'
       + '<rect width="320" height="180" rx="10" fill="#F6F6F4"/><g font-family="Inter,system-ui,sans-serif" font-size="9">'
       + '<rect x="16" y="12" width="288" height="24" rx="12" fill="#fff" stroke="#DAD8D2"/><circle cx="32" cy="24" r="4.5" fill="none" stroke="#8C95A3" stroke-width="1.3"/><text x="44" y="28" fill="#0E1116" font-size="10.5">Your maison</text>'
@@ -118,7 +118,7 @@ export function tourHTML(i) {
 /* ---------- full guide page ---------- */
 const SECTIONS = [
   ['map', 'The world map', 'Where the watch world meets.', 'map', [
-    ['Start from the world', 'Every country in gold has at least one upcoming event. Hover to see its name, click it to zoom in.'],
+    ['Start from the world', 'Every highlighted country has at least one upcoming event. Hover to see its name, click it to zoom in.'],
     ['Pick a city', 'Each dot is a city. Click it to open the list of its events, then choose one to see its details.'],
     ['Move around freely', 'Scroll to zoom and drag to move. On a phone, use two fingers. <b>World view</b> takes you back to the start.']
   ], ['A softly pulsing dot means an event is happening right now.', 'City names appear once you zoom in on a country.'], ['/map', 'Open the map']],
@@ -167,7 +167,7 @@ export function pageGuideBody(header, footer) {
 }
 function eventMock() {
   return '<div class="emock"><span class="tag" style="display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:#0F1B2D;color:#fff;font-size:10px">Trade fair</span>'
-    + '<div class="serif" style="font-size:26px;margin-top:12px;line-height:1.1">Your favourite fair</div><dl class="facts"><div><dt>Dates</dt><dd>14 – 20 April</dd></div><div><dt>Venue</dt><dd>Palexpo, Geneva</dd></div><div><dt>Open to</dt><dd>Public · free entry</dd></div></dl>'
+    + '<div class="serif" style="font-size:26px;margin-top:12px;line-height:1.1">Your favourite fair</div><dl class="facts"><div><dt>Dates</dt><dd>5 – 11 April</dd></div><div><dt>Venue</dt><dd>Palexpo, Geneva</dd></div><div><dt>Open to</dt><dd>Trade, then public days</dd></div></dl>'
     + '<div class="emb">Visit official website</div><div class="emrow"><span>Google</span><span>Apple</span><span>Outlook</span></div></div>';
 }
 function addMock() {
