@@ -1244,3 +1244,4 @@ html[data-theme=edition] .ld .bar{background:var(--gold)}
 html[data-theme=edition] .ld .sub{color:#8A8A8A}
 html[data-theme=edition] .ld .hw{color:#fff}
 @keyframes inkw{to{color:#fff}}
+@media (max-width:420px){.logo{gap:.3em}.lgm{width:1.05em}}
