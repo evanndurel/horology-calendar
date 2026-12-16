@@ -1664,7 +1664,7 @@ function observe() {
 function countUp() {
   const els = [...document.querySelectorAll('[data-count]')]; if (!els.length) return;
   els.forEach((el) => { el.innerHTML = reels(el.dataset.count, 0); });
-  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = false;
   // once the reels have stopped, swap them for plain text so the digits sit with their natural spacing (a "1" is narrower than a "0")
   const settle = () => els.forEach((el) => { el.textContent = el.dataset.count; });
   const run = () => { let k = 0; els.forEach((el) => el.querySelectorAll('.rli').forEach((x) => { x.style.transitionDelay = (k++ * 110) + 'ms'; x.classList.add('slow'); x.style.setProperty('--n', x.dataset.v); })); setTimeout(settle, 1900 + k * 110 + 150); };
@@ -1704,7 +1704,7 @@ function route() {
   const H = 'The Watch Calendar';
   app.classList.toggle('home', p === '/');
   const changed = lastPath !== null && lastPath !== p; lastPath = p;
-  if (changed && introDone && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  if (changed && introDone && !(false)) {
     app.classList.remove('pgin'); void app.offsetWidth; app.classList.add('pgin');
     const sw = document.createElement('div'); sw.className = 'sweep'; document.body.appendChild(sw); setTimeout(() => sw.remove(), 900);
   }
@@ -1747,7 +1747,7 @@ document.addEventListener('click', (ev) => {
       ev.preventDefault(); const n = document.getElementById('nav'); if (n) n.classList.remove('open');
       if ((href === '/#calendar' || href === '/#open-source') && location.pathname === '/') { history.replaceState({}, '', href); const c = document.getElementById(href.slice(2)); if (c) c.scrollIntoView({ behavior: 'smooth' }); return; }
       if (ln.dataset.act === 'reload') { route(); return; }
-      if (isEdition() && !matchMedia('(prefers-reduced-motion: reduce)').matches && href.split('#')[0] !== location.pathname) { edCurtain(href); return; }
+      if (isEdition() && !false && href.split('#')[0] !== location.pathname) { edCurtain(href); return; }
       go(href); return;
     }
   }

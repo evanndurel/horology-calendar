@@ -128,7 +128,7 @@ export async function createWorldMap(el, { onCountry, onCity, onReady, onMove })
       if (key !== st.key) {
         st.key = key;
         map.once('moveend', () => done && done());
-        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const calm = false;
         if (!st.flown && !zoomed && !calm) {
           // first arrival: start high above the world, glide down, then light the cities up one by one
           st.flown = true;

@@ -120,7 +120,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 .intro .sk,.intro .skt{animation-play-state:paused}
 .wh2{transform-box:view-box;transform-origin:200px 250px;transition:transform .8s cubic-bezier(.4,1.5,.5,1)}
 .sky{transform-box:view-box;transform-origin:200px 322px;animation:spin 240s linear infinite}
-@media (prefers-reduced-motion:reduce){.sk{stroke-dashoffset:0!important}.skt{opacity:1!important}}
+@media (prefers-reduced-motion:reduce) and (max-width:0px){.sk{stroke-dashoffset:0!important}.skt{opacity:1!important}}
 /* header */
 .hd{border-bottom:1px solid var(--line-d);background:var(--navy);color:#fff;position:relative;z-index:20}
 .hdi{min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -375,7 +375,7 @@ textarea.field{height:auto;padding:14px 16px;line-height:1.6;resize:vertical}
 .step:hover{border-color:var(--navy);transform:translateY(-4px)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:14px 22px;border-radius:999px;font-size:14px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:rise .4s ease both}
 @media (max-width:600px){.mleg{display:none!important}.callout{display:none}}
-@media (prefers-reduced-motion:reduce){*:not(.ld):not(.ld *){animation:none!important;transition:none!important}.js .reveal{opacity:1!important}}
+@media (prefers-reduced-motion:reduce) and (max-width:0px){*:not(.ld):not(.ld *){animation:none!important;transition:none!important}.js .reveal{opacity:1!important}}
 
 /* honeypot field (spam protection) */
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
@@ -1021,7 +1021,7 @@ html[data-theme=edition] .thdot{background:linear-gradient(135deg,#E4CF9F 50%,#0
   .elist{padding:80px 0 40px}.elw{font-size:clamp(52px,16vw,90px)}
   .emq p{padding:0 24px}
 }
-@media (prefers-reduced-motion:reduce){.emqt>div{animation:none}.ehw>span{animation:none;transform:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:0px){.emqt>div{animation:none}.ehw>span{animation:none;transform:none}}
 /* hero: a large dial drawn behind the title, its hands on Geneva time */
 .ehdial{position:absolute;z-index:0;right:4%;top:-150px;width:clamp(360px,40vw,600px);color:rgba(255,255,255,.18);pointer-events:none;transform-origin:50% 0;animation:ehdial 2.4s cubic-bezier(.2,.75,.15,1) both,pend 8s ease-in-out 1.2s infinite}
 .ehdial svg{width:100%;height:auto;display:block}
@@ -1043,7 +1043,7 @@ html[data-theme=edition] .thdot{background:linear-gradient(135deg,#E4CF9F 50%,#0
 @keyframes spinY{0%,22%{transform:rotateY(0)}50%,72%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
 .espc{max-width:1240px;margin:72px auto 0;padding:0 24px;font-size:11px;letter-spacing:.08em;color:#6B6B6B;text-align:right}
 @media (max-width:760px){.espin{padding:80px 0 32px}.espg{grid-template-columns:1fr;gap:48px}.ehdial{right:auto;left:50%;margin-left:-45vw;top:-90px;width:90vw}}
-@media (prefers-reduced-motion:reduce){.spini,.ehdial{animation:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:0px){.spini,.ehdial{animation:none}}
 html[data-theme=edition] .hint2{background:rgba(0,0,0,.82);border-color:#333}
 /* map in the black and red look */
 html[data-theme=edition] .mapwrap{background:#0B0B0B;border-color:#262626}
@@ -1113,7 +1113,7 @@ html[data-theme=edition] .tag{letter-spacing:.14em}
 .ftword:hover span:first-child{transform:translateX(-.06em)}.ftword:hover span:last-child{transform:translateX(.06em)}
 html[data-theme=edition] .ft{padding-top:0}
 @media (max-width:760px){.ftword{padding:40px 20px 6px;margin-bottom:40px}.hwm{right:-160px;width:110vw;opacity:.8}html[data-theme=edition] .rowa>.arr{display:none}html[data-theme=edition] .brg{grid-template-columns:60px 1fr}html[data-theme=edition] .brg h3{font-size:46px}}
-@media (prefers-reduced-motion:reduce){.hwm,.ftmq>div{animation:none}html[data-theme=edition] h1.big{animation:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:0px){.hwm,.ftmq>div{animation:none}html[data-theme=edition] h1.big{animation:none}}
 html[data-theme=edition] .ft .ftg>div:first-child>.serif{display:none}
 html[data-theme=edition] .ft{background:#F7F5F0}
 
@@ -1133,7 +1133,7 @@ html[data-theme=edition] .cover-wrap .pwin{clip-path:inset(0 calc((1 - var(--o,1
 html[data-theme=edition] .mhead{position:sticky;top:0;z-index:5;background:rgba(247,245,240,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 html[data-theme=edition] .mhead h3,html[data-theme=edition] .mhead h2{font-size:44px!important;letter-spacing:-.02em}
 @media (max-width:760px){html[data-theme=edition] .stk{border-radius:24px 24px 0 0}html[data-theme=edition] .elist.stk{margin-top:-24px}.edbig{font-size:34vw}}
-@media (prefers-reduced-motion:reduce){html[data-theme=edition] .stk{position:relative;transform:none;filter:none}.edbig{transform:none}html[data-theme=edition] .cover-wrap .pwin{clip-path:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:0px){html[data-theme=edition] .stk{position:relative;transform:none;filter:none}.edbig{transform:none}html[data-theme=edition] .cover-wrap .pwin{clip-path:none}}
 html[data-theme=edition] .ehstats{padding-bottom:36px}
 
 /* ===== After danilodemarco.com (black and red look) ===== */
@@ -1159,7 +1159,7 @@ html[data-theme=edition] h1.big[data-sp]{animation:none}
 .spc{display:inline-block;transform:translateY(110%);animation:spUp .9s cubic-bezier(.2,.75,.15,1) both;animation-delay:calc(.1s + var(--ci) * 22ms)}
 .js .reveal:not(.vis) .spc{animation:none}
 @keyframes spUp{to{transform:none}}
-@media (prefers-reduced-motion:reduce){.spc{transform:none;animation:none}#edcur{display:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:0px){.spc{transform:none;animation:none}#edcur{display:none}}
 
 /* the pocket watch swings from rest, without a jump */
 @keyframes pend{0%,100%{rotate:0deg}25%{rotate:3.5deg}75%{rotate:-3.5deg}}
@@ -1186,7 +1186,7 @@ html[data-theme=edition] .espin.stk{z-index:3;margin-top:-36px}
 /* the black section opens up as it arrives, nothing slides over anything */
 html[data-theme=edition] .espin.grow{clip-path:inset(0 calc((1 - var(--g,1)) * 5%) round calc((1 - var(--g,1)) * 56px));margin-top:0}
 @media (max-width:900px){.elgrid{grid-template-columns:1fr;gap:28px}.elprev{aspect-ratio:auto;height:auto}.elp{position:relative;display:none;padding:18px}.elp.on{display:flex}.elpa{aspect-ratio:16/10}.elpt{grid-template-columns:1fr}.elw{font-size:clamp(52px,15vw,96px)}}
-@media (prefers-reduced-motion:reduce){html[data-theme=edition] .espin.grow{clip-path:none}.elwi{transition:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:0px){html[data-theme=edition] .espin.grow{clip-path:none}.elwi{transition:none}}
 html[data-theme=edition] .gchip rect{animation-name:gchipE}html[data-theme=edition] .gchip text{animation-name:gchiptE}
 @keyframes gchipE{0%,30%{fill:#fff;stroke:#DAD8D2}38%,92%{fill:#FF5B2E;stroke:#F04A1D}100%{fill:#fff}}
 @keyframes gchiptE{0%,30%{fill:#0E1116}38%,92%{fill:#0B0B0B}}
