@@ -266,7 +266,7 @@ function brandIndex() {
 function pageBrands() {
   const sel = new URLSearchParams(location.search).get('b') || '';
   const idx = brandIndex(); const one = sel && idx[brandKey(sel)];
-  const head = '<section class="dark">' + header('brands') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Brands</div><h1 class="big in d1">Where to see <em class="g">your maison.</em></h1><p class="lead in d2">Look for a brand and find every fair and watch week where it exhibits. Organisers list their exhibitors when they add their event.</p>'
+  const head = '<section class="dark">' + header('brands') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Brands</div><h1 class="big in d1">Where to see <em class="g">your brands.</em></h1><p class="lead in d2">Look for a brand and find every fair and watch week where it exhibits. Organisers list their exhibitors when they add their event.</p>'
     + '<label class="in d3" style="display:block;margin-top:36px;max-width:560px;position:relative"><span class="sr">Search a brand</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C95A3" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:20px;top:19px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="brq" type="search" placeholder="e.g. Rolex, Czapek, Van Cleef & Arpels" value="' + esc(sel || BR.q) + '" style="height:56px;border-radius:999px;padding-left:52px;font-size:16px;background:#fff"></label></div></section>';
   return head + '<main class="wrap" style="padding-top:64px;padding-bottom:120px" id="brbox">' + (one ? brandDetail(one) : '') + '</main>' + footer(false);
 }

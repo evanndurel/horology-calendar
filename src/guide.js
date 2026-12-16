@@ -44,7 +44,7 @@ export function guideArt(kind) {
     const rows = [['APR', '05', 'Watches and Wonders', 'Geneva'], ['SEP', '01', 'Geneva Watch Days', 'Geneva'], ['NOV', '17', 'Dubai Watch Week', 'Dubai']];
     return '<svg class="gart gcal" viewBox="0 0 320 180" role="img" aria-label="Preview of the brands search">'
       + '<rect width="320" height="180" rx="10" fill="#F6F6F4"/><g font-family="Inter,system-ui,sans-serif" font-size="9">'
-      + '<rect x="16" y="12" width="288" height="24" rx="12" fill="#fff" stroke="#DAD8D2"/><circle cx="32" cy="24" r="4.5" fill="none" stroke="#8C95A3" stroke-width="1.3"/><text x="44" y="28" fill="#0E1116" font-size="10.5">Your maison</text>'
+      + '<rect x="16" y="12" width="288" height="24" rx="12" fill="#fff" stroke="#DAD8D2"/><circle cx="32" cy="24" r="4.5" fill="none" stroke="#8C95A3" stroke-width="1.3"/><text x="44" y="28" fill="#0E1116" font-size="10.5">Your brand</text>'
       + rows.map(([m, d, n, c], i) => '<g class="grow" style="animation-delay:' + (0.2 + i * 0.25) + 's"><rect x="16" y="' + (46 + i * 42) + '" width="288" height="34" rx="5" fill="#fff" stroke="#E7E5E0"/>'
         + '<text x="34" y="' + (59 + i * 42) + '" text-anchor="middle" fill="#5A6170" font-size="7" letter-spacing="1">' + m + '</text><text x="34" y="' + (72 + i * 42) + '" text-anchor="middle" fill="#0E1116" font-size="11">' + d + '</text>'
         + '<text x="58" y="' + (60 + i * 42) + '" fill="#0E1116" font-size="10.5">' + n + '</text><text x="58" y="' + (72 + i * 42) + '" fill="#5A6170">' + c + '</text></g>').join('')
@@ -96,7 +96,7 @@ function extra(icon, t, d) {
 const TOUR = [
   ['cal', 'Three questions', 'What are you looking for: watches, jewellery or both? Where: a region or the whole world? When: pick one of the next twelve months. The matching events appear right away.', '/events', 'Start exploring'],
   ['map', 'The map', 'Fly around the watch world. Gold countries have events: click one, pick a city, and every fair there is right in front of you. Scroll to zoom, drag to move.', '/map', 'Try the map'],
-  ['brands', 'Follow a brand', 'Looking for a maison? Search it on the Brands page to see every fair where it exhibits.', '/brands', 'Open Brands'],
+  ['brands', 'Follow a brand', 'Looking for a brand? Search it on the Brands page to see every fair where it exhibits.', '/brands', 'Open Brands'],
   ['event', 'Keep and share', 'Add any event to Google, Apple or Outlook in one click, or share it with a friend on LinkedIn or WhatsApp.', null, null],
   ['add', 'Organising an event?', 'List it for free in a few minutes. Our team checks it within 48 hours, then it appears in the calendar and on the map.', '/add', 'Submit Event']
 ];
@@ -127,7 +127,7 @@ const SECTIONS = [
     ['Where?', 'Choose a region (Europe, Middle East, Asia-Pacific, Americas) or keep the whole world.'],
     ['When?', 'Pick one of the next twelve months, or keep them all. The results update straight away.']
   ], ['Prefer to type? Press <kbd>/</kbd> from any page to search a fair, a city or an organiser.'], ['/events', 'Find events']],
-  ['brands', 'Brands', 'Where to see your maison.', 'brands', [
+  ['brands', 'Brands', 'Where to see your brands.', 'brands', [
     ['Search a brand', 'Type its name on the Brands page: you see every upcoming fair where it exhibits.'],
     ['From an event', 'On an event page, the exhibiting brands are listed. Click one to see its other fairs.']
   ], ['Brand lists come from the organisers. If one is missing, tell us with the feedback button.'], ['/brands', 'Open Brands']],
