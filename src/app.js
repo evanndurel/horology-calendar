@@ -375,7 +375,7 @@ function pageHomeEdition() {
     + '<div class="eyebrow in ehey">The international watch events calendar</div>'
     + '<h1 class="ehtitle"><span class="ehl">' + w('Watch', 0) + ' ' + w('fairs,', 1) + ' ' + w('shows', 2) + ' <span style="white-space:nowrap">' + w('and', 3) + ' ' + w('more.', 4) + '</span></span><span class="ehl ehl2">' + w('<em>All in one place.</em>', 5) + '</span></h1>'
     + '<div class="ehfoot"><p class="lead in d2">Plan which events to attend with dates, venues and direct links to organisers’ websites.</p>'
-    + '<div class="in d3 ehbtns"><a href="/events" class="btn btn-gold">Browse the calendar ' + ARR + '</a><a href="/add" class="btn btn-ghost">Submit Event</a></div>'
+    + '<div class="in d3 ehbtns"><a href="/events" class="btn btn-gold">Browse the calendar ' + ARR + '</a></div>'
     + (next ? '<a class="nextup in d4" href="/event/' + next.id + '"><span class="dot"></span><span>Next up · <b>' + esc(next.n) + '</b> · ' + whenOf(next).replace('Starts in', 'in').toLowerCase() + '</span></a>' : '') + '</div></div>'
     + '<div class="ehstats"><div><b>' + up.length + '</b>upcoming events</div><div><b>' + countries + '</b>countries</div><div><b>100%</b>linked to official sources</div><div><b>48 h</b>to check every new listing</div></div></section>'
     + '<section class="elist" id="calendar"><div class="wrap-l"><div class="eyebrow reveal">Three-way search</div><div class="elgrid"><div class="ellist reveal">'
