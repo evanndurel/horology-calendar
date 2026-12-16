@@ -13,7 +13,7 @@ function edFonts() {
   document.head.appendChild(l);
 }
 // Two looks: black and red ("edition", default) or navy and gold ("classic"). The header switch or ?theme=edition / ?theme=classic picks one, kept for this browser.
-(() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'classic' ? 'classic' : 'edition'); if (localStorage.getItem('twc-theme') === 'classic') delete document.documentElement.dataset.theme; else { document.documentElement.dataset.theme = 'edition'; edFonts(); } } catch (x) {} })();
+(() => { document.documentElement.dataset.theme = 'edition'; try { localStorage.removeItem('twc-theme'); } catch (x) {} edFonts(); })();
 const isEdition = () => document.documentElement.dataset.theme === 'edition';
 // Black and red look: colours written into the page by the code (inline styles, drawings) are
 // repainted as they appear. The same table makes src/edition-auto.css (scripts/edition-colours.json).
@@ -131,7 +131,6 @@ function header(active) {
     + '<button class="sbtn meb" id="meb" data-act="me" aria-label="' + (USER ? 'Your account' : 'Sign in') + '" title="' + (USER ? 'Your account' : 'Sign in') + '">' + meInner() + '</button>'
     + '<button class="sbtn tourb" data-act="tour" aria-label="Take the tour of the site" title="Take the tour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button>'
     + '<button class="sbtn" data-act="search" aria-label="Search events (shortcut /)" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>'
-    + '<button class="sbtn themeb" data-act="theme" aria-label="Switch colours: ' + (isEdition() ? 'navy and gold' : 'black and red') + '" title="' + (isEdition() ? 'Navy and gold' : 'Black and red') + '"><span class="thdot" aria-hidden="true"></span></button>'
     + '<button class="menu" data-act="menu" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
     + '<nav class="nav" id="nav" aria-label="Main"><span class="clock" id="clock">It’s --:-- in Geneva</span>' + l('/events', 'What?', 'events') + l('/map', 'Where?', 'map') + l('/agenda', 'When?', 'agenda') + l('/brands', 'Who?', 'brands') + l('/about', 'About', 'about') + '<button class="nl ul mfb" data-act="fb">Send feedback</button>'
     + '<a href="/add" class="pill' + (active === 'add' ? ' on' : '') + '">Submit Event</a></nav></div></div></header>';
@@ -372,7 +371,7 @@ function pageHomeEdition() {
   const prev = (i, art, title, pts, cta, href) => '<div class="elp' + (i === 0 ? ' on' : '') + '" data-i="' + i + '"><div class="elpa">' + guideArt(art) + '</div><div class="elpt"><div class="k">' + title + '</div><ul>' + pts.map((t) => '<li>' + t + '</li>').join('') + '</ul><a href="' + href + '" class="btn btn-gold" tabindex="-1">' + cta + ' ' + ARR + '</a></div></div>';
   const mq = '<span>Watch fairs, shows and more</span><i></i><span><em>All in one place</em></span><i></i><span>Checked by our team</span><i></i>';
   return '<section class="dark ehero">' + header('home')
-    + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + guichetSVG() + '</div>'
+    + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + sketchSVG({ P: '#FFFFFF', G: '#FF5B2E', L: '#8A8A8A' }) + '</div>'
     + '<div class="eyebrow in ehey">The international watch events calendar</div>'
     + '<h1 class="ehtitle"><span class="ehl">' + w('Watch', 0) + ' ' + w('fairs,', 1) + ' ' + w('shows', 2) + ' <span style="white-space:nowrap">' + w('and', 3) + ' ' + w('more.', 4) + '</span></span><span class="ehl ehl2">' + w('<em>All in one place.</em>', 5) + '</span></h1>'
     + '<div class="ehfoot"><p class="lead in d2">Plan which events to attend with dates, venues and direct links to organisers’ websites.</p>'
@@ -1596,8 +1595,8 @@ function closeRole(save) { const c = document.getElementById('rolecard'); if (c)
 
 /* ---------------- HERO ART ---------------- */
 function heroArt() { return sketchSVG(); }
-function sketchSVG() {
-  const C = 200, Y = 250, now = new Date(), P = '#E9DFC6', G = '#D4B77E', L = '#3E5070';
+function sketchSVG(pal) {
+  const C = 200, Y = 250, now = new Date(), P = (pal && pal.P) || '#E9DFC6', G = (pal && pal.G) || '#D4B77E', L = (pal && pal.L) || '#3E5070';
   let d = 0; const D = (s) => { const v = d; d += s; return v; };
   const ci = (cx, cy, r, w, op, dl, col) => '<circle class="sk" pathLength="1" cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + (col || P) + '" stroke-width="' + w + '" stroke-opacity="' + op + '" fill="none" style="--d:' + dl + 'ms"/>';
   const dbl = (cx, cy, r, w, dl, col) => ci(cx, cy, r, w, .9, dl, col) + ci(cx + .7, cy - .5, r + .6, w * .6, .4, dl + 140, col);

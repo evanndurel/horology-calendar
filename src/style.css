@@ -1243,3 +1243,6 @@ html[data-theme=edition] .ld .sub{color:#8A8A8A}
 html[data-theme=edition] .ld .hw{color:#fff}
 @keyframes inkw{to{color:#fff}}
 .lgdot{font-style:normal;color:var(--gold)}
+.ehdial .skw{max-width:none;opacity:.5}
+.ehdial{top:-24px}
+@media (max-width:760px){.ehdial{top:-10px}.ehdial .skw{opacity:.32}}
