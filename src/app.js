@@ -1,5 +1,4 @@
 document.documentElement.classList.add('js');
-import { applyDesign, designLab } from './fontlab.js';
 import { api, DEMO } from './api.js';
 import MAP from './map.json';
 import { geoNaturalEarth1 } from 'd3-geo';
@@ -15,7 +14,6 @@ function edFonts() {
 }
 // Two looks: black and red ("edition", default) or navy and gold ("classic"). The header switch or ?theme=edition / ?theme=classic picks one, kept for this browser.
 (() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'classic' ? 'classic' : 'edition'); if (localStorage.getItem('twc-theme') === 'classic') delete document.documentElement.dataset.theme; else { document.documentElement.dataset.theme = 'edition'; edFonts(); } } catch (x) {} })();
-applyDesign();
 const isEdition = () => document.documentElement.dataset.theme === 'edition';
 // Black and red look: colours written into the page by the code (inline styles, drawings) are
 // repainted as they appear. The same table makes src/edition-auto.css (scripts/edition-colours.json).
@@ -135,7 +133,7 @@ function header(active) {
     + '<button class="sbtn" data-act="search" aria-label="Search events (shortcut /)" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>'
     + '<button class="sbtn themeb" data-act="theme" aria-label="Switch colours: ' + (isEdition() ? 'navy and gold' : 'black and red') + '" title="' + (isEdition() ? 'Navy and gold' : 'Black and red') + '"><span class="thdot" aria-hidden="true"></span></button>'
     + '<button class="menu" data-act="menu" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
-    + '<nav class="nav" id="nav" aria-label="Main"><span class="clock" id="clock">It’s --:-- in Geneva</span>' + l('/#calendar', 'Explore', 'home') + l('/map', 'Map', 'map') + l('/brands', 'Brands', 'brands') + l('/about', 'About', 'about') + '<button class="nl ul mfb" data-act="fb">Send feedback</button>'
+    + '<nav class="nav" id="nav" aria-label="Main"><span class="clock" id="clock">It’s --:-- in Geneva</span>' + l('/events', 'What?', 'events') + l('/map', 'Where?', 'map') + l('/agenda', 'When?', 'agenda') + l('/brands', 'Who?', 'brands') + l('/about', 'About', 'about') + '<button class="nl ul mfb" data-act="fb">Send feedback</button>'
     + '<a href="/add" class="pill' + (active === 'add' ? ' on' : '') + '">Submit Event</a></nav></div></div></header>';
 }
 function footer(with289) {
@@ -374,20 +372,21 @@ function pageHomeEdition() {
   const prev = (i, art, title, pts, cta, href) => '<div class="elp' + (i === 0 ? ' on' : '') + '" data-i="' + i + '"><div class="elpa">' + guideArt(art) + '</div><div class="elpt"><div class="k">' + title + '</div><ul>' + pts.map((t) => '<li>' + t + '</li>').join('') + '</ul><a href="' + href + '" class="btn btn-gold" tabindex="-1">' + cta + ' ' + ARR + '</a></div></div>';
   const mq = '<span>Watch fairs, shows and more</span><i></i><span><em>All in one place</em></span><i></i><span>Checked by our team</span><i></i>';
   return '<section class="dark ehero">' + header('home')
-    + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + dialSVG('hero') + '</div>'
+    + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + guichetSVG() + '</div>'
     + '<div class="eyebrow in ehey">The international watch events calendar</div>'
     + '<h1 class="ehtitle"><span class="ehl">' + w('Watch', 0) + ' ' + w('fairs,', 1) + ' ' + w('shows', 2) + ' <span style="white-space:nowrap">' + w('and', 3) + ' ' + w('more.', 4) + '</span></span><span class="ehl ehl2">' + w('<em>All in one place.</em>', 5) + '</span></h1>'
     + '<div class="ehfoot"><p class="lead in d2">Plan which events to attend with dates, venues and direct links to organisers’ websites.</p>'
     + '<div class="in d3 ehbtns"><a href="/events" class="btn btn-gold">Browse the calendar ' + ARR + '</a><a href="/add" class="btn btn-ghost">Submit Event</a></div>'
     + (next ? '<a class="nextup in d4" href="/event/' + next.id + '"><span class="dot"></span><span>Next up · <b>' + esc(next.n) + '</b> · ' + whenOf(next).replace('Starts in', 'in').toLowerCase() + '</span></a>' : '') + '</div></div>'
     + '<div class="ehstats"><div><b>' + up.length + '</b>upcoming events</div><div><b>' + countries + '</b>countries</div><div><b>100%</b>linked to official sources</div><div><b>48 h</b>to check every new listing</div></div></section>'
-    + '<section class="elist" id="calendar"><div class="wrap-l"><div class="eyebrow reveal">Three questions to explore</div><div class="elgrid"><div class="ellist reveal">'
+    + '<section class="elist" id="calendar"><div class="wrap-l"><div class="eyebrow reveal">Three-way search</div><div class="elgrid"><div class="ellist reveal">'
     + row(1, '/events', 'What?', 'Watches, jewellery or both') + row(2, '/map', 'Where?', 'Spin the globe, pick a country') + row(3, '/agenda', 'When?', 'The whole year, month by month')
-    + BRANDHINT
+    + row(4, '/brands', 'Who?', 'Search by brand').replace('class="eli"', 'class="eli eli-s"')
     + '</div><div class="elprev reveal" aria-hidden="true">'
     + prev(0, 'cal', 'The list', ['Choose watches, jewellery or both', 'Narrow it down by region or month', 'Search a fair, a city or a brand'], 'Find events', '/events')
     + prev(1, 'map', 'The world map', ['Click a red country to fly in', 'Pick a city to see what is on', 'Drag and zoom around the watch world'], 'Open the map', '/map')
     + prev(2, 'ag', 'The agenda', ['Each bar is an event, its length its duration', 'Spot the busy weeks at a glance', 'Add any fair to your own calendar'], 'Open the agenda', '/agenda')
+    + prev(3, 'brands', 'The brands', ['Every brand taking part in a fair', 'See where and when each one exhibits', 'From independents to the big houses'], 'Search by brand', '/brands')
     + '</div></div></div></section>'
     + '<section class="dark espin grow"><div class="wrap-l espg"><div class="reveal"><div class="eyebrow">How we work</div><h2 class="sec" style="margin-top:20px">Checked like <em class="g">a movement.</em></h2><p class="lead">Every listing is taken apart before it goes live: dates, venue, official source, who sent it. If one part is wrong, it doesn’t tick.</p><a href="/about" class="btn btn-ghost" style="margin-top:36px">How it works ' + ARR + '</a></div>'
     + '<div class="spin" aria-hidden="true"><div class="spini"><div class="spf">' + dialSVG('spin') + '</div><div class="spb"><img src="/images/movement-sketch.webp" alt="" width="800" height="800" loading="lazy"></div></div><div class="spsh"></div></div></div>'
@@ -398,6 +397,36 @@ function pageHomeEdition() {
     + footer(false);
 }
 // A watch dial drawn in code: roman numerals, minute track, small seconds; the hands follow Geneva time.
+// Hero: a jump-hour pocket watch (after a "Système breveté" guichet watch). The hour and minutes
+// show in two windows, a small seconds dial ticks below, and the bow lets it hang and swing.
+function guichetSVG() {
+  const T = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false }).formatToParts(new Date()).forEach((x) => { T[x.type] = +x.value; }); } catch (x) { const n = new Date(); T.hour = n.getHours(); T.minute = n.getMinutes(); T.second = n.getSeconds(); }
+  const hh = String((T.hour % 12) || 12), mm = String(T.minute).padStart(2, '0');
+  let o = '';
+  // bow (ring to hang it), pendant and knurled crown
+  o += '<ellipse cx="200" cy="-58" rx="40" ry="34" stroke-width="5"/><ellipse cx="200" cy="-58" rx="31" ry="25" stroke-width="1.2"/>';
+  o += '<rect x="181" y="-34" width="38" height="30" rx="7" stroke-width="2.2"/>' + [186, 191, 196, 201, 206, 211].map((x) => '<line x1="' + x + '" y1="-31" x2="' + x + '" y2="-7" stroke-width="1"/>').join('');
+  o += '<path d="M188 -4 L188 8 Q200 14 212 8 L212 -4" stroke-width="2.2"/>';
+  // case: two rims and a fine reeded band
+  o += '<circle cx="200" cy="200" r="196" stroke-width="5"/><circle cx="200" cy="200" r="184" stroke-width="1.4"/>';
+  for (let k = 0; k < 120; k++) { const a = k * 3 * Math.PI / 180; o += '<line x1="' + (200 + 189 * Math.sin(a)).toFixed(1) + '" y1="' + (200 - 189 * Math.cos(a)).toFixed(1) + '" x2="' + (200 + 193 * Math.sin(a)).toFixed(1) + '" y2="' + (200 - 193 * Math.cos(a)).toFixed(1) + '" stroke-width=".7"/>'; }
+  o += '<circle cx="200" cy="200" r="170" stroke-width=".8"/>';
+  // inscription with an oval cartouche, as on old "système breveté" dials
+  o += '<path id="gArc" d="M70 190 A132 132 0 0 1 330 190" stroke="none"/>';
+  o += '<g fill="currentColor" stroke="none" font-family="Gloock,Georgia,serif" font-size="19"><text><textPath href="#gArc" startOffset="21%" text-anchor="middle">Calendrier</textPath></text><text><textPath href="#gArc" startOffset="79%" text-anchor="middle">Genève</textPath></text></g>';
+  o += '<ellipse cx="200" cy="82" rx="27" ry="15" stroke-width="1.3"/><text x="200" y="88" text-anchor="middle" fill="currentColor" stroke="none" font-family="Gloock,Georgia,serif" font-size="15">TWC</text>';
+  // engraved sprays left and right: a stem of dots with small leaves
+  const spray = (sx) => { let g = ''; for (let k = 0; k < 15; k++) { const t = k / 14, y = 132 + t * 150, x = 200 + sx * (92 + Math.sin(t * Math.PI * 1.6) * 16); g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (k % 3 ? 1.3 : 2.1) + '" fill="currentColor" stroke="none"/>'; if (k % 3 === 1) { const lx = x + sx * 13; g += '<path d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' Q' + (x + sx * 9).toFixed(1) + ' ' + (y - 10).toFixed(1) + ' ' + lx.toFixed(1) + ' ' + (y - 4).toFixed(1) + ' Q' + (x + sx * 7).toFixed(1) + ' ' + (y + 2).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + 'Z" stroke-width=".9"/>'; } } return g + '<circle cx="' + (200 + sx * 98) + '" cy="208" r="4" fill="var(--gold)" stroke="none"/>'; };
+  o += spray(-1) + spray(1);
+  // the guichet: an arched frame with two windows
+  o += '<path d="M152 270 L152 140 Q152 110 200 104 Q248 110 248 140 L248 270 Z" stroke-width="2.4"/><path d="M160 262 L160 142 Q160 117 200 112 Q240 117 240 142 L240 262 Z" stroke-width=".8"/>';
+  o += '<rect x="170" y="130" width="60" height="58" rx="3" stroke-width="1.6"/><rect x="170" y="196" width="60" height="58" rx="3" stroke-width="1.6"/>';
+  o += '<g fill="currentColor" stroke="none" font-family="Gloock,Georgia,serif" font-size="48" text-anchor="middle"><text class="dg dg-h" x="200" y="177">' + hh + '</text><text class="dg dg-m" x="200" y="243">' + mm + '</text></g>';
+  // small seconds
+  o += '<circle cx="200" cy="312" r="27" stroke-width="1.2"/><circle cx="200" cy="312" r="20" stroke-width=".6" stroke-dasharray="1 4.2"/>';
+  o += '<line class="dh-s" x1="200" y1="318" x2="200" y2="290" stroke="var(--gold)" stroke-width="1.6" style="transform-origin:200px 312px;transform:rotate(' + T.second * 6 + 'deg)"/><circle cx="200" cy="312" r="2.6" fill="var(--gold)" stroke="none"/>';
+  return '<svg class="dial-hero" viewBox="0 -200 400 600" fill="none" stroke="currentColor">' + o + '</svg>';
+}
 function dialSVG(k) {
   const T = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false }).formatToParts(new Date()).forEach((x) => { T[x.type] = +x.value; }); } catch (x) { const n = new Date(); T.hour = n.getHours(); T.minute = n.getMinutes(); T.second = n.getSeconds(); }
   const aH = (T.hour % 12) * 30 + T.minute * .5, aM = T.minute * 6 + T.second * .1, aS = T.second * 6;
@@ -492,12 +521,15 @@ function elInit() {
   elTimer = setInterval(() => { if (hold || !document.body.contains(box)) return; const r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const cur = +(box.querySelector('.eli.on') || { dataset: { i: 0 } }).dataset.i; elSet((cur + 1) % 3); }, 4200);
 }
 function tickDials() {
-  const d = document.querySelectorAll('.dh-h'); if (!d.length) return;
+  if (!document.querySelector('.dh-h, .dh-s')) return;
   const P = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false }).formatToParts(new Date()).forEach((x) => { P[x.type] = +x.value; }); } catch (x) { const n = new Date(); P.hour = n.getHours(); P.minute = n.getMinutes(); P.second = n.getSeconds(); }
   const h = (P.hour % 12) * 30 + P.minute * .5, m = P.minute * 6 + P.second * .1, sc = P.second * 6;
   // hands always move forward: at the top of the minute the second hand carries on past 360°
   const turn = (sel, a) => document.querySelectorAll(sel).forEach((e) => { const p = e.dataset.a ? +e.dataset.a : a; const n = p + ((a - p % 360) % 360 + 360) % 360; e.dataset.a = n; e.style.transform = 'rotate(' + n + 'deg)'; });
   turn('.dh-h', h); turn('.dh-m', m); turn('.dh-s', sc);
+  const gh = String((P.hour % 12) || 12), gm = String(P.minute).padStart(2, '0');
+  document.querySelectorAll('.dg-h').forEach((e) => { if (e.textContent !== gh) e.textContent = gh; });
+  document.querySelectorAll('.dg-m').forEach((e) => { if (e.textContent !== gm) e.textContent = gm; });
 }
 setInterval(tickDials, 1000);
 function pageAgenda() {
@@ -701,7 +733,7 @@ function pageAdd() {
   const FS = 'margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:22px';
   const opt = (s) => ' <span style="font-weight:400;color:var(--muted)">(' + s + ')</span>';
   const chips = (name, list, type, req, checked) => '<div style="display:flex;flex-wrap:wrap;gap:10px">' + list.map(([v, l], i) => '<label class="chipr"><input type="' + (type || 'radio') + '" name="' + name + '" value="' + v + '"' + (req ? ' required' : '') + (checked === i ? ' checked' : '') + ' style="accent-color:#0F1B2D;margin:0">' + l + '</label>').join('') + '</div>';
-  return '<section class="dark">' + header('add') + '<div class="wrap" style="padding-top:88px;padding-bottom:80px"><div class="eyebrow in">Submit Event</div><h1 class="big in d1">Share a watch <em class="g">event</em></h1><p class="lead in d2">Organising a fair, or know of one we haven’t listed yet? Choose your path. It’s free, and our team checks every submission within 48 hours.</p>'
+  return '<section class="dark">' + header('add') + '<div class="wrap" style="padding-top:88px;padding-bottom:80px"><div class="eyebrow in">Submit Event</div><h1 class="big in d1">Share a watch <em class="g">event</em></h1><p class="lead in d2">Organising a fair, or know of one we haven’t listed yet? It’s free, and our team checks every submission within 48 hours.</p>'
     + '<div class="pathpick in d3"><button class="apk" data-act="addpath" data-v="org"><span class="apkn serif">A</span><span class="apkt serif">I’m the organiser</span><span class="apkd">List my event with all the details: dates, venue, photos and press accreditation.</span><span class="apkc">Submit my event ' + ARR + '</span></button>'
     + '<button class="apk" data-act="addpath" data-v="tip"><span class="apkn serif">B</span><span class="apkt serif">I know of an event</span><span class="apkd">Not the organiser? Tell us about a fair, a show or a watch week that’s missing. We’ll check it with the organiser and add it.</span><span class="apkc">Tell us about it ' + ARR + '</span></button></div>'
     + (PUB.require_account && !USER ? '<p class="in d3" style="margin-top:24px;padding:16px 20px;border:1px solid rgba(255,255,255,.25);border-radius:4px;max-width:620px">To protect organisers from impersonation, adding an event requires a free account. <button class="lnk" data-act="me" style="color:#fff">Sign in with your email</button></p>' : '')
@@ -1532,7 +1564,6 @@ async function sendFeedback() {
   document.querySelector('#fbm .abody').innerHTML = '<div class="amail" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="fbt">Thank <em>you.</em></h2><p>Your message is with the team.' + (mail ? ' We will answer at ' + esc(mail) + ' if needed.' : '') + '</p><button class="abtn anv" data-act="fbclose">Close</button>';
 }
 function fbButton() {
-  designLab();
   let b = document.getElementById('fbbtn'); const hide = location.pathname.startsWith('/admin');
   if (!b) { b = document.createElement('button'); b.id = 'fbbtn'; b.className = 'fbbtn'; b.dataset.act = 'fb'; b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Feedback</span>'; document.body.appendChild(b); }
   b.hidden = hide;
@@ -1717,7 +1748,7 @@ function route() {
   else if (p === '/account') { app.innerHTML = pageAccount(); setMeta('Your account · ' + H, 'Your account on The Watch Calendar: saved events and profile.'); }
   else if (p === '/past') { app.innerHTML = pagePast(); renderPast(); setMeta('Past events · ' + H, 'The watch fairs, auctions and events of the last eighteen months, with their dates and official links.'); }
   else if (p === '/guide') { app.innerHTML = pageGuideBody(header, footer); setMeta('How it works · ' + H, 'A two-minute guide to The Watch Calendar: the world map, the calendar, the agenda, event pages and adding your own event.'); }
-  else if (p === '/events') { app.innerHTML = '<section class="dark">' + header('home') + '<div class="wrap" style="padding-top:88px;padding-bottom:64px"><div class="eyebrow in">Events</div><h1 class="big in d1">Find your next <em class="g">watch event.</em></h1><p class="lead in d2">Watches or jewellery, then narrow it down by place and month.</p></div></section>' + explorer() + footer(false); renderList(); setMeta('Events · ' + H, 'Every upcoming watch and jewellery event, filtered by what, where and when.'); }
+  else if (p === '/events') { app.innerHTML = '<section class="dark">' + header('events') + '<div class="wrap" style="padding-top:88px;padding-bottom:64px"><div class="eyebrow in">Events</div><h1 class="big in d1">Find your next <em class="g">watch event.</em></h1><p class="lead in d2">Watches or jewellery, then narrow it down by place and month.</p></div></section>' + explorer() + footer(false); renderList(); setMeta('Events · ' + H, 'Every upcoming watch and jewellery event, filtered by what, where and when.'); }
   else if (p === '/brands') { app.innerHTML = pageBrands(); renderBrands(); setMeta('Brands · ' + H, 'Find every watch fair and watch week where your favourite brand exhibits.'); }
   else if (p === '/about') { app.innerHTML = pageAbout(); setMeta('About · ' + H, 'A curated, community-built calendar for the watch world. An initiative of 289 Consulting.'); }
   else if (p === '/legal') { app.innerHTML = pageLegal(); setMeta('Legal & privacy · ' + H, 'Legal notice, terms of publication and privacy policy of The Watch Calendar.'); }
