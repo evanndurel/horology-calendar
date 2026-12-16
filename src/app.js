@@ -13,8 +13,8 @@ function edFonts() {
   l.href = 'https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;600&display=swap';
   document.head.appendChild(l);
 }
-// Two looks: navy and gold (default) or black and red ("edition"). The header switch or ?theme=edition / ?theme=classic picks one, kept for this browser.
-(() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'edition' ? 'edition' : ''); if (localStorage.getItem('twc-theme') === 'edition') { document.documentElement.dataset.theme = 'edition'; edFonts(); } } catch (x) {} })();
+// Two looks: black and red ("edition", default) or navy and gold ("classic"). The header switch or ?theme=edition / ?theme=classic picks one, kept for this browser.
+(() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'classic' ? 'classic' : 'edition'); if (localStorage.getItem('twc-theme') === 'classic') delete document.documentElement.dataset.theme; else { document.documentElement.dataset.theme = 'edition'; edFonts(); } } catch (x) {} })();
 applyDesign();
 const isEdition = () => document.documentElement.dataset.theme === 'edition';
 // Black and red look: colours written into the page by the code (inline styles, drawings) are
@@ -1755,7 +1755,7 @@ document.addEventListener('click', (ev) => {
   if (out && !out.href.startsWith(location.origin)) { const host = out.closest('[data-id]'); const eid = location.pathname.startsWith('/event/') ? decodeURIComponent(location.pathname.slice(7)) : host ? host.dataset.id : null; if (eid && byId[eid]) track('out', { event_id: eid }); }
   const t = ev.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v;
-  if (a === 'theme') { const on = !isEdition(); if (on) document.documentElement.dataset.theme = 'edition'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('twc-theme', on ? 'edition' : ''); } catch (x) {} document.querySelectorAll('.themeb').forEach((b) => { b.setAttribute('aria-label', 'Switch colours: ' + (on ? 'navy and gold' : 'black and red')); b.title = on ? 'Navy and gold' : 'Black and red'; }); if (on) edFonts(); route(); if (on) edFix(document.body); return; }
+  if (a === 'theme') { const on = !isEdition(); if (on) document.documentElement.dataset.theme = 'edition'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('twc-theme', on ? 'edition' : 'classic'); } catch (x) {} document.querySelectorAll('.themeb').forEach((b) => { b.setAttribute('aria-label', 'Switch colours: ' + (on ? 'navy and gold' : 'black and red')); b.title = on ? 'Navy and gold' : 'Black and red'; }); if (on) edFonts(); route(); if (on) edFix(document.body); return; }
   if (a === 'search') { openSearch(); return; }
   if (a === 'zoom') { const e = byId[t.dataset.id], gl = [{ src: e.img, alt: e.alt }].concat(e.gal || []), g = gl[+t.dataset.i + (t.dataset.cover ? 0 : 1)]; const o = document.createElement('div'); o.className = 'lbx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', g.alt); o.innerHTML = '<img src="' + g.src + '" alt="' + esc(g.alt) + '"><p>Photo ' + esc(e.credit || '') + ' · click to close</p>'; o.addEventListener('click', () => o.remove()); document.body.appendChild(o); return; }
   if (a === 'admf') { ADMF.f = v; document.querySelectorAll('[data-act=admf]').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); }); renderAdmRows(); return; }
