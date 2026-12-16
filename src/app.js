@@ -1,4 +1,5 @@
 document.documentElement.classList.add('js');
+import { applyDesign, designLab } from './fontlab.js';
 import { api, DEMO } from './api.js';
 import MAP from './map.json';
 import { geoNaturalEarth1 } from 'd3-geo';
@@ -14,6 +15,7 @@ function edFonts() {
 }
 // Two looks: navy and gold (default) or black and red ("edition"). The header switch or ?theme=edition / ?theme=classic picks one, kept for this browser.
 (() => { try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('twc-theme', q === 'edition' ? 'edition' : ''); if (localStorage.getItem('twc-theme') === 'edition') { document.documentElement.dataset.theme = 'edition'; edFonts(); } } catch (x) {} })();
+applyDesign();
 const isEdition = () => document.documentElement.dataset.theme === 'edition';
 // Black and red look: colours written into the page by the code (inline styles, drawings) are
 // repainted as they appear. The same table makes src/edition-auto.css (scripts/edition-colours.json).
@@ -1530,6 +1532,7 @@ async function sendFeedback() {
   document.querySelector('#fbm .abody').innerHTML = '<div class="amail" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="fbt">Thank <em>you.</em></h2><p>Your message is with the team.' + (mail ? ' We will answer at ' + esc(mail) + ' if needed.' : '') + '</p><button class="abtn anv" data-act="fbclose">Close</button>';
 }
 function fbButton() {
+  designLab();
   let b = document.getElementById('fbbtn'); const hide = location.pathname.startsWith('/admin');
   if (!b) { b = document.createElement('button'); b.id = 'fbbtn'; b.className = 'fbbtn'; b.dataset.act = 'fb'; b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Feedback</span>'; document.body.appendChild(b); }
   b.hidden = hide;
