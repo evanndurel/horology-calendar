@@ -1246,3 +1246,4 @@ html[data-theme=edition] .ld .hw{color:#fff}
 .ehdial .skw{max-width:none;opacity:.5}
 .ehdial{top:-24px}
 @media (max-width:760px){.ehdial{top:-10px}.ehdial .skw{opacity:.32}}
+.ehdial .sk{animation:none!important;stroke-dashoffset:0!important}.ehdial .skt{animation:none!important;opacity:1!important}

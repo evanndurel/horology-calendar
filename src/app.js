@@ -371,7 +371,7 @@ function pageHomeEdition() {
   const prev = (i, art, title, pts, cta, href) => '<div class="elp' + (i === 0 ? ' on' : '') + '" data-i="' + i + '"><div class="elpa">' + guideArt(art) + '</div><div class="elpt"><div class="k">' + title + '</div><ul>' + pts.map((t) => '<li>' + t + '</li>').join('') + '</ul><a href="' + href + '" class="btn btn-gold" tabindex="-1">' + cta + ' ' + ARR + '</a></div></div>';
   const mq = '<span>Watch fairs, shows and more</span><i></i><span><em>All in one place</em></span><i></i><span>Checked by our team</span><i></i>';
   return '<section class="dark ehero">' + header('home')
-    + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + sketchSVG({ P: '#FFFFFF', G: '#FF5B2E', L: '#8A8A8A' }) + '</div>'
+    + '<div class="ehwrap"><div class="ehdial" aria-hidden="true">' + sketchSVG({ P: '#FFFFFF', G: '#FF5B2E', L: '#8A8A8A', nofig: true }) + '</div>'
     + '<div class="eyebrow in ehey">The international watch events calendar</div>'
     + '<h1 class="ehtitle"><span class="ehl">' + w('Watch', 0) + ' ' + w('fairs,', 1) + ' ' + w('shows', 2) + ' <span style="white-space:nowrap">' + w('and', 3) + ' ' + w('more.', 4) + '</span></span><span class="ehl ehl2">' + w('<em>All in one place.</em>', 5) + '</span></h1>'
     + '<div class="ehfoot"><p class="lead in d2">Plan which events to attend with dates, venues and direct links to organisers’ websites.</p>'
@@ -1673,8 +1673,8 @@ function sketchSVG(pal) {
   o += '<circle cx="200" cy="250" r="4" fill="' + G + '" class="skt" style="--d:' + d + 'ms"/><circle cx="200" cy="250" r="1.4" fill="#0F1B2D" class="skt" style="--d:' + d + 'ms"/>';
   // crown at 3 o'clock? (pendant at top already) + dimension note
   const nd = D(200);
-  o += '<g stroke="' + L + '" stroke-width=".8">' + ln(20, 450, 380, 450, .8, 1, nd, L) + ln(20, 444, 20, 456, .8, 1, nd, L) + ln(380, 444, 380, 456, .8, 1, nd, L) + '</g>';
-  o += '<text class="skt" x="200" y="463" text-anchor="middle" font-size="9" font-style="italic" font-family="Inter,system-ui,sans-serif" fill="#8C9AB0" style="--d:' + (nd + 300) + 'ms">Fig. 1 — Astronomical calendar · Ø 46 mm</text>';
+  if (!(pal && pal.nofig)) o += '<g stroke="' + L + '" stroke-width=".8">' + ln(20, 450, 380, 450, .8, 1, nd, L) + ln(20, 444, 20, 456, .8, 1, nd, L) + ln(380, 444, 380, 456, .8, 1, nd, L) + '</g>';
+  if (!(pal && pal.nofig)) o += '<text class="skt" x="200" y="463" text-anchor="middle" font-size="9" font-style="italic" font-family="Inter,system-ui,sans-serif" fill="#8C9AB0" style="--d:' + (nd + 300) + 'ms">Fig. 1 — Astronomical calendar · Ø 46 mm</text>';
   return '<svg class="skw" viewBox="0 0 400 470" role="img" aria-label="Pencil drawing of an astronomical calendar watch showing the time in Geneva, the day, date, month and moon phase"><defs>'
     + '<filter id="pen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.9 1.2" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>'
     + '<filter id="hs" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="3" dy="4" stdDeviation="1.6" flood-color="#000" flood-opacity=".75"/></filter><pattern id="hat" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="4" stroke="' + P + '" stroke-opacity=".38" stroke-width="1"/></pattern></defs>'
