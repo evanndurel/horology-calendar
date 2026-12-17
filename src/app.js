@@ -1917,7 +1917,7 @@ setInterval(() => { tickClock(); tickCountdown(); tickHeroCD(); }, 1000);
 async function boot() {
   // Start the intro straight away (first visit of the home page in this browser session), while the events load underneath.
   let seen = false; try { seen = sessionStorage.getItem('hc-intro') === '1'; sessionStorage.setItem('hc-intro', '1'); } catch (x) {}
-  const intro = !seen && location.pathname === '/';
+  const intro = !seen && location.pathname === '/' && !window.__authReturn; // no intro when arriving from a sign-in link
   const t0 = Date.now(); let l = null;
   if (intro) {
     const word = 'The Watch Calendar'.split('').map((c, i) => c === ' ' ? '<span>&#160;</span>' : '<span class="ch" style="animation-delay:' + (150 + i * 60) + 'ms">' + c + '</span>').join('');
