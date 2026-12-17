@@ -1248,3 +1248,5 @@ html[data-theme=edition] .ld .hw{color:#fff}
 @media (max-width:760px){.ehdial{top:-10px}.ehdial .skw{opacity:.32}}
 .ehdial .sk{animation:none!important;stroke-dashoffset:0!important}.ehdial .skt{animation:none!important;opacity:1!important}
 .ehdial [filter="url(#pen)"]{filter:none}.ehdial{will-change:transform}
+
+.drarr{flex:0 0 14px;color:#8a8a8a;transition:transform .2s,color .2s}.drow:hover .drarr,.drow:focus-visible .drarr{color:#FF5B2E;transform:translateX(3px)}html[data-theme=edition] .drow:hover{background:#1f1f1f}
