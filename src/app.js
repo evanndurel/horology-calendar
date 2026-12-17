@@ -1008,7 +1008,7 @@ async function toggleSave(id) {
   try { await api.setSaved(id, on); } catch (x) { toast('Could not save, please try again'); if (on) USER.saved = USER.saved.filter((y) => y !== id); else USER.saved.push(id); renderMe(); }
   if (location.pathname === '/account') { app.innerHTML = pageAccount(); observe(); }
 }
-const ACCT_SOON = true; // accounts open once the sign-in emails are wired (Infomaniak SMTP)
+const ACCT_SOON = false; // accounts open once the sign-in emails are wired (Infomaniak SMTP)
 function soonAuth() { return ACCT_SOON && !/signin/.test(location.hash) && !location.pathname.startsWith('/admin'); }
 function openAuth(why) {
   let o = document.getElementById('auth');
