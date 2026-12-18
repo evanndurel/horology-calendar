@@ -1250,3 +1250,11 @@ html[data-theme=edition] .ld .hw{color:#fff}
 .ehdial [filter="url(#pen)"]{filter:none}.ehdial{will-change:transform}
 
 .drarr{flex:0 0 14px;color:#8a8a8a;transition:transform .2s,color .2s}.drow:hover .drarr,.drow:focus-visible .drarr{color:#FF5B2E;transform:translateX(3px)}html[data-theme=edition] .drow:hover{background:#1f1f1f}
+
+.betanote{border-top:1px solid rgba(255,255,255,.12);background:#111}
+.bn-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-top:26px;padding-bottom:26px}
+.bn-txt{flex:1 1 420px;display:flex;gap:14px 20px;align-items:baseline;flex-wrap:wrap}
+.bn-k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#FF5B2E;white-space:nowrap}
+.bn-txt p{margin:0;flex:1 1 320px;font-size:15px;line-height:1.6;color:#C5CCD6}.bn-txt b{color:#fff;font-weight:600}
+.bn-btn{appearance:none;border:1px solid #FF5B2E;background:transparent;color:#fff;font:inherit;font-size:14px;padding:11px 20px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.bn-btn:hover,.bn-btn:focus-visible{background:#FF5B2E;color:#111}
