@@ -41,5 +41,9 @@ for (const e of events) {
 // The home page: absolute share image and address.
 fs.writeFileSync('dist/index.html', page('/', 'The Watch Calendar · The international watch fair calendar',
   'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.', '/og.png',
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'The Watch Calendar', url: site + '/' }));
+  { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebSite', '@id': site + '/#website', name: 'The Watch Calendar', alternateName: ['TWC', 'Watch Calendar', 'thewatchcalendar.com'], url: site + '/', inLanguage: 'en', publisher: { '@id': site + '/#org' } },
+    { '@type': 'Organization', '@id': site + '/#org', name: 'The Watch Calendar', url: site + '/', logo: site + '/icon-512.png', email: 'contact@thewatchcalendar.com',
+      description: 'The international calendar of watch fairs, shows, watch weeks and awards, each linked to its official source.',
+      parentOrganization: { '@type': 'Organization', name: '289 Consulting' } } ] }));
 console.log('prerender:', n, 'event pages for', site);
