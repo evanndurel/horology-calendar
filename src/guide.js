@@ -96,7 +96,7 @@ function extra(icon, t, d) {
 const TOUR = [
   ['cal', 'Three questions', 'What are you looking for: watches, jewellery or both? Where: a region or the whole world? When: pick one of the next twelve months. The matching events appear right away.', '/events', 'Start exploring'],
   ['map', 'The map', 'Fly around the watch world. Gold countries have events: click one, pick a city, and every fair there is right in front of you. Scroll to zoom, drag to move.', '/map', 'Try the map'],
-  ['brands', 'Follow a brand', 'Looking for a brand? Search it on the Brands page to see every fair where it exhibits.', '/brands', 'Open Brands'],
+  ['brands', 'Follow a brand', 'Looking for a brand? Search it on the Brands page to see every fair where it is listed as an exhibitor.', '/brands', 'Open Brands'],
   ['event', 'Keep and share', 'Add any event to Google, Apple or Outlook in one click, or share it with a friend on LinkedIn or WhatsApp.', null, null],
   ['add', 'Organising an event?', 'List it for free in a few minutes. Our team checks it within 48 hours, then it appears in the calendar and on the map.', '/add', 'Submit Event']
 ];
@@ -127,8 +127,8 @@ const SECTIONS = [
     ['Where?', 'Choose a region (Europe, Middle East, Asia-Pacific, Americas) or keep the whole world.'],
     ['When?', 'Pick one of the next twelve months, or keep them all. The results update straight away.']
   ], ['Prefer to type? Press <kbd>/</kbd> from any page to search a fair, a city or an organiser.'], ['/events', 'Find events']],
-  ['brands', 'Brands', 'Where to see your brands.', 'brands', [
-    ['Search a brand', 'Type its name on the Brands page: you see every upcoming fair where it exhibits.'],
+  ['brands', 'Brands', 'Search events by brand.', 'brands', [
+    ['Search a brand', 'Type its name on the Brands page: you see every upcoming fair where it is listed as an exhibitor.'],
     ['From an event', 'On an event page, the exhibiting brands are listed. Click one to see its other fairs.']
   ], ['Brand lists come from the organisers. If one is missing, tell us with the feedback button.'], ['/brands', 'Open Brands']],
   ['event', 'Event pages', 'Everything you need, and the official source.', null, [
