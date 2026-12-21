@@ -1321,8 +1321,8 @@ function pageAdmin() {
   const live = EV.filter((e) => !e.hidden && e.e >= today());
   const S = ADM.stats;
   const k = [[pend.length + pclaims.length, 'Requests waiting', 'req'], [live.length, 'Live listings', 'events'], [S ? S.visitors : null, 'Visitors · ' + ADM.days + ' days', 'aud'], [ADM.members.length, 'Members', 'people']];
-  const tabs = [['req', 'Requests', pend.length + pclaims.length], ['events', 'Events'], ['aud', 'Audience'], ['people', 'People'], ['fb', 'Feedback', fbn], ['set', 'Settings']];
-  const body = { req: admReq, events: admEvents, aud: admAud, people: admPeople, fb: admFeedback, set: admSettings }[ADM.tab] || admReq;
+  const tabs = [['req', 'Requests', pend.length + pclaims.length], ['events', 'Events'], ['aud', 'Audience'], ['live', 'Live'], ['people', 'People'], ['fb', 'Feedback', fbn], ['set', 'Settings']];
+  const body = { req: admReq, events: admEvents, aud: admAud, live: admLive, people: admPeople, fb: admFeedback, set: admSettings }[ADM.tab] || admReq;
   return head + '<div class="adm-k in d2">' + k.map(([n, l, tb]) => '<button data-act="admtab" data-v="' + tb + '"><b>' + nf(n) + '</b><span>' + l + '</span></button>').join('') + '</div>'
     + '<nav class="admtabs" role="tablist" aria-label="Admin sections">' + tabs.map(([v, l, n]) => '<button role="tab" data-act="admtab" data-v="' + v + '" aria-selected="' + (ADM.tab === v) + '" class="' + (ADM.tab === v ? 'on' : '') + '">' + l + (n ? ' <i>' + n + '</i>' : '') + '</button>').join('') + '</nav></div></section>'
     + '<main class="wrap-l admmain">' + body() + '</main>' + footer(false);
@@ -1429,6 +1429,75 @@ async function admLoadStats() {
   if (location.pathname === '/admin') admRefresh();
 }
 setInterval(() => { if (location.pathname === '/admin' && ADM.tab === 'aud' && ADM.days === 1 && !document.hidden) admLoadStats(); }, 30000);
+
+/* Live: launch-day monitor (traffic per minute + gauges on the real limits) */
+const LIVE = { d: null, site: [], db: [], at: '', err: '', busy: false };
+const LIM = { mailDay: 200, mailHour: 300 };
+function lvState(v, warn, bad) { return v == null ? 'na' : v >= bad ? 'bad' : v >= warn ? 'warn' : 'ok'; }
+function lvGauge(title, val, max, warn, bad, unit, note) {
+  const st = lvState(val, warn, bad); const W = 220, cx = 110, cy = 112, r = 88;
+  const ang = (x) => Math.PI * (1 - Math.min(Math.max(x, 0), max) / max);
+  const pt = (x, rr) => [cx + rr * Math.cos(ang(x)), cy - rr * Math.sin(ang(x))];
+  const arc = (a, b, col) => { const [x1, y1] = pt(a, r), [x2, y2] = pt(b, r); return '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="' + col + '" stroke-width="16" fill="none"/>'; };
+  const [nx, ny] = pt(val == null ? 0 : val, r - 22);
+  return '<div class="lv-g lv-' + st + '"><div class="lv-gt">' + title + '</div><svg viewBox="0 0 ' + W + ' 130" width="100%">'
+    + arc(0, warn, '#2E7D4F') + arc(warn, bad, '#D9A21B') + arc(bad, max, '#C2381A')
+    + (val == null ? '' : '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#fff"/>')
+    + '</svg><div class="lv-gv">' + (val == null ? '—' : nf(Math.round(val))) + '<small>' + unit + '</small></div><div class="lv-gn">' + note + '</div></div>';
+}
+function lvSpark(arr, max) {
+  if (arr.length < 2) return '';
+  const W = 300, H = 40; const m = Math.max(max, ...arr);
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="40" preserveAspectRatio="none"><polyline fill="none" stroke="#FF5B2E" stroke-width="2" points="' + arr.map((v, i) => (i * W / (arr.length - 1)).toFixed(1) + ',' + (H - 2 - v / m * (H - 4)).toFixed(1)).join(' ') + '"/></svg>';
+}
+function liveInner() {
+  const d = LIVE.d;
+  if (LIVE.err && !d) return '<div class="admempty"><b>Live data unavailable.</b><span>' + esc(LIVE.err) + '</span></div>';
+  if (!d) return '<div class="admempty"><b>Loading…</b></div>';
+  const site = LIVE.site[LIVE.site.length - 1], db = LIVE.db[LIVE.db.length - 1];
+  const sts = [lvState(d.mails_24h, LIM.mailDay * 0.6, LIM.mailDay * 0.9), lvState(d.mails_1h, LIM.mailHour * 0.6, LIM.mailHour * 0.9), lvState(site, 500, 1500), lvState(db, 800, 2000)];
+  const worst = sts.includes('bad') ? 'bad' : sts.includes('warn') ? 'warn' : 'ok';
+  const why = [];
+  if (sts[0] !== 'ok') why.push('sign-in emails close to the daily mailbox limit');
+  if (sts[1] !== 'ok') why.push('many sign-in emails this hour');
+  if (sts[2] !== 'ok') why.push('the site is responding slowly');
+  if (sts[3] !== 'ok') why.push('the database is responding slowly');
+  const msg = { ok: 'The site is handling the traffic comfortably.', warn: 'Keep an eye on it: ' + why.join(', ') + '.', bad: 'Problem: ' + why.join(', ') + '.' }[worst];
+  const pm = d.per_min || []; const mx = Math.max(5, ...pm.map((x) => x.v));
+  const W = 900, H = 220, bw = W / 60;
+  const bars = pm.map((x, i) => { const h = x.v / mx * (H - 20); return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (i === pm.length - 1 ? '#FF5B2E' : '#C2381A') + '"><title>' + x.t.slice(11, 16) + ' UTC · ' + x.v + ' visitors · ' + x.p + ' views</title></rect>'; }).join('');
+  const chart = '<svg viewBox="0 0 ' + W + ' ' + (H + 22) + '" width="100%" class="lv-ch">' + bars
+    + '<line x1="0" x2="' + W + '" y1="' + (H - (mx / mx) * (H - 20)).toFixed(1) + '" y2="' + (H - (mx / mx) * (H - 20)).toFixed(1) + '" stroke="#333" stroke-dasharray="4 4"/>'
+    + '<text x="0" y="' + (H + 18) + '" fill="#8A8578" font-size="13">−60 min</text><text x="' + W / 2 + '" y="' + (H + 18) + '" fill="#8A8578" font-size="13" text-anchor="middle">−30 min</text><text x="' + W + '" y="' + (H + 18) + '" fill="#8A8578" font-size="13" text-anchor="end">now</text>'
+    + '<text x="4" y="14" fill="#8A8578" font-size="13">' + mx + ' visitors / min</text></svg>';
+  const k = [[d.live5, 'On the site now', 'last 5 minutes'], [d.hour_vis, 'Last hour', 'visitors'], [d.today_vis, 'Today', nf(d.today_views) + ' page views'], [d.users, 'Accounts', '+' + nf(d.new_users_24h) + ' in 24 h'], [d.feedback_24h, 'Error reports', 'last 24 h']];
+  return '<div class="lv-st lv-' + worst + '"><i></i><div><b>' + { ok: 'All good', warn: 'Watch', bad: 'Problem' }[worst] + '</b><span>' + msg + '</span></div><em>Updated ' + esc(LIVE.at) + ' · every 15 s</em></div>'
+    + '<div class="lv-k">' + k.map(([n, l, s2]) => '<div><b>' + nf(n) + '</b><span>' + l + '</span><small>' + s2 + '</small></div>').join('') + '</div>'
+    + '<div class="lv-card"><div class="lv-h">Visitors per minute, last hour</div>' + chart + '</div>'
+    + '<div class="lv-gs">'
+    + lvGauge('Sign-in emails · 24 h', d.mails_24h, LIM.mailDay, LIM.mailDay * 0.6, LIM.mailDay * 0.9, ' / ' + LIM.mailDay, 'Mailbox limit (Infomaniak). Red = new accounts may stop receiving their link for a few hours.')
+    + lvGauge('Sign-in emails · 1 h', d.mails_1h, LIM.mailHour, LIM.mailHour * 0.6, LIM.mailHour * 0.9, ' / ' + LIM.mailHour, 'Supabase limit per hour.')
+    + lvGauge('Site response', site, 3000, 500, 1500, ' ms', 'Time to load a page from the site. Green under 0.5 s.' + lvSpark(LIVE.site, 1500))
+    + lvGauge('Database response', db, 4000, 800, 2000, ' ms', 'Time for the event data to answer. Green under 0.8 s.' + lvSpark(LIVE.db, 2000))
+    + '</div><p class="admsub" style="margin-top:18px">Traffic itself is not a risk at this scale: the site is served from Vercel’s global network. Video bandwidth is on the <a href="https://vercel.com/evann-durel-s-projects/world-watch-calendar.vercel.app/usage" target="_blank" rel="noopener">Vercel usage page</a>. Sign-in emails are counted at most once per person per window, so the real number can be slightly higher.</p>';
+}
+function admLive() {
+  if (!LIVE.d && !LIVE.busy) setTimeout(liveTick, 0);
+  return '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Live</h2><p class="admsub">Launch monitor: traffic minute by minute and the limits that could cause trouble. Keep this tab open, it refreshes by itself.</p></div></div><div id="livebox">' + liveInner() + '</div>';
+}
+async function liveTick() {
+  if (LIVE.busy) return; LIVE.busy = true;
+  try {
+    let t = performance.now();
+    try { await fetch('/robots.txt?ping=' + Date.now(), { cache: 'no-store' }); LIVE.site.push(Math.round(performance.now() - t)); } catch (e) { LIVE.site.push(3000); }
+    t = performance.now(); const d = await api.live(); LIVE.db.push(Math.round(performance.now() - t));
+    LIVE.site = LIVE.site.slice(-40); LIVE.db = LIVE.db.slice(-40);
+    LIVE.d = d; LIVE.err = ''; LIVE.at = new Date().toLocaleTimeString('en-GB');
+  } catch (x) { LIVE.err = (x && x.message) || 'error'; }
+  LIVE.busy = false;
+  const box = document.getElementById('livebox'); if (box) box.innerHTML = liveInner();
+}
+setInterval(() => { if (location.pathname === '/admin' && ADM.tab === 'live' && !document.hidden) liveTick(); }, 15000);
 /* People: everyone who submitted an event, with their profile */
 function admPeopleRows() {
   return Object.keys(AUTH.contacts).map((id) => Object.assign({ id, ev: byId[id] }, contactOf(id))).filter((p) => p.email).sort((a, b) => ((a.created_at || '') < (b.created_at || '') ? 1 : -1));
@@ -1808,7 +1877,7 @@ document.addEventListener('click', (ev) => {
   if (a === 'admrevert') { const h = (ADM.hist || [])[+t.dataset.i]; if (!h) return; const patch = {}; h.fields.forEach((k) => { patch[k] = h.before[k]; }); api.updateEvent(t.dataset.id, patch).then(() => loadEvents()).then(() => { toast('Change reverted'); admHist(t.dataset.id); }, (x) => toast('Could not revert: ' + ((x && x.message) || 'error'))); return; }
   if (a === 'admclaim') { const c = ADM.claims.find((x) => String(x.id) === t.dataset.id); const yes = v === '1'; api.decideClaim(c, yes).then(() => { c.status = yes ? 'approved' : 'rejected'; toast(yes ? 'Approved: the organiser can now edit the listing' : 'Request refused'); admRefresh(); }, (x) => toast('Could not save: ' + ((x && x.message) || 'error'))); return; }
   if (a === 'admmcsv') { admMembersCsv(); return; }
-  if (a === 'admtab') { ADM.tab = v; if (v === 'aud' && !ADM.stats) admLoadStats(); admRefresh(); return; }
+  if (a === 'admtab') { ADM.tab = v; if (v === 'aud' && !ADM.stats) admLoadStats(); admRefresh(); if (v === 'live') liveTick(); return; }
   if (a === 'admok' || a === 'admokv') { const e = byId[t.dataset.id]; t.disabled = true; admSet(e.id, a === 'admokv' ? { hid: false, rev: true, ver: true } : { hid: false, rev: true }).then(() => { toast('“' + e.n + '” is now live'); admRefresh(); }, () => { t.disabled = false; }); return; }
   if (a === 'admno') { const e = byId[t.dataset.id]; if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Click again to reject'; return; } admSet(e.id, { hid: true, rev: true }).then(() => { toast('Request rejected'); admRefresh(); }, () => {}); return; }
   if (a === 'admundo') { admSet(t.dataset.id, { hid: true, rev: false, ver: false }).then(() => { toast('Back in Requests'); admRefresh(); }, () => {}); return; }

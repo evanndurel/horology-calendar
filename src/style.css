@@ -1258,3 +1258,16 @@ html[data-theme=edition] .ld .hw{color:#fff}
 .bn-txt p{margin:0;flex:1 1 320px;font-size:15px;line-height:1.6;color:#C5CCD6}.bn-txt b{color:#fff;font-weight:600}
 .bn-btn{appearance:none;border:1px solid #FF5B2E;background:transparent;color:#fff;font:inherit;font-size:14px;padding:11px 20px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
 .bn-btn:hover,.bn-btn:focus-visible{background:#FF5B2E;color:#111}
+
+.lv-st{display:flex;align-items:center;gap:18px;padding:22px 26px;border-radius:18px;background:#111;color:#fff;margin:8px 0 18px}
+.lv-st i{width:18px;height:18px;border-radius:50%;flex:none;background:#2E7D4F;box-shadow:0 0 0 6px rgba(46,125,79,.25);animation:lvp 2s infinite}
+.lv-st.lv-warn i{background:#D9A21B;box-shadow:0 0 0 6px rgba(217,162,27,.25)}.lv-st.lv-bad i{background:#C2381A;box-shadow:0 0 0 6px rgba(194,56,26,.3)}
+.lv-st div{flex:1}.lv-st b{display:block;font-family:Gloock,serif;font-size:30px;font-weight:400}.lv-st span{color:#cfcfcf;font-size:15px}.lv-st em{font-style:normal;font-family:"Fragment Mono",monospace;font-size:12px;color:#8A8578}
+@keyframes lvp{50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+.lv-k{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}.lv-k div{background:#111;color:#fff;border-radius:16px;padding:18px}
+.lv-k b{display:block;font-family:Gloock,serif;font-size:44px;font-weight:400;line-height:1}.lv-k span{display:block;margin-top:8px;font-size:14px}.lv-k small{color:#8A8578;font-size:12px}
+.lv-card{background:#111;border-radius:18px;padding:20px 22px;margin-bottom:18px}.lv-h{color:#fff;font-size:15px;margin-bottom:10px}
+.lv-gs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.lv-g{background:#111;color:#fff;border-radius:18px;padding:18px;text-align:center}
+.lv-gt{font-size:14px;margin-bottom:6px}.lv-gv{font-family:Gloock,serif;font-size:34px;margin-top:-6px}.lv-gv small{font-size:15px;color:#8A8578;margin-left:4px}
+.lv-gn{font-size:12px;color:#9a9a9a;line-height:1.45;margin-top:6px}.lv-g.lv-warn{outline:2px solid #D9A21B}.lv-g.lv-bad{outline:2px solid #C2381A}
+@media (max-width:900px){.lv-k{grid-template-columns:repeat(2,1fr)}.lv-gs{grid-template-columns:repeat(2,1fr)}.lv-st{flex-wrap:wrap}}
