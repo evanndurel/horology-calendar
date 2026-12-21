@@ -1402,8 +1402,8 @@ function dayChart(days) {
 }
 function admAud() {
   const S = ADM.stats;
-  const per = '<div class="tabs" role="group" aria-label="Period">' + [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']].map(([d, l]) => '<button class="tab' + (ADM.days === d ? ' on' : '') + '" data-act="admdays" data-v="' + d + '" aria-pressed="' + (ADM.days === d) + '">' + l + '</button>').join('') + '</div>';
-  const top = '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Audience</h2><p class="admsub">Who comes to the calendar and what they look at. Anonymous figures, without cookies or IP addresses; your own visits are not counted.</p></div>' + per + '</div>';
+  const per = '<div class="tabs" role="group" aria-label="Period">' + [[1, 'Live · 24 h'], [7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']].map(([d, l]) => '<button class="tab' + (ADM.days === d ? ' on' : '') + '" data-act="admdays" data-v="' + d + '" aria-pressed="' + (ADM.days === d) + '">' + l + '</button>').join('') + '</div>';
+  const top = '<div class="admhd"><div><h2 class="sec" style="font-size:40px">Audience</h2><p class="admsub">Who comes to the calendar and what they look at. Anonymous figures, without cookies or IP addresses; your own visits are not counted.' + (ADM.days === 1 ? ' <b>Live: last 24 hours, refreshed every 30 seconds' + (ADM.statsAt ? ' (updated ' + ADM.statsAt + ')' : '') + '.</b>' : '') + '</p></div>' + per + '</div>';
   if (ADM.statsErr) return top + '<div class="admempty"><b>Statistics are not available yet.</b><span>' + esc(ADM.statsErr) + '</span></div>';
   if (!S) { if (ADM.statsDays !== ADM.days) admLoadStats(); return top + '<div class="admempty"><b>Loading…</b></div>'; }
   const kp = [[S.visitors, 'Visitors'], [S.views, 'Page views'], [S.event_views, 'Event pages read'], [S.outs, 'Clicks to official sites'], [S.ics, 'Added to a calendar'], [S.saves, 'Events saved']];
@@ -1424,10 +1424,11 @@ function admAud() {
 }
 async function admLoadStats() {
   const d = ADM.days; ADM.statsDays = d;
-  try { const s = await api.stats(d); if (ADM.days !== d) return; ADM.stats = s; ADM.statsErr = ''; }
+  try { const s = await api.stats(d); if (ADM.days !== d) return; ADM.stats = s; ADM.statsErr = ''; ADM.statsAt = new Date().toLocaleTimeString('en-GB'); }
   catch (x) { ADM.statsErr = (x && /function|does not exist|schema cache/.test(x.message || '') ? 'The statistics module is not installed in the database yet.' : 'Could not load the figures (' + ((x && x.message) || 'error') + ').'); }
   if (location.pathname === '/admin') admRefresh();
 }
+setInterval(() => { if (location.pathname === '/admin' && ADM.tab === 'aud' && ADM.days === 1 && !document.hidden) admLoadStats(); }, 30000);
 /* People: everyone who submitted an event, with their profile */
 function admPeopleRows() {
   return Object.keys(AUTH.contacts).map((id) => Object.assign({ id, ev: byId[id] }, contactOf(id))).filter((p) => p.email).sort((a, b) => ((a.created_at || '') < (b.created_at || '') ? 1 : -1));
