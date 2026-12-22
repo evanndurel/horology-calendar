@@ -205,7 +205,7 @@ function explorer() {
     + '<div class="xstep"><div class="xn"><b>03</b>When?</div><div class="xmonths" id="xmonths"></div></div>'
     + '</div>'
     + BRANDHINT.replace('class="brandhint"', 'class="brandhint reveal" style="margin-top:20px"')
-    + '<div class="xres"><div class="xreshd"><div><p id="count" class="xcount"></p><p id="xsum" class="xsumm"></p></div><div class="xtools"><label style="position:relative"><span class="sr">Search</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6170" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:14px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" data-f="q" type="search" placeholder="Name, city, brand…" value="' + esc(F.q) + '" style="height:44px;border-radius:999px;padding-left:40px;min-width:220px"></label><button class="btn btn-line" data-act="reset" style="min-height:44px;padding:0 18px;font-size:13px">Reset</button></div></div>'
+    + '<div class="xres"><div class="xreshd"><div><p id="count" class="xcount"></p><p id="xsum" class="xsumm"></p></div><div class="xtools"><label class="sgwrap" style="position:relative"><span class="sr">Search</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6170" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:14px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" data-f="q" type="search" enterkeyhint="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgev" placeholder="Name, city, brand…" value="' + esc(F.q) + '" style="height:44px;border-radius:999px;padding-left:40px;min-width:220px"><div class="sgbox" id="sgev" role="listbox" hidden></div></label><button class="btn btn-gold" data-act="evsearch" style="min-height:44px;padding:0 20px;font-size:13px">Search</button><button class="btn btn-line" data-act="reset" style="min-height:44px;padding:0 18px;font-size:13px">Clear all</button></div></div>'
     + '<div id="list"></div></div></section>';
 }
 function renderList() {
@@ -241,7 +241,7 @@ function renderList() {
     if (!evs.length) return F.month || m === Y[0] ? '<section class="month"><div class="mhead"><h3 class="serif" style="margin:0;font-size:34px">' + mname(m) + '</h3><span class="k">No event</span></div><div class="empty" style="margin-top:0">' + (m === Y[0] ? 'Nothing else this month with these choices. ' : 'No event this month with these choices. ') + '<a class="ul" href="/past">See past events</a></div></section>' : '';
     return '<section class="month reveal"><div class="mhead"><h3 class="serif" style="margin:0;font-size:34px">' + mname(m) + '</h3><span class="k">' + evs.length + (evs.length === 1 ? ' event' : ' events') + '</span></div>' + evs.map(rowHtml).join('') + '</section>';
   }).join('');
-  box.innerHTML = (list.length || F.month ? html : '<div class="empty">No event matches these choices. <button class="ul" data-act="reset" style="border:0;background:none;cursor:pointer;color:var(--navy)">Start again</button></div>') + '<div class="pastl"><a href="/past" class="ul">See past events ' + ARR + '</a></div>';
+  box.innerHTML = (list.length || F.month ? html : '<div class="empty">' + (F.q ? 'No event matches “' + esc(F.q) + '” with these choices.' : 'No event matches these choices.') + ' <button class="ul" data-act="reset" style="border:0;background:none;cursor:pointer;color:var(--navy)">Start again</button>' + (F.q ? dymHtml(F.q, sgEvents()) : '') + '</div>') + '<div class="pastl"><a href="/past" class="ul">See past events ' + ARR + '</a></div>';
   observe();
 }
 function rowHtml(e, i) {
@@ -268,7 +268,7 @@ function pageBrands() {
   const sel = new URLSearchParams(location.search).get('b') || '';
   const idx = brandIndex(); const one = sel && idx[brandKey(sel)];
   const head = '<section class="dark">' + header('brands') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Brands</div><h1 class="big in d1">Search events <em class="g">by brand.</em></h1><p class="lead in d2">Look up a brand to see where it is listed as an exhibitor. Exhibitor lists come from event organisers; results depend on the information they share.</p>'
-    + '<label class="in d3" style="display:block;margin-top:36px;max-width:560px;position:relative"><span class="sr">Search a brand</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C95A3" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:20px;top:19px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="brq" type="search" placeholder="e.g. Rolex, Czapek, Van Cleef & Arpels" value="' + esc(sel || BR.q) + '" style="height:56px;border-radius:999px;padding-left:52px;font-size:16px;background:#fff"></label></div></section>';
+    + '<div class="in d3 brsearch" style="margin-top:36px;max-width:680px;display:flex;flex-wrap:wrap;gap:10px"><label class="sgwrap" style="flex:1 1 320px;display:block;position:relative"><span class="sr">Search a brand</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C95A3" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:20px;top:19px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="brq" type="search" enterkeyhint="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgbr" placeholder="Type a brand name" value="' + esc(sel || BR.q) + '" style="height:56px;border-radius:999px;padding-left:52px;font-size:16px;background:#fff"><div class="sgbox" id="sgbr" role="listbox" hidden></div></label><button class="btn btn-gold" data-act="brsearch" style="min-height:56px;padding:0 26px">Search</button><button class="btn btn-line" data-act="brclear" style="min-height:56px;padding:0 22px">Clear</button></div></div></section>';
   return head + '<main class="wrap" style="padding-top:64px;padding-bottom:120px" id="brbox">' + (one ? brandDetail(one) : '') + '</main>' + footer(false);
 }
 function brandDetail(b) {
@@ -283,10 +283,102 @@ function renderBrands() {
   const q = brandKey(BR.q); const all = Object.values(idx).sort((a, b) => a.name.localeCompare(b.name));
   const list = all.filter((b) => !q || brandKey(b.name).includes(q));
   if (!all.length) { box.innerHTML = '<div class="empty">Exhibitor lists will appear here as organisers add them.</div>'; return; }
-  if (!list.length) { box.innerHTML = '<div class="empty">No upcoming event lists “' + esc(BR.q) + '” yet. <button class="lnk" data-act="fb">Tell us where it exhibits</button></div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="empty">No upcoming event lists “' + esc(BR.q) + '” yet. <button class="lnk" data-act="fb">Tell us where it exhibits</button>' + dymHtml(BR.q, sgBrands()) + '</div>'; return; }
   const groups = {}; list.forEach((b) => { const L = (norm(b.name).match(/[a-z]/) || ['#'])[0].toUpperCase(); (groups[L] = groups[L] || []).push(b); });
   const nev = new Set(list.flatMap((b) => b.ev.map((e) => e.id))).size; box.innerHTML = '<p style="margin:0 0 28px;color:var(--muted)">' + list.length + (list.length === 1 ? ' brand' : ' brands') + ' · ' + nev + (nev === 1 ? ' event' : ' events') + ' · * exhibitor list from the last edition</p>' + Object.keys(groups).sort().map((L) => '<section class="brg"><h3 class="serif">' + L + '</h3><div class="brl">' + groups[L].map((b) => '<a class="brc" href="/brands?b=' + encodeURIComponent(b.name) + '"><b>' + esc(b.name) + '</b><span>' + b.ev.map((e) => esc(e.n.replace(/ 20\d\d$/, '')) + ' · ' + MS[+e.s.slice(5, 7) - 1] + (e.byear && e.byear !== e.s.slice(0, 4) ? '*' : '')).slice(0, 2).join(' — ') + (b.ev.length > 2 ? ' +' + (b.ev.length - 2) : '') + '</span></a>').join('') + '</div></section>').join('');
 }
+
+/* ---------------- SEARCH SUGGESTIONS (Events and Brands) ---------------- */
+// Suggestions under a search field while typing, Enter / Search to apply, and "Did you mean…?"
+// when nothing matches, including with a typo ("vicensa", "watchitt", "tisot").
+function editDist(a, b) {
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[b.length];
+}
+// 0 = starts with the query, 1 = a word starts with it, 2 = contains it, 3+ = close spelling, -1 = no match
+function sgScore(q, label) {
+  const t = norm(label); if (!q) return -1;
+  if (t.startsWith(q)) return 0;
+  if (t.split(/[^a-z0-9]+/).some((w) => w.startsWith(q))) return 1;
+  if (t.includes(q)) return 2;
+  if (q.length < 3) return -1;
+  const tol = q.length <= 4 ? 1 : q.length <= 8 ? 2 : 3; let best = 99;
+  const starts = [0]; for (let i = 1; i < t.length; i++) if (/[^a-z0-9]/.test(t[i - 1]) && /[a-z0-9]/.test(t[i])) starts.push(i);
+  starts.forEach((i) => { for (const L of [q.length - 1, q.length, q.length + 1]) if (L > 0) { const w = t.slice(i, i + L); best = Math.min(best, editDist(q, w) + (L !== q.length ? 0.2 : 0) + (w[0] !== q[0] ? 0.3 : 0)); } });
+  return best <= tol ? 2 + best : -1;
+}
+function sgRank(q, items, n) {
+  q = norm(q).trim(); if (!q) return [];
+  return items.map((x) => ({ x, s: sgScore(q, x.label) })).filter((o) => o.s >= 0).sort((a, b) => a.s - b.s || a.x.label.length - b.x.label.length).slice(0, n).map((o) => Object.assign({ close: o.s >= 3 }, o.x));
+}
+function sgEvents() {
+  const ev = upcoming(), out = [], seen = new Set(), add = (o) => { const k = o.kind + '|' + norm(o.label); if (!seen.has(k)) { seen.add(k); out.push(o); } };
+  ev.forEach((e) => add({ label: e.n, kind: 'Event', id: e.id, sub: place(e) }));
+  ev.forEach((e) => { if (e.city) add({ label: e.city, kind: 'City' }); if (e.country) add({ label: e.country, kind: 'Country' }); });
+  Object.values(brandIndex()).forEach((b) => add({ label: b.name, kind: 'Brand' }));
+  return out;
+}
+const sgBrands = () => Object.values(brandIndex()).map((b) => ({ label: b.name, kind: 'Brand', sub: b.ev.length + (b.ev.length === 1 ? ' event' : ' events') }));
+const SG = { el: null, items: [], i: -1 };
+function sgShow(input, items) {
+  const box = input.parentNode.querySelector('.sgbox'); if (!box) return;
+  SG.el = input; SG.items = items; SG.i = -1;
+  if (!items.length || document.activeElement !== input) { box.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+  box.innerHTML = items.map((x, i) => '<button type="button" class="sgi" role="option" id="sg' + i + '" data-act="sgpick" data-i="' + i + '"><span><b>' + esc(x.label) + '</b>' + (x.sub ? '<em>' + esc(x.sub) + '</em>' : '') + '</span><i>' + x.kind + '</i></button>').join('');
+  box.hidden = false; input.setAttribute('aria-expanded', 'true');
+}
+function sgClose() { document.querySelectorAll('.sgbox').forEach((b) => (b.hidden = true)); SG.items = []; SG.i = -1; if (SG.el) SG.el.setAttribute('aria-expanded', 'false'); }
+function sgMark() { document.querySelectorAll('.sgi').forEach((b, i) => b.classList.toggle('on', i === SG.i)); const a = document.getElementById('sg' + SG.i); if (SG.el) SG.el.setAttribute('aria-activedescendant', a ? a.id : ''); if (a) a.scrollIntoView({ block: 'nearest' }); }
+function sgUpdate(input) { sgShow(input, input.id === 'brq' ? sgRank(input.value, sgBrands(), 8) : sgRank(input.value, sgEvents(), 8)); }
+// Apply a search on the Events page and bring the results into view.
+function evSearch(v) {
+  const i = document.querySelector('input[data-f="q"]'); if (i && v != null) i.value = v;
+  F.q = i ? i.value : (v || ''); F.autoMonth = true; sgClose(); renderList();
+  const c = document.getElementById('count'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function brSearch(v) {
+  const i = document.getElementById('brq'); if (i && v != null) i.value = v;
+  BR.q = i ? i.value : (v || ''); sgClose();
+  const hit = sgBrands().find((b) => brandKey(b.label) === brandKey(BR.q));
+  if (hit) { go('/brands?b=' + encodeURIComponent(hit.label)); return; }
+  if (location.search) history.replaceState({}, '', '/brands'); renderBrands();
+}
+function sgPick(x) {
+  if (!SG.el) return; const isBr = SG.el.id === 'brq';
+  if (isBr) { brSearch(x.label); return; }
+  if (x.kind === 'Event') { sgClose(); go('/event/' + x.id); return; }
+  evSearch(x.label);
+}
+// "Did you mean…?" buttons for an empty result.
+function dymHtml(q, items) {
+  const s = sgRank(q, items, 3).filter((x) => norm(x.label) !== norm(q).trim()); if (!s.length) return '';
+  return '<div class="dym">Did you mean ' + s.map((x) => '<button class="ul" data-act="dym" data-v="' + esc(x.label) + '">' + esc(x.label) + '</button>').join(', ') + '?</div>';
+}
+document.addEventListener('keydown', (ev) => {
+  const t = ev.target; if (!t || !(t.id === 'brq' || (t.dataset && t.dataset.f === 'q'))) return;
+  if (ev.isComposing) return;
+  const open = SG.items.length && SG.el === t;
+  if (ev.key === 'ArrowDown' && open) { ev.preventDefault(); SG.i = Math.min(SG.items.length - 1, SG.i + 1); sgMark(); }
+  else if (ev.key === 'ArrowUp' && open) { ev.preventDefault(); SG.i = Math.max(-1, SG.i - 1); sgMark(); }
+  else if (ev.key === 'Escape' && open) { ev.preventDefault(); sgClose(); }
+  else if (ev.key === 'Enter') {
+    ev.preventDefault();
+    if (open && SG.i >= 0) { sgPick(SG.items[SG.i]); return; }
+    // Brands: Enter opens the brand when the first suggestion is a clear match ("Tiss" → Tissot).
+    if (t.id === 'brq' && open && !SG.items[0].close && SG.items.filter((x) => !x.close).length === 1) { brSearch(SG.items[0].label); return; }
+    if (t.id === 'brq') brSearch(); else evSearch();
+  }
+});
+// Safari's predictive text and other input methods can hold a word without firing "input": catch up here.
+['keyup', 'compositionend', 'search'].forEach((type) => document.addEventListener(type, (ev) => {
+  const t = ev.target; if (!t || ev.key === 'Enter') return;
+  if (t.dataset && t.dataset.f === 'q' && F.q !== t.value) { F.q = t.value; F.autoMonth = true; renderList(); sgUpdate(t); }
+  if (t.id === 'brq' && BR.q !== t.value) { BR.q = t.value; if (location.search) history.replaceState({}, '', '/brands'); renderBrands(); sgUpdate(t); }
+}));
+document.addEventListener('focusin', (ev) => { const t = ev.target; if (t && (t.id === 'brq' || (t.dataset && t.dataset.f === 'q')) && t.value) sgUpdate(t); });
+document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest || !ev.target.closest('.sgwrap')) sgClose(); });
 
 /* ---------------- EVENT ---------------- */
 function gcal(e) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.n) + '&dates=' + e.s.replace(/-/g, '') + '/' + ISO(T(e.e) + DAY).replace(/-/g, '') + '&location=' + encodeURIComponent(place(e)) + '&details=' + encodeURIComponent(e.site || ''); }
@@ -2034,7 +2126,12 @@ document.addEventListener('click', (ev) => {
   if (a === 'month') { F.month = v; renderList(); return; }
   if (a === 'mtab') { F.month = v; F.autoMonth = false; renderList(); if (t.dataset.top) { const w = document.querySelector('.mtabs-wrap'); if (w) window.scrollTo({ top: w.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' }); } return; }
   if (a === 'tog') { F[v] = !F[v]; F.autoMonth = true; renderList(); return; }
-  if (a === 'reset') { Object.assign(F, { q: '', country: '', month: '', region: '', what: 'all', size: '', type: 'all', open: false, free: false, mine: false, autoMonth: true }); renderList(); return; }
+  if (a === 'sgpick') { const x = SG.items[+t.dataset.i]; if (x) sgPick(x); return; }
+  if (a === 'evsearch') { evSearch(); return; }
+  if (a === 'brsearch') { brSearch(); return; }
+  if (a === 'brclear') { BR.q = ''; const i = document.getElementById('brq'); if (i) { i.value = ''; i.focus(); } sgClose(); if (location.search) history.replaceState({}, '', '/brands'); renderBrands(); return; }
+  if (a === 'dym') { if (document.getElementById('brq')) brSearch(t.dataset.v); else evSearch(t.dataset.v); return; }
+  if (a === 'reset') { const qi = document.querySelector('input[data-f="q"]'); if (qi) qi.value = ''; sgClose(); Object.assign(F, { q: '', country: '', month: '', region: '', what: 'all', size: '', type: 'all', open: false, free: false, mine: false, autoMonth: true }); renderList(); return; }
   if (a === 'star') { const id = t.dataset.id; if (saved[id]) delete saved[id]; else { saved[id] = 1; track('save', { event_id: id }); } store.set(saved); toast(saved[id] ? 'Saved' : 'Removed'); if (document.getElementById('list')) renderList(); else route(); return; }
   if (a === 'copy') { try { navigator.clipboard.writeText(location.href).then(() => toast('Link copied'), () => toast('Copy the address from your browser bar')); } catch (x) { toast('Copy the address from your browser bar'); } return; }
   if (a === 'icsall') { const l = mySaved(); if (!l.length) return; downloadIcs(l, 'my-watch-agenda.ics'); return; }
@@ -2056,9 +2153,9 @@ document.addEventListener('click', (ev) => {
 });
 document.addEventListener('input', (ev) => {
   const f = ev.target.dataset && ev.target.dataset.f;
-  if (f) { F[f] = ev.target.value; F.autoMonth = true; renderList(); }
+  if (f) { F[f] = ev.target.value; F.autoMonth = true; renderList(); if (f === 'q') sgUpdate(ev.target); }
   if (ev.target.id === 'sq') { renderSearch(ev.target.value); clearTimeout(window.__sqT); const qv = ev.target.value.trim(); if (qv.length >= 3) window.__sqT = setTimeout(() => track('search', { q: qv.slice(0, 80) }), 1500); return; }
-  if (ev.target.id === 'brq') { BR.q = ev.target.value; if (location.search) history.replaceState({}, '', '/brands'); renderBrands(); return; }
+  if (ev.target.id === 'brq') { BR.q = ev.target.value; if (location.search) history.replaceState({}, '', '/brands'); renderBrands(); sgUpdate(ev.target); return; }
   if (ev.target.id === 'admpq') { ADM.pq = ev.target.value; const y = window.scrollY; route(); window.scrollTo(0, y); const i = document.getElementById('admpq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
   if (ev.target.id === 'admq') { ADMF.q = ev.target.value; renderAdmRows(); return; }
   if (ev.target.form && ev.target.form.id === 'addf' && ev.target.name === 'addr') ev.target.dataset.touched = '1';
@@ -2070,7 +2167,7 @@ document.addEventListener('change', async (ev) => {
   if (t.form && t.form.id === 'addf' && /^(venue|city|country)$/.test(t.name)) addGeo();
   if (t.id === 'addfiles') { const list = [...t.files].filter((x) => /^image\//.test(x.type) && x.size < 15e6).slice(0, 4 - ADD.photos.length); for (const x of list) ADD.photos.push(await readImage(x)); const ph = document.getElementById('addph'); if (ph) ph.innerHTML = addPhotosHtml(); }
 });
-document.addEventListener('change', (ev) => { const f = ev.target.dataset && ev.target.dataset.f; if (f) { F[f] = ev.target.value; F.autoMonth = true; renderList(); } });
+document.addEventListener('change', (ev) => { const f = ev.target.dataset && ev.target.dataset.f; if (f && !(f === 'q' && F.q === ev.target.value)) { F[f] = ev.target.value; F.autoMonth = true; renderList(); } });
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
   if (ev.target.id === 'nlf') { const i = ev.target.querySelector('input'); if (!i.value || !i.checkValidity()) { i.focus(); toast('Please enter a valid email'); return; } const nf = ev.target; api.subscribe(i.value.trim()).then(() => { nf.innerHTML = '<div style="display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:4px;background:var(--surface)"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle class="ck-c" cx="32" cy="32" r="28" stroke="#B8975A" stroke-width="2"/><path class="ck-p" d="M21 33l7.5 7.5L44 25" stroke="#0F1B2D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div style="font-size:16px;font-weight:600">You’re on the list.</div><div style="margin-top:4px;font-size:14px;color:var(--muted)">We’ll send you the next monthly overview.</div></div></div>'; }).catch(() => toast('Sorry, please try again later')); return; }
