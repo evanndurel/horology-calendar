@@ -1271,3 +1271,9 @@ html[data-theme=edition] .ld .hw{color:#fff}
 .lv-gt{font-size:14px;margin-bottom:6px}.lv-gv{font-family:Gloock,serif;font-size:34px;margin-top:-6px}.lv-gv small{font-size:15px;color:#8A8578;margin-left:4px}
 .lv-gn{font-size:12px;color:#9a9a9a;line-height:1.45;margin-top:6px}.lv-g.lv-warn{outline:2px solid #D9A21B}.lv-g.lv-bad{outline:2px solid #C2381A}
 @media (max-width:900px){.lv-k{grid-template-columns:repeat(2,1fr)}.lv-gs{grid-template-columns:repeat(2,1fr)}.lv-st{flex-wrap:wrap}}
+/* Country and city pages */
+.plchip{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 8px 0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-size:14px;text-decoration:none;transition:border-color .2s,background .2s}
+.plchip:hover{border-color:var(--ink)}
+.plchip i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:600;background:var(--surface);color:var(--muted)}
+.plcrumb,.plcrumb a{color:#A9B0BA}
+.plcrumb a:hover{color:#fff}

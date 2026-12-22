@@ -4,6 +4,7 @@
 // The page still loads the normal app, which takes over in the browser.
 import fs from 'fs';
 import { site, loadEvents } from './site.mjs';
+import { placeIndex } from './places.mjs';
 const base = fs.readFileSync('dist/index.html', 'utf8');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (u) => !u ? site + '/og.png' : /^https?:/.test(u) ? u : site + (u.startsWith('/') ? '' : '/') + u;
@@ -23,7 +24,7 @@ function page(path, title, desc, image, ld) {
     + (ld ? '\n<script type="application/ld+json" id="ldjson">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>' : ''));
   return h;
 }
-const events = await loadEvents('id,name,start_date,end_date,venue,city,country,address,description,website,organiser,image_url,trade_only,free_entry,dates_tbc');
+const events = await loadEvents('id,name,start_date,end_date,venue,city,city_label,country,address,description,website,organiser,image_url,trade_only,free_entry,dates_tbc,type');
 let n = 0;
 for (const e of events) {
   if (!/^[a-z0-9-]+$/.test(e.id)) continue;
@@ -38,8 +39,21 @@ for (const e of events) {
   fs.writeFileSync('dist/event/' + e.id + '/index.html', page('/event/' + e.id, e.name + ' · The Watch Calendar', desc, e.image_url, ld));
   n++;
 }
+// Country and city pages, and the guide for organisers.
+const PI = placeIndex(events);
+for (const p of [...PI.countries, ...PI.cities]) {
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Watch fairs & events in ' + p.name, url: site + '/watch-fairs/' + p.slug, description: p.desc,
+    mainEntity: { '@type': 'ItemList', itemListElement: p.up.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: site + '/event/' + e.id, name: e.name })) } };
+  fs.mkdirSync('dist/watch-fairs/' + p.slug, { recursive: true });
+  fs.writeFileSync('dist/watch-fairs/' + p.slug + '/index.html', page('/watch-fairs/' + p.slug, p.title, p.desc, '/og.png', ld));
+}
+fs.mkdirSync('dist/watch-fairs', { recursive: true });
+fs.writeFileSync('dist/watch-fairs/index.html', page('/watch-fairs', 'Watch fairs by country · The Watch Calendar', 'Watch fairs, collector shows, watch weeks and awards around the world, country by country and city by city.', '/og.png'));
+fs.mkdirSync('dist/organisers', { recursive: true });
+fs.writeFileSync('dist/organisers/index.html', page('/organisers', 'Planning a watch fair? A guide for organisers · The Watch Calendar', 'How to plan a watch fair or watch event: choosing a date without clashes, venue, exhibitors, press and tickets. Then list it for free on The Watch Calendar.', '/og.png'));
+console.log('places:', PI.countries.map((p) => p.slug).join(', '), '|', PI.cities.map((p) => p.slug).join(', '));
 // The home page: absolute share image and address.
-fs.writeFileSync('dist/index.html', page('/', 'The Watch Calendar · The international watch fair calendar',
+fs.writeFileSync('dist/index.html', page('/', 'Watch Events & Fairs 2027 · The Watch Calendar',
   'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.', '/og.png',
   { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', '@id': site + '/#website', name: 'The Watch Calendar', alternateName: ['TWC', 'Watch Calendar', 'thewatchcalendar.com'], url: site + '/', inLanguage: 'en', publisher: { '@id': site + '/#org' } },

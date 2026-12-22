@@ -141,7 +141,7 @@ function footer(with289) {
   const word = isEdition() ? '<a href="/" class="ftword" aria-label="The Watch Calendar, home"><span>The Watch</span><span><em>Calendar</em><i></i></span></a>' : '';
   const note = '<aside class="betanote" aria-label="About this information"><div class="wrap bn-in"><div class="bn-txt"><span class="bn-k">About this information</span><p>Event details come from public sources and from organisers. The Watch Calendar cannot accept responsibility for their accuracy or completeness. <b>Spot an error?</b> Let us know.</p></div><button class="bn-btn" data-act="fb">Let us know</button></div></aside>';
   return note + big + '<footer class="ft">' + word + '<div class="wrap ftg reveal"><div style="flex:1 1 280px;max-width:360px"><div class="serif" style="font-size:26px">The Watch Calendar</div><p style="margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted)">The international calendar for watch fairs, expos and events, built for and with the global community.</p></div>'
-    + '<nav aria-label="Explore"><span class="k" style="font-size:11px">Explore</span><a class="ul" href="/">Events</a><a class="ul" href="/agenda">Agenda</a><a class="ul" href="/map">World map</a><a class="ul" href="/past">Past events</a><a class="ul" href="/guide">How it works</a><a class="ul" href="/add">Submit Event</a></nav>'
+    + '<nav aria-label="Explore"><span class="k" style="font-size:11px">Explore</span><a class="ul" href="/">Events</a><a class="ul" href="/agenda">Agenda</a><a class="ul" href="/map">World map</a><a class="ul" href="/past">Past events</a><a class="ul" href="/guide">How it works</a><a class="ul" href="/add">Submit Event</a><a class="ul" href="/watch-fairs">By country</a><a class="ul" href="/organisers">For organisers</a></nav>'
     + '<nav aria-label="Information"><span class="k" style="font-size:11px">Information</span><a class="ul" href="/about">About</a><a class="ul" href="/legal">Legal &amp; privacy</a><a class="ul" href="#feedback" data-act="fb">Send feedback</a><a class="ul" href="/#open-source">Our promise</a></nav></div>'
     + '<div class="wrap ftb"><span>© ' + new Date().getFullYear() + ' The Watch Calendar · Built for and with the community · <a href="/admin" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Admin</a></span>' + (with289 ? '<span style="font-size:12px">An initiative of 289 Consulting</span>' : '') + '</div></footer>';
 }
@@ -317,7 +317,7 @@ function pageEvent(id) {
     + '<aside aria-label="Key facts" class="reveal r" style="--d:150ms;flex:1 1 340px;border:1px solid var(--line);border-radius:4px;padding:36px"><div class="k">Key facts</div><dl class="facts">'
     + '<div><dt>Dates</dt><dd>' + (e.tbc ? 'To be announced · expected ' + ML[+e.s.slice(5, 7) - 1] + ' ' + e.s.slice(0, 4) : range(e.s, e.e)) + '</dd></div>' + (e.tbc ? '' : '<div><dt>Duration</dt><dd>' + dur(e) + '</dd></div>') + '<div><dt>Venue</dt><dd>' + esc(e.venue || '—') + (e.addr ? '<span style="display:block;font-size:13px;color:var(--muted)">' + esc(e.addr) + '</span>' : '') + '</dd></div><div><dt>City</dt><dd>' + esc(e.city + ', ' + e.country) + '</dd></div><div><dt>Type</dt><dd>' + esc(e.tl) + (/jewel/i.test(e.tl) ? '' : domOf(e) === 'both' ? ' · Watches &amp; Jewellery' : domOf(e) === 'jewellery' ? ' · Jewellery' : '') + '</dd></div><div><dt>Exhibitors</dt><dd>' + esc(e.exh || '—') + '</dd></div><div><dt>Open to</dt><dd>' + (e.closed ? 'Trade only' : e.press || /trade/i.test(e.tl || '') ? 'Trade &amp; Public' : 'Public') + '</dd></div>' + (e.press ? '<div><dt>Trade days</dt><dd>' + esc(e.press) + '</dd></div>' : '') + (e.pub ? '<div><dt>Public days</dt><dd>' + esc(e.pub) + '</dd></div>' : '') + (!e.closed && (e.free || e.fee != null) ? '<div><dt>Public admission</dt><dd>' + (e.free ? 'Free' : esc(e.cur + ' ' + (e.fee % 1 ? e.fee.toFixed(2) : e.fee))) + '</dd></div>' : '') + (!e.closed && e.vurl ? '<div><dt>Visitor information</dt><dd><a class="ul" href="' + esc(e.vurl) + '" target="_blank" rel="noopener">Visitor page ↗</a></dd></div>' : '') + (!e.closed && e.vmail ? '<div><dt>Visitor contact</dt><dd><a class="ul" href="mailto:' + esc(e.vmail) + '">' + esc(e.vmail) + '</a></dd></div>' : '') + '<div><dt>Organiser</dt><dd>' + esc(e.org || '—') + '</dd></div></dl>'
     + (e.site ? '<a href="' + esc(e.site) + '" target="_blank" rel="noopener" class="btn btn-navy" style="margin-top:28px;width:100%;justify-content:center">Visit official website <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '')
-    + '<div class="k" style="font-size:11px;margin-top:22px">My agenda on The Watch Calendar</div>' + saveBtn(e.id, true) + '<p style="margin:8px 0 0;font-size:12px;color:var(--muted-d2,#8a8a8a)">' + (soonAuth() ? 'Your personal list on this site. Free accounts coming soon.' : 'Your personal list on this site, kept in your free account.') + '</p>' + manageLink(e.id)
+    + '<div class="k" style="font-size:11px;margin-top:22px">My agenda on The Watch Calendar</div>' + saveBtn(e.id, true) + '<p style="margin:8px 0 0;font-size:12px;color:var(--muted-d2,#8a8a8a)">' + (soonAuth() ? 'Your personal list on this site. Free accounts coming soon.' : 'Your personal list on this site, kept in your free account.') + '</p>' + manageLink(e.id) + placeLinkFor(e)
     + '<div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--line)"><div class="k" style="font-size:11px">Add to my phone or computer</div><p style="margin:6px 0 0;font-size:12px;color:var(--muted-d2,#8a8a8a)">Adds it to the calendar app on your device. No account needed.</p><div style="margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><a class="act" target="_blank" rel="noopener" href="' + esc(gcal(e)) + '">Google</a><button class="act" data-act="ics" data-id="' + e.id + '">Apple</button><a class="act" target="_blank" rel="noopener" href="' + esc(outlook(e)) + '">Outlook</a></div></div>'
     + '<div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--line)"><div class="k" style="font-size:11px">Share</div><div style="margin-top:12px;display:flex;gap:8px">'
     + '<a class="act round" target="_blank" rel="noopener" aria-label="Share on LinkedIn" href="https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>'
@@ -453,7 +453,7 @@ function edDecor() {
   sec.classList.add('edh');
   sec.insertAdjacentHTML('beforeend', '<div class="hwm" aria-hidden="true">' + dialSVG('wm') + '</div>');
   const P = location.pathname, ev = P.startsWith('/event/') && byId[decodeURIComponent(P.slice(7))];
-  const word = ev ? ev.city : { '/events': 'Events', '/agenda': 'Agenda', '/map': 'World', '/brands': 'Brands', '/about': 'About', '/add': 'Submit', '/past': 'Archive', '/guide': 'Guide', '/account': 'Account' }[P];
+  const word = ev ? ev.city : { '/events': 'Events', '/agenda': 'Agenda', '/map': 'World', '/brands': 'Brands', '/about': 'About', '/add': 'Submit', '/past': 'Archive', '/guide': 'Guide', '/account': 'Account', '/organisers': 'Organisers', '/watch-fairs': 'World' }[P] || (P.startsWith('/watch-fairs/') && (placeBySlug(P.slice(13)) || {}).name);
   if (word) sec.insertAdjacentHTML('beforeend', '<div class="edbig" aria-hidden="true"><span>' + esc(word) + ' · ' + esc(word) + ' · ' + esc(word) + '</span></div>');
 }
 // Black and red look, motion after geex-arts: panels slide over each other and the one underneath
@@ -481,7 +481,7 @@ window.addEventListener('scroll', edTick, { passive: true });
 window.addEventListener('resize', edTick);
 // Black and red look, after danilodemarco.com: a curtain crosses the screen between pages,
 // link labels roll up on hover, and page titles arrive letter by letter.
-const ED_NAMES = { '/': 'Home', '/events': 'Events', '/agenda': 'Agenda', '/map': 'World map', '/brands': 'Brands', '/about': 'About', '/add': 'Submit Event', '/past': 'Archive', '/guide': 'How it works', '/account': 'Account', '/admin': 'Admin', '/legal': 'Legal' };
+const ED_NAMES = { '/': 'Home', '/events': 'Events', '/agenda': 'Agenda', '/map': 'World map', '/brands': 'Brands', '/about': 'About', '/add': 'Submit Event', '/past': 'Archive', '/guide': 'How it works', '/account': 'Account', '/admin': 'Admin', '/legal': 'Legal', '/organisers': 'For organisers', '/watch-fairs': 'Watch fairs by country' };
 function edCurtain(href) {
   let c = document.getElementById('edcur');
   if (!c) { document.body.insertAdjacentHTML('beforeend', '<div id="edcur" aria-hidden="true"><div class="edcw"></div><i></i></div>'); c = document.getElementById('edcur'); }
@@ -868,6 +868,106 @@ function renderPast() {
       + '<div class="rt" style="flex:1 1 190px;display:flex;flex-direction:column;gap:6px"><span class="tag" style="color:#3A414D">' + esc(e.tl) + '</span><span class="tag" style="color:var(--muted)">Ended</span></div>' + ARR + '</a></div>'; }).join('') + '</section>').join('');
 }
 document.addEventListener('input', (ev) => { if (ev.target && ev.target.id === 'pq') { PQ = ev.target.value; renderPast(); } });
+
+/* ---------------- COUNTRY & CITY PAGES (search engines) ---------------- */
+// One page per country and per city with at least PLACE_MIN listed events (upcoming and past),
+// so searches like "watch fairs in Switzerland" or "watch events Geneva" land on the calendar.
+// The build script scripts/places.mjs uses the same rules to write the static pages and the sitemap.
+const PLACE_MIN = 3;
+const placeSlug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const COUNTRY_LINE = {
+  'Switzerland': 'The heart of fine watchmaking, from Geneva to Basel and Zurich.',
+  'United States': 'A busy calendar of collector shows, trade fairs and watch weeks across the country.',
+  'United Kingdom': 'A lively scene of collector fairs and independent British watchmaking.',
+  'Germany': 'Trade fairs, collector shows and the watchmaking towns of the Black Forest.',
+  'France': 'Salons for collectors and the trade, from Paris to Lyon and Bordeaux.',
+  'Italy': 'Jewellery and watch fairs, from Vicenza to Milan.',
+  'Japan': 'Watch fairs and exhibitions in Tokyo and beyond.',
+  'Hong Kong': 'One of the world’s leading markets for watches and jewellery.'
+};
+function placeIndex() {
+  const pub = EV.filter((e) => !e.hidden);
+  const co = {}, ci = {};
+  pub.forEach((e) => {
+    const c = e.country; if (!c) return;
+    (co[c] = co[c] || { kind: 'country', name: c, slug: placeSlug(c), ev: [] }).ev.push(e);
+    const n = e.cityLabel || e.city; if (!n || n === c) return;
+    const k = c + '|' + n;
+    (ci[k] = ci[k] || { kind: 'city', name: n, country: c, slug: placeSlug(n), ev: [] }).ev.push(e);
+  });
+  const t = today(), keep = (p) => p.ev.length >= PLACE_MIN && p.ev.some((e) => e.e >= t);
+  const countries = Object.values(co).filter(keep).sort((a, b) => b.ev.length - a.ev.length || a.name.localeCompare(b.name));
+  const cities = Object.values(ci).filter(keep).sort((a, b) => b.ev.length - a.ev.length || a.name.localeCompare(b.name));
+  const seen = new Set(countries.map((p) => p.slug)); // a city never takes a country's address (Hong Kong, Singapore)
+  return { countries, cities: cities.filter((p) => !seen.has(p.slug)) };
+}
+function placeBySlug(slug) { const I = placeIndex(); return I.countries.find((p) => p.slug === slug) || I.cities.find((p) => p.slug === slug) || null; }
+function placeUrl(p) { return '/watch-fairs/' + p.slug; }
+function placeRows(list, past) {
+  return list.map((e) => { const x = dm(e.s, e.e); return '<div class="row' + (past ? ' past' : '') + '"><a class="rowa" href="/event/' + e.id + '"><div class="date"><div class="d">' + (e.tbc ? 'TBA' : x.days) + '</div><div class="m">' + x.mon + ' ' + e.s.slice(2, 4) + '</div></div>'
+    + '<div class="rn" style="flex:999 1 300px;min-width:0"><div style="font-size:18px;font-weight:600">' + esc(e.n) + '</div><div style="margin-top:4px;font-size:14px;color:var(--muted)">' + esc(place(e)) + '</div></div>'
+    + '<div class="rt" style="flex:1 1 190px;display:flex;flex-direction:column;gap:6px"><span class="tag" style="color:#3A414D">' + esc(e.tl) + '</span><span class="tag" style="color:var(--muted)">' + (past ? 'Ended' : esc(whenOf(e))) + '</span></div>' + ARR + '</a></div>'; }).join('');
+}
+const placeChips = (list, cur) => '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">' + list.filter((p) => !cur || p.slug !== cur.slug).map((p) => '<a class="plchip" href="' + placeUrl(p) + '">' + esc(p.name) + '<i>' + p.ev.length + '</i></a>').join('') + '</div>';
+function placeTexts(p) {
+  const t = today(), up = p.ev.filter((e) => e.e >= t), past = p.ev.filter((e) => e.e < t);
+  const where = p.kind === 'city' ? p.name + ', ' + p.country : p.name;
+  const title = 'Watch fairs & events in ' + p.name + ' ' + (up.length ? up.map((e) => e.s.slice(0, 4)).sort()[0] : new Date().getFullYear()) + ' · The Watch Calendar';
+  const desc = up.length + ' upcoming and ' + past.length + ' past watch fairs, shows and events in ' + where + ': dates, venues and official links' + (up.length ? ', including ' + up.slice(0, 2).map((e) => e.n).join(' and ') : '') + '.';
+  return { up, past, where, title, desc };
+}
+function pagePlace(p) {
+  const I = placeIndex(), X = placeTexts(p);
+  const up = X.up.slice().sort((a, b) => (a.s < b.s ? -1 : 1)), past = X.past.slice().sort((a, b) => (a.s > b.s ? -1 : 1));
+  const line = p.kind === 'country' ? (COUNTRY_LINE[p.name] ? COUNTRY_LINE[p.name] + ' ' : '') : '';
+  const lead = line + up.length + ' upcoming and ' + past.length + ' past watch ' + (up.length + past.length > 1 ? 'events' : 'event') + ' in ' + esc(X.where) + ', each linked to its official source.';
+  const country = p.kind === 'city' && I.countries.find((c) => c.name === p.country);
+  const kids = p.kind === 'country' ? I.cities.filter((c) => c.country === p.name) : [];
+  const crumbs = '<a class="ul" href="/watch-fairs">All countries</a>' + (country ? ' · <a class="ul" href="' + placeUrl(country) + '">' + esc(country.name) + '</a>' : '');
+  return '<section class="dark">' + header('') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Watch fairs by ' + p.kind + ' · ' + esc(p.name) + '</div><h1 class="big in d1">Watch fairs &amp; events <em class="g">in ' + esc(p.name) + '.</em></h1>'
+    + '<p class="lead in d2" style="max-width:640px">' + lead + '</p><p class="in d2 plcrumb" style="margin:18px 0 0;font-size:13px">' + crumbs + '</p></div></section>'
+    + '<main class="wrap" style="padding-top:56px;padding-bottom:120px">'
+    + '<section class="month"><div class="mhead"><h2 class="serif">Upcoming</h2><span class="k">' + up.length + (up.length === 1 ? ' event' : ' events') + '</span></div>' + (up.length ? placeRows(up, false) : '<div class="empty">No upcoming event listed yet.</div>') + '</section>'
+    + (past.length ? '<section class="month" style="margin-top:56px"><div class="mhead"><h2 class="serif">Past events</h2><span class="k">' + past.length + (past.length === 1 ? ' event' : ' events') + '</span></div>' + placeRows(past, true) + '</section>' : '')
+    + (kids.length ? '<section style="margin-top:72px"><div class="eyebrow">Cities in ' + esc(p.name) + '</div>' + placeChips(kids) + '</section>' : '')
+    + '<section style="margin-top:56px"><div class="eyebrow">Browse other countries</div>' + placeChips(I.countries, p) + '</section>'
+    + '<div style="margin-top:56px;display:flex;flex-wrap:wrap;gap:12px"><a href="/map" class="btn btn-line">See them on the world map ' + ARR + '</a><a href="/add" class="btn btn-line">Organising an event here? Submit it ' + ARR + '</a></div>'
+    + '</main>' + footer(false);
+}
+function pagePlaces() {
+  const I = placeIndex();
+  return '<section class="dark">' + header('') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Watch fairs by country</div><h1 class="big in d1">Watch fairs around <em class="g">the world.</em></h1>'
+    + '<p class="lead in d2" style="max-width:640px">Watch fairs, collector shows, watch weeks and awards, country by country and city by city.</p></div></section>'
+    + '<main class="wrap" style="padding-top:56px;padding-bottom:120px"><section><div class="eyebrow">Countries</div>' + placeChips(I.countries) + '</section>'
+    + '<section style="margin-top:56px"><div class="eyebrow">Cities</div>' + placeChips(I.cities) + '</section></main>' + footer(false);
+}
+function placeLinkFor(e) {
+  const I = placeIndex(), c = I.cities.find((p) => p.country === e.country && p.name === (e.cityLabel || e.city)), k = I.countries.find((p) => p.name === e.country);
+  const l = [c, k].filter(Boolean).map((p) => '<a class="ul" href="' + placeUrl(p) + '">More watch events in ' + esc(p.name) + ' →</a>');
+  return l.length ? '<div style="margin-top:22px;display:flex;flex-direction:column;gap:8px;font-size:14px">' + l.join('') + '</div>' : '';
+}
+
+/* ---------------- FOR ORGANISERS ---------------- */
+function pageOrganisers() {
+  const steps = [
+    ['Pick your date', 'Check the agenda before you commit. A date that clashes with a major show in the same region, or with Watches and Wonders week, will cost you exhibitors, press and visitors.'],
+    ['Choose the format and venue', 'Public fair, trade-only, or trade days followed by public days. Think about size, access from the airport or station, table layout, lighting and security.'],
+    ['Build the exhibitor list', 'Aim for a clear identity: independents, microbrands, vintage dealers or the full market. Confirm a first group of names early: they bring the others.'],
+    ['Open tickets and press accreditation', 'Set up ticketing and a simple press page with a contact. Journalists plan months ahead, especially around the big Swiss dates.'],
+    ['Get listed and tell people', 'List the event on The Watch Calendar, share the exhibitor list as soon as it is public, and keep the dates identical everywhere.']
+  ];
+  const check = [['12 to 6 months before', 'Date checked against the agenda · venue booked · first exhibitors confirmed · website live'], ['6 to 3 months before', 'Tickets open · press page and contact · listed on The Watch Calendar · exhibitor list published'], ['The last month', 'Table plan · press accreditations · reminders to visitors · photographer booked'], ['After the event', 'Photos and figures shared · next year’s date announced and updated on your listing']];
+  return '<section class="dark">' + header('') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">For organisers</div><h1 class="big in d1">Planning a watch fair? <em class="g">Start with the calendar.</em></h1>'
+    + '<p class="lead in d2" style="max-width:640px">A practical guide to planning a watch fair, watch week or collector show, and to putting it in front of collectors, brands and press worldwide.</p>'
+    + '<div class="in d2" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a href="/add" class="btn btn-gold">Submit your event ' + ARR + '</a><a href="/agenda" class="btn btn-line">Check the agenda for clashes ' + ARR + '</a></div></div></section>'
+    + '<main class="wrap" style="padding-top:72px;padding-bottom:120px"><div class="eyebrow reveal">How to plan a watch fair</div><h2 class="sec reveal">Five steps that make <em class="g">the difference.</em></h2>'
+    + '<div style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:40px 28px">' + steps.map(([t, d], i) => '<div class="reveal" style="--d:' + i * 100 + 'ms;padding-top:24px;border-top:1px solid var(--line)"><div class="serif" style="font-size:40px;line-height:1;color:var(--gold2)">0' + (i + 1) + '</div><h3 style="margin:20px 0 0;font-size:19px;font-weight:600">' + t + '</h3><p style="margin:10px 0 0;font-size:15px;line-height:1.7;color:var(--muted)">' + d + '</p></div>').join('') + '</div>'
+    + '<div class="eyebrow reveal" style="margin-top:104px">Checklist</div><h2 class="sec reveal">From first idea to <em class="g">opening day.</em></h2>'
+    + '<div style="margin-top:32px">' + check.map(([k, v]) => '<div class="reveal" style="display:flex;flex-wrap:wrap;gap:8px 32px;padding:20px 0;border-top:1px solid var(--line)"><div style="flex:0 0 220px;font-weight:600">' + k + '</div><div style="flex:1 1 320px;color:var(--muted);line-height:1.7">' + v + '</div></div>').join('') + '</div>'
+    + '<section class="reveal z" style="margin-top:104px;padding:clamp(28px,5vw,56px);background:var(--surface);border-radius:4px;display:flex;flex-wrap:wrap;gap:48px"><div style="flex:1 1 360px"><h2 class="serif" style="margin:0;font-size:36px">List your event, free</h2><p style="margin:16px 0 0;font-size:16px;line-height:1.75;color:#3A414D">Collectors, brands, retailers and press use The Watch Calendar to plan their year. Listing takes a few minutes and every event is shown the same way: no advertising, no paid placement.</p><a href="/add" class="btn btn-navy" style="margin-top:24px">Submit your event ' + ARR + '</a></div>'
+    + '<div style="flex:1 1 360px"><h2 class="serif" style="margin:0;font-size:36px">Already listed?</h2><p style="margin:16px 0 0;font-size:16px;line-height:1.75;color:#3A414D">Link to your listing from your website or social media. Visitors find your dates, and your event is easier to find on search engines. Every listing has its own address, ready to share. Not sure where yours is? Write to us.</p></div></section>'
+    + '</main>' + footer(false);
+}
 
 /* ---------------- ABOUT ---------------- */
 function pageAbout() {
@@ -1819,6 +1919,9 @@ function route() {
   else if (p === '/add') { app.innerHTML = pageAdd(); addAdapt(); window.__addT = Date.now(); setMeta('Submit Event · ' + H, 'Organisers: list your watch fair or event for free in a few minutes.'); const f = document.getElementById('addf'); if (USER && f && f.email) f.email.value = USER.email; }
   else if (p.startsWith('/account/event/')) { app.innerHTML = pageEditor(decodeURIComponent(p.slice(15))); setMeta('Manage your event · ' + H, ''); }
   else if (p === '/account') { app.innerHTML = pageAccount(); setMeta('Your account · ' + H, 'Your account on The Watch Calendar: saved events and profile.'); }
+  else if (p === '/watch-fairs') { app.innerHTML = pagePlaces(); setMeta('Watch fairs by country · ' + H, 'Watch fairs, collector shows, watch weeks and awards around the world, country by country and city by city.'); }
+  else if (p.startsWith('/watch-fairs/')) { const pl = placeBySlug(p.slice(13)); if (pl) { const X = placeTexts(pl); app.innerHTML = pagePlace(pl); setMeta(X.title, X.desc); } else { app.innerHTML = pagePlaces(); setMeta('Watch fairs by country · ' + H); } }
+  else if (p === '/organisers') { app.innerHTML = pageOrganisers(); setMeta('Planning a watch fair? A guide for organisers · ' + H, 'How to plan a watch fair or watch event: choosing a date without clashes, venue, exhibitors, press and tickets. Then list it for free on The Watch Calendar.'); }
   else if (p === '/past') { app.innerHTML = pagePast(); renderPast(); setMeta('Past events · ' + H, 'The watch fairs, shows and events of the last eighteen months, with their dates and official links.'); }
   else if (p === '/guide') { app.innerHTML = pageGuideBody(header, footer); setMeta('How it works · ' + H, 'A two-minute guide to The Watch Calendar: the world map, the calendar, the agenda, event pages and adding your own event.'); }
   else if (p === '/events') { app.innerHTML = '<section class="dark">' + header('events') + '<div class="wrap" style="padding-top:88px;padding-bottom:64px"><div class="eyebrow in">Events</div><h1 class="big in d1">Find your next <em class="g">watch event.</em></h1><p class="lead in d2">Watches or jewellery, then narrow it down by place and month.</p></div></section>' + explorer() + footer(false); renderList(); setMeta('Events · ' + H, 'Every upcoming watch and jewellery event, filtered by what, where and when.'); }
@@ -1826,7 +1929,7 @@ function route() {
   else if (p === '/about') { app.innerHTML = pageAbout(); setMeta('About · ' + H, 'A curated, community-built calendar for the watch world. An initiative of 289 Consulting.'); }
   else if (p === '/legal') { app.innerHTML = pageLegal(); setMeta('Legal & privacy · ' + H, 'Legal notice, terms of publication and privacy policy of The Watch Calendar.'); }
   else if (p === '/admin') { if (!AUTH.checked) { AUTH.checked = true; admLoad().then(() => { if (AUTH.ok) route(); }); } app.innerHTML = pageAdmin(); renderAdmRows(); setMeta('Admin · ' + H); }
-  else if (p === '/') { app.innerHTML = pageHome(); heroStart(); renderList(); setMeta(H + ' · The international watch events calendar', 'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.'); countUp(); }
+  else if (p === '/') { app.innerHTML = pageHome(); heroStart(); renderList(); setMeta('Watch Events & Fairs 2027 · ' + H, 'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.'); countUp(); }
   else { app.innerHTML = pageNotFound(); setMeta('Page not found · ' + H); }
   if (!firstLoad) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   tickClock(); tickHeroCD(); observe(); parallax();
