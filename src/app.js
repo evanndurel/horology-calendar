@@ -267,13 +267,14 @@ function brandIndex() {
 function pageBrands() {
   const sel = new URLSearchParams(location.search).get('b') || '';
   const idx = brandIndex(); const one = sel && idx[brandKey(sel)];
-  const head = '<section class="dark">' + header('brands') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Brands</div><h1 class="big in d1">Search events <em class="g">by brand.</em></h1><p class="lead in d2">Look up a brand to see where it is listed as an exhibitor. Exhibitor lists come from event organisers; results depend on the information they share.</p>'
-    + '<div class="in d3 brsearch" style="margin-top:36px;max-width:680px;display:flex;flex-wrap:wrap;gap:10px"><label class="sgwrap" style="flex:1 1 320px;display:block;position:relative"><span class="sr">Search a brand</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C95A3" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:20px;top:19px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="brq" type="search" enterkeyhint="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgbr" placeholder="Type a brand name" value="' + esc(sel || BR.q) + '" style="height:56px;border-radius:999px;padding-left:52px;font-size:16px;background:#fff"><div class="sgbox" id="sgbr" role="listbox" hidden></div></label><button class="btn btn-gold" data-act="brsearch" style="min-height:56px;padding:0 26px">Search</button><button class="btn btn-line" data-act="brclear" style="min-height:56px;padding:0 22px">Clear</button></div></div></section>';
+  if (one) BR.q = '';
+  const head = '<section class="dark">' + header('brands') + '<div class="wrap hcompact"><div class="eyebrow in">Brands</div><h1 class="big in d1">Search events <em class="g">by brand.</em></h1><p class="lead in d2">Look up a brand to see where it is listed as an exhibitor. Exhibitor lists come from event organisers; results depend on the information they share.</p>'
+    + '<div class="in d3 brsearch" style="margin-top:28px;max-width:680px;display:flex;flex-wrap:wrap;gap:10px"><label class="sgwrap" style="flex:1 1 320px;display:block;position:relative"><span class="sr">Search a brand</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C95A3" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:20px;top:19px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="brq" type="search" enterkeyhint="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgbr" placeholder="Type a brand name" value="' + esc(sel || BR.q) + '" style="height:56px;border-radius:999px;padding-left:52px;font-size:16px;background:#fff"><div class="sgbox" id="sgbr" role="listbox" hidden></div></label><button class="btn btn-gold" data-act="brsearch" style="min-height:56px;padding:0 26px">Search</button><button class="btn btn-line" data-act="brclear" style="min-height:56px;padding:0 22px">Clear</button></div></div></section>';
   return head + '<main class="wrap" style="padding-top:64px;padding-bottom:120px" id="brbox">' + (one ? brandDetail(one) : '') + '</main>' + footer(false);
 }
 function brandDetail(b) {
-  return '<div class="reveal"><a href="/brands" class="ul" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase">All brands</a><h2 class="sec" style="margin-top:18px">' + esc(b.name) + '</h2><p style="margin:10px 0 0;color:var(--muted)">' + b.ev.length + (b.ev.length === 1 ? ' upcoming event' : ' upcoming events') + '</p>' + (b.ev.some((e) => e.byear) ? '<p style="margin:8px 0 0;font-size:14px;color:var(--muted)">Some of these come from the last edition’s exhibitor list. Check with the organiser before you travel.</p>' : '') + '</div><div style="margin-top:32px">' + b.ev.map(rowHtml).join('') + '</div>'
-    + '<p style="margin-top:40px;font-size:14px;color:var(--muted)">Is ' + esc(b.name) + ' exhibiting somewhere else? <button class="lnk" data-act="fb">Tell us</button></p>';
+  return '<div class="reveal bdet"><a href="/brands" class="ul" style="font-size:14px">← Back to all brands</a><h2 class="sec" style="margin-top:18px">' + esc(b.name) + '</h2><p style="margin:10px 0 0;color:var(--muted)">' + b.ev.length + (b.ev.length === 1 ? ' upcoming event' : ' upcoming events') + '</p>' + (b.ev.some((e) => e.byear) ? '<p style="margin:8px 0 0;font-size:14px;color:var(--muted)">Best to double-check on the organiser’s website or with the organiser before you make travel arrangements.</p>' : '') + '</div><div style="margin-top:32px">' + b.ev.map(rowHtml).join('') + '</div>'
+    + '<p style="margin-top:40px;font-size:14px;color:var(--muted)">Is ' + esc(b.name) + ' exhibiting somewhere else? <button class="lnk" data-act="fb" style="text-decoration:underline;text-underline-offset:3px">Let us know.</button></p>';
 }
 function renderBrands() {
   const box = document.getElementById('brbox'); if (!box) return;
@@ -546,7 +547,7 @@ function edDecor() {
   sec.insertAdjacentHTML('beforeend', '<div class="hwm" aria-hidden="true">' + dialSVG('wm') + '</div>');
   const P = location.pathname, ev = P.startsWith('/event/') && byId[decodeURIComponent(P.slice(7))];
   const word = ev ? ev.city : { '/events': 'Events', '/agenda': 'Agenda', '/map': 'World', '/brands': 'Brands', '/about': 'About', '/add': 'Submit', '/past': 'Archive', '/guide': 'Guide', '/account': 'Account', '/organisers': 'Organisers', '/watch-fairs': 'World' }[P] || (P.startsWith('/watch-fairs/') && (placeBySlug(P.slice(13)) || {}).name);
-  if (word) sec.insertAdjacentHTML('beforeend', '<div class="edbig" aria-hidden="true"><span>' + esc(word) + ' · ' + esc(word) + ' · ' + esc(word) + '</span></div>');
+  if (word && !['/events', '/agenda', '/map', '/brands', '/past'].includes(P)) sec.insertAdjacentHTML('beforeend', '<div class="edbig" aria-hidden="true"><span>' + esc(word) + ' · ' + esc(word) + ' · ' + esc(word) + '</span></div>');
 }
 // Black and red look, motion after geex-arts: panels slide over each other and the one underneath
 // sinks back; big outlined words drift sideways; the event photo opens up as it reaches the middle.
@@ -944,7 +945,7 @@ let PQ = '';
 const pastList = () => EV.filter((e) => !e.hidden && e.e < today()).sort((a, b) => (a.s > b.s ? -1 : a.s < b.s ? 1 : 0));
 function pagePast() {
   const all = pastList();
-  return '<section class="dark">' + header('past') + '<div class="wrap" style="padding-top:88px;padding-bottom:72px"><div class="eyebrow in">Archive</div><h1 class="big in d1">Past <em class="g">events.</em></h1>'
+  return '<section class="dark">' + header('past') + '<div class="wrap hcompact"><div class="eyebrow in">Archive</div><h1 class="big in d1">Past <em class="g">events.</em></h1>'
     + '<p class="lead in d2" style="max-width:600px">The fairs, shows and events of the last eighteen months: ' + all.length + ' events in ' + new Set(all.map((e) => e.cc)).size + ' countries, each with its dates and official link.</p></div></section>'
     + '<main class="wrap" style="padding-top:56px;padding-bottom:120px"><div class="pastbar"><label style="flex:1 1 360px;position:relative"><span class="sr">Search past events</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6170" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:16px;top:15px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="pq" type="search" placeholder="Search a past event, a city or an organiser" value="' + esc(PQ) + '" autocomplete="off" style="padding-left:44px;width:100%"></label><a href="/#calendar" class="btn btn-line">Upcoming events ' + ARR + '</a></div><div id="pastl"></div></main>' + footer(false);
 }
@@ -1217,7 +1218,7 @@ function openAuth(why) {
     + '</div></div>';
   setTimeout(() => { const i = document.getElementById('au-email'); if (i) i.focus(); }, 60);
 }
-function closeAuth() { const o = document.getElementById('auth'); if (!o) return; o.classList.add('out'); document.documentElement.style.overflow = ''; setTimeout(() => o.remove(), 200); }
+function closeAuth() { authUnwatch(); const o = document.getElementById('auth'); if (!o) return; o.classList.add('out'); document.documentElement.style.overflow = ''; setTimeout(() => o.remove(), 200); }
 async function authEmail() {
   const i = document.getElementById('au-email'); const v = (i.value || '').trim(); const er = document.getElementById('aerr');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { er.textContent = 'Enter a valid email address, like name@company.com'; i.focus(); return; }
@@ -1230,7 +1231,29 @@ async function authEmail() {
   document.querySelector('#auth .abody').innerHTML = '<div class="amail" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>'
     + '<h2 id="atitle">Check your <em>inbox.</em></h2><p>We sent a sign-in link to <b>' + esc(AUTHMAIL) + '</b>. Open it on this device: you will come straight back here, signed in.</p>'
     + '<p class="afine">Nothing after a minute? Look in your spam folder, or <button class="alnk" data-act="aemail2">send it again</button>.<br>Wrong address? <button class="alnk" data-act="me">Use another email</button></p>';
+  authWatch();
 }
+// The email link opens in a new tab. When the visitor signs in there, this tab (still on "Check your inbox")
+// notices it through the shared browser storage and updates itself instead of staying stuck.
+let AUTHWATCH = null;
+function authWatch() {
+  authUnwatch();
+  const check = async () => {
+    if (!document.querySelector('#auth #atitle') || !/inbox/i.test(document.getElementById('atitle').textContent)) { authUnwatch(); return; }
+    let ses = null; try { ses = await api.session(); } catch (x) {}
+    if (!ses) return;
+    authUnwatch(); await loadMe();
+    const o = document.getElementById('auth'); if (!o) return;
+    o.querySelector('.abody').innerHTML = '<div class="tstep">Signed in</div><h2 id="atitle">You’re <em>signed in.</em></h2><p>Your account opened in the other tab. You can close it, or carry on here.</p><button class="abtn anv" data-act="aclose">Continue here</button>';
+  };
+  const onStore = (ev) => { if (!ev.key || /auth-token/.test(ev.key)) check(); };
+  const onVis = () => { if (!document.hidden) check(); };
+  window.addEventListener('storage', onStore); document.addEventListener('visibilitychange', onVis); window.addEventListener('focus', onVis);
+  const iv = setInterval(check, 4000);
+  AUTHWATCH = () => { window.removeEventListener('storage', onStore); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onVis); clearInterval(iv); };
+}
+function authUnwatch() { if (AUTHWATCH) { AUTHWATCH(); AUTHWATCH = null; } }
+
 function authSigned() {
   // Signed in for the first time: complete the profile.
   let o = document.getElementById('auth'); if (!o) { openAuth(); o = document.getElementById('auth'); }
@@ -1993,7 +2016,7 @@ function eventJsonLd(e) {
     organizer: e.org ? { '@type': 'Organization', name: e.org, url: e.site || undefined } : undefined, isAccessibleForFree: e.free || undefined }).replace(/</g, '\\u003c');
   document.head.appendChild(s);
 }
-function go(path) { if (path !== location.pathname + location.hash) history.pushState({}, '', path); route(); }
+function go(path) { if (path !== location.pathname + location.search + location.hash) history.pushState({}, '', path); route(); }
 function route() {
   const p = location.pathname.replace(/\/+$/, '') || '/';
   const app = document.getElementById('app');
@@ -2016,7 +2039,7 @@ function route() {
   else if (p === '/organisers') { app.innerHTML = pageOrganisers(); setMeta('Planning a watch fair? A guide for organisers · ' + H, 'How to plan a watch fair or watch event: choosing a date without clashes, venue, exhibitors, press and tickets. Then list it for free on The Watch Calendar.'); }
   else if (p === '/past') { app.innerHTML = pagePast(); renderPast(); setMeta('Past events · ' + H, 'The watch fairs, shows and events of the last eighteen months, with their dates and official links.'); }
   else if (p === '/guide') { app.innerHTML = pageGuideBody(header, footer); setMeta('How it works · ' + H, 'A two-minute guide to The Watch Calendar: the world map, the calendar, the agenda, event pages and adding your own event.'); }
-  else if (p === '/events') { app.innerHTML = '<section class="dark">' + header('events') + '<div class="wrap" style="padding-top:88px;padding-bottom:64px"><div class="eyebrow in">Events</div><h1 class="big in d1">Find your next <em class="g">watch event.</em></h1><p class="lead in d2">Watches or jewellery, then narrow it down by place and month.</p></div></section>' + explorer() + footer(false); renderList(); setMeta('Events · ' + H, 'Every upcoming watch and jewellery event, filtered by what, where and when.'); }
+  else if (p === '/events') { app.innerHTML = '<section class="dark">' + header('events') + '<div class="wrap hcompact"><div class="eyebrow in">Events</div><h1 class="big in d1">Find your next <em class="g">watch event.</em></h1><p class="lead in d2">Watches or jewellery, then narrow it down by place and month.</p></div></section>' + explorer() + footer(false); renderList(); setMeta('Events · ' + H, 'Every upcoming watch and jewellery event, filtered by what, where and when.'); }
   else if (p === '/brands') { app.innerHTML = pageBrands(); renderBrands(); setMeta('Brands · ' + H, 'Find every watch fair and watch week where your favourite brand exhibits.'); }
   else if (p === '/about') { app.innerHTML = pageAbout(); setMeta('About · ' + H, 'A curated, community-built calendar for the watch world. An initiative of 289 Consulting.'); }
   else if (p === '/legal') { app.innerHTML = pageLegal(); setMeta('Legal & privacy · ' + H, 'Legal notice, terms of publication and privacy policy of The Watch Calendar.'); }
@@ -2024,6 +2047,7 @@ function route() {
   else if (p === '/') { app.innerHTML = pageHome(); heroStart(); renderList(); setMeta('Watch Events & Fairs 2027 · ' + H, 'The curated, community-built calendar of watch fairs and events worldwide: fairs, shows, watch weeks and awards, each linked to its official source.'); countUp(); }
   else { app.innerHTML = pageNotFound(); setMeta('Page not found · ' + H); }
   if (!firstLoad) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  if (p === '/brands' && document.querySelector('#brbox .bdet')) { const bb = document.getElementById('brbox'); if (bb) bb.scrollIntoView({ behavior: 'instant', block: 'start' }); }
   tickClock(); tickHeroCD(); observe(); parallax();
   firstLoad = false;
   edDecor();
