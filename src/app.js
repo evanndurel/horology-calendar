@@ -322,13 +322,30 @@ function sgEvents() {
   return out;
 }
 const sgBrands = () => Object.values(brandIndex()).map((b) => ({ label: b.name, kind: 'Brand', sub: b.ev.length + (b.ev.length === 1 ? ' event' : ' events') }));
-const SG = { el: null, items: [], i: -1 };
+const SG = { el: null, box: null, items: [], i: -1 };
+// The list floats above the page (fixed position) so a short dark header can't cut it off.
+function sgBoxFor(input) {
+  const id = input.getAttribute('aria-controls'); let box = input.parentNode.querySelector('.sgbox');
+  if (box) { document.querySelectorAll('body > .sgbox').forEach((b) => b.remove()); document.body.appendChild(box); }
+  else box = id && document.getElementById(id);
+  return box;
+}
+function sgPlace() {
+  const box = SG.box, i = SG.el; if (!box || box.hidden || !i || !i.isConnected) { if (box && i && !i.isConnected) box.hidden = true; return; }
+  const r = i.getBoundingClientRect();
+  box.style.left = Math.round(r.left) + 'px'; box.style.top = Math.round(r.bottom + 8) + 'px'; box.style.width = Math.round(r.width) + 'px';
+  box.style.maxHeight = Math.max(160, Math.min(340, innerHeight - r.bottom - 20)) + 'px';
+}
+window.addEventListener('scroll', sgPlace, { passive: true }); window.addEventListener('resize', sgPlace);
 function sgShow(input, items) {
-  const box = input.parentNode.querySelector('.sgbox'); if (!box) return;
+  const box = sgBoxFor(input); if (!box) return; SG.box = box;
+  const wasHidden = box.hidden;
   SG.el = input; SG.items = items; SG.i = -1;
   if (!items.length || document.activeElement !== input) { box.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
   box.innerHTML = items.map((x, i) => '<button type="button" class="sgi" role="option" id="sg' + i + '" data-act="sgpick" data-i="' + i + '"><span><b>' + esc(x.label) + '</b>' + (x.sub ? '<em>' + esc(x.sub) + '</em>' : '') + '</span><i>' + x.kind + '</i></button>').join('');
-  box.hidden = false; input.setAttribute('aria-expanded', 'true');
+  box.hidden = false; input.setAttribute('aria-expanded', 'true'); sgPlace();
+  // Little room under the field (short window): bring it up so the list has space.
+  if (wasHidden) { const r = input.getBoundingClientRect(); if (innerHeight - r.bottom < 220 && r.top > 100) window.scrollBy({ top: r.top - 90, behavior: 'smooth' }); }
 }
 function sgClose() { document.querySelectorAll('.sgbox').forEach((b) => (b.hidden = true)); SG.items = []; SG.i = -1; if (SG.el) SG.el.setAttribute('aria-expanded', 'false'); }
 function sgMark() { document.querySelectorAll('.sgi').forEach((b, i) => b.classList.toggle('on', i === SG.i)); const a = document.getElementById('sg' + SG.i); if (SG.el) SG.el.setAttribute('aria-activedescendant', a ? a.id : ''); if (a) a.scrollIntoView({ block: 'nearest' }); }
@@ -379,7 +396,7 @@ document.addEventListener('keydown', (ev) => {
   if (t.id === 'brq' && BR.q !== t.value) { BR.q = t.value; if (location.search) history.replaceState({}, '', '/brands'); renderBrands(); sgUpdate(t); }
 }));
 document.addEventListener('focusin', (ev) => { const t = ev.target; if (t && (t.id === 'brq' || (t.dataset && t.dataset.f === 'q')) && t.value) sgUpdate(t); });
-document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest || !ev.target.closest('.sgwrap')) sgClose(); });
+document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest || !ev.target.closest('.sgwrap, .sgbox')) sgClose(); });
 
 /* ---------------- EVENT ---------------- */
 function gcal(e) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.n) + '&dates=' + e.s.replace(/-/g, '') + '/' + ISO(T(e.e) + DAY).replace(/-/g, '') + '&location=' + encodeURIComponent(place(e)) + '&details=' + encodeURIComponent(e.site || ''); }
@@ -2018,6 +2035,7 @@ function eventJsonLd(e) {
 }
 function go(path) { if (path !== location.pathname + location.search + location.hash) history.pushState({}, '', path); route(); }
 function route() {
+  sgClose(); document.querySelectorAll("body > .sgbox").forEach((b) => b.remove());
   const p = location.pathname.replace(/\/+$/, '') || '/';
   const app = document.getElementById('app');
   const H = 'The Watch Calendar';
